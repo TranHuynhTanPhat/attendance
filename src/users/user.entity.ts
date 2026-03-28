@@ -1,0 +1,50 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany,
+} from 'typeorm';
+import { Exclude } from 'class-transformer';
+import { ApiProperty } from '@nestjs/swagger';
+
+export enum UserRole {
+  ADMIN = 'admin',
+  STUDENT = 'student',
+}
+
+@Entity('users')
+export class User {
+  @ApiProperty({ example: 1 })
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @ApiProperty({ example: 'Nguyen Van A' })
+  @Column({ name: 'full_name' })
+  fullName: string;
+
+  @ApiProperty({ example: 'student@example.com' })
+  @Column({ unique: true })
+  email: string;
+
+  @ApiProperty({ example: '0123456789' })
+  @Column({ type: 'varchar', unique: true, nullable: true })
+  phone: string | null;
+
+  @Exclude()
+  @Column()
+  password: string;
+
+  @ApiProperty({ enum: UserRole, example: UserRole.STUDENT })
+  @Column({ type: 'enum', enum: UserRole, default: UserRole.STUDENT })
+  role: UserRole;
+
+  @ApiProperty()
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
+
+  @ApiProperty()
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt: Date;
+}
