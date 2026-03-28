@@ -32,6 +32,10 @@ import { DocumentsModule } from './documents/documents.module';
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
         synchronize: config.get<string>('NODE_ENV') !== 'production',
         logging: config.get<string>('NODE_ENV') === 'development',
+        autoLoadEntities: true,
+        ssl: config.get('NODE_ENV') === 'production'
+          ? { rejectUnauthorized: false }
+          : false,
       }),
     }),
 
