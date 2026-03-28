@@ -30,7 +30,7 @@ import { DocumentsModule } from './documents/documents.module';
         password: config.get<string>('DB_PASSWORD', 'postgres'),
         database: config.get<string>('DB_DATABASE', 'attendance_db'),
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        synchronize: config.get<string>('NODE_ENV') !== 'production',
+        synchronize: true, // Lưu ý: Chỉ bật cho dự án Resume. Dự án thật nên sử dụng Migration.
         logging: config.get<string>('NODE_ENV') === 'development',
         autoLoadEntities: true,
         ssl: config.get('NODE_ENV') === 'production'
