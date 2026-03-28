@@ -32,7 +32,7 @@ export class AttendanceService {
     return this.attendanceRepository.save(attendance);
   }
 
-  async findMyAttendance(userId: number): Promise<Attendance[]> {
+  async findMyAttendance(userId: string): Promise<Attendance[]> {
     return this.attendanceRepository.find({
       where: { userId },
       order: { sessionDate: 'DESC' },
@@ -45,7 +45,7 @@ export class AttendanceService {
     });
   }
 
-  async getStats(userId: number) {
+  async getStats(userId: string) {
     const all = await this.findMyAttendance(userId);
     const total = all.length;
     const present = all.filter((a) => a.status === 'present').length;

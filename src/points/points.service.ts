@@ -44,7 +44,7 @@ export class PointsService {
     return this.pointRepository.save(point);
   }
 
-  async findMyPoints(userId: number): Promise<Point[]> {
+  async findMyPoints(userId: string): Promise<Point[]> {
     return this.pointRepository.find({
       where: { userId },
       order: { createdAt: 'DESC' },
@@ -55,7 +55,7 @@ export class PointsService {
     return this.pointRepository.find({ order: { createdAt: 'DESC' } });
   }
 
-  async getMyPointsByTopic(userId: number) {
+  async getMyPointsByTopic(userId: string) {
     const points = await this.findMyPoints(userId);
     const grouped: Record<string, { topic: Topic; scores: number[]; average: number }> = {};
 

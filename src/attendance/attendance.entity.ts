@@ -18,8 +18,8 @@ export enum AttendanceStatus {
 @Entity('attendances')
 export class Attendance {
   @ApiProperty()
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @ApiProperty({ type: () => User })
   @ManyToOne(() => User, { eager: true, onDelete: 'CASCADE' })
@@ -28,7 +28,7 @@ export class Attendance {
 
   @ApiProperty()
   @Column({ name: 'user_id' })
-  userId: number;
+  userId: string;
 
   @ApiProperty({ enum: AttendanceStatus })
   @Column({

@@ -17,8 +17,8 @@ export enum UserRole {
 @Entity('users')
 export class User {
   @ApiProperty({ example: 1 })
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @ApiProperty({ example: 'Nguyen Van A' })
   @Column({ name: 'full_name' })

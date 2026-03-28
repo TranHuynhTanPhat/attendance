@@ -10,9 +10,9 @@ import {
 
 export class CreatePointDto {
   @ApiProperty({ example: 1, description: 'ID của user' })
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  userId: number;
+  userId: string;
 
   @ApiProperty({ example: 1, description: 'ID của topic' })
   @IsNumber()

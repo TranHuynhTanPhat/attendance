@@ -23,7 +23,7 @@ export class Point {
 
   @ApiProperty()
   @Column({ name: 'user_id' })
-  userId: number;
+  userId: string;
 
   @ApiProperty({ type: () => Topic })
   @ManyToOne(() => Topic, { eager: true, onDelete: 'CASCADE' })
