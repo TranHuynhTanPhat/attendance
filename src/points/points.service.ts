@@ -30,7 +30,7 @@ export class PointsService {
     return this.topicRepository.find({ order: { name: 'ASC' } });
   }
 
-  async findTopicById(id: number): Promise<Topic> {
+  async findTopicById(id: string): Promise<Topic> {
     const topic = await this.topicRepository.findOne({ where: { id } });
     if (!topic) throw new NotFoundException('Không tìm thấy topic');
     return topic;
@@ -46,7 +46,7 @@ export class PointsService {
 
   async findMyPoints(userId: string): Promise<Point[]> {
     return this.pointRepository.find({
-      where: { userId },
+      where: { user: { id: userId } },
       order: { createdAt: 'DESC' },
     });
   }
@@ -60,7 +60,7 @@ export class PointsService {
     const grouped: Record<string, { topic: Topic; scores: number[]; average: number }> = {};
 
     for (const p of points) {
-      const key = String(p.topicId);
+      const key = String(p.topic.id);
       if (!grouped[key]) {
         grouped[key] = { topic: p.topic, scores: [], average: 0 };
       }

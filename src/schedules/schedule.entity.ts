@@ -4,14 +4,18 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
+import { User } from 'src/users/user.entity';
+import { Topic } from 'src/points/topic.entity';
 
 @Entity('schedules')
 export class Schedule {
   @ApiProperty()
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @ApiProperty({ example: 'Buổi 1: Giới thiệu JavaScript' })
   @Column()
@@ -37,9 +41,15 @@ export class Schedule {
   @Column({ nullable: true })
   location: string;
 
-  @ApiProperty({ example: 'Nguyễn Văn B', nullable: true })
-  @Column({ nullable: true })
-  instructor: string;
+  @ApiProperty({ type: () => User })
+  @ManyToOne(() => User, { eager: true, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'instructor_id' })
+  instructor: User;
+
+  @ApiProperty({ type: () => Topic })
+  @ManyToOne(() => Topic, { eager: true, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'topic_id' })
+  topic: Topic;
 
   @ApiProperty()
   @CreateDateColumn({ name: 'created_at' })

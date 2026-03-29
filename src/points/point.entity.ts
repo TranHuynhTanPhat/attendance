@@ -13,21 +13,18 @@ import { Topic } from './topic.entity';
 @Entity('points')
 export class Point {
   @ApiProperty()
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-  @ApiProperty()
-  @Column({ name: 'user_id' })
-  userId: string;
+  @ApiProperty({ type: () => User })
+  @ManyToOne(() => User, { eager: true, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id' })
+  user: User;
 
   @ApiProperty({ type: () => Topic })
   @ManyToOne(() => Topic, { eager: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'topic_id' })
   topic: Topic;
-
-  @ApiProperty()
-  @Column({ name: 'topic_id' })
-  topicId: number;
 
   @ApiProperty({ example: 85.5 })
   @Column({ type: 'decimal', precision: 5, scale: 2 })

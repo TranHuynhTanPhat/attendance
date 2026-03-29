@@ -32,8 +32,13 @@ export class CreateScheduleDto {
   @IsString()
   location?: string;
 
-  @ApiPropertyOptional({ example: 'Nguyễn Văn B' })
-  @IsOptional()
+  @ApiProperty({ example: 'd290f1ee-6c54-4b01-90e6-d701748f0851', description: 'ID của user' })
   @IsString()
-  instructor?: string;
+  @IsNotEmpty()
+  instructorID: string;
+
+  @ApiProperty({ example: 'b33e468e-9c7a-449e-9d29-573e34b17169', description: 'ID của topic' })
+  @IsString()
+  @IsNotEmpty()
+  topicId: string;
 }

@@ -6,7 +6,6 @@ import {
   Delete,
   Body,
   Param,
-  ParseIntPipe,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -38,7 +37,7 @@ export class SchedulesController {
   @Get(':id')
   @ApiOperation({ summary: 'Xem chi tiết một buổi học' })
   @ApiResponse({ status: 404, description: 'Không tìm thấy lịch học' })
-  findOne(@Param('id', ParseIntPipe) id: number) {
+  findOne(@Param('id') id: string) {
     return this.schedulesService.findOne(id);
   }
 
@@ -55,7 +54,7 @@ export class SchedulesController {
   @ApiOperation({ summary: '[Admin] Cập nhật lịch học' })
   @ApiResponse({ status: 404, description: 'Không tìm thấy lịch học' })
   update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id') id: string,
     @Body() dto: Partial<CreateScheduleDto>,
   ) {
     return this.schedulesService.update(id, dto);
@@ -66,7 +65,7 @@ export class SchedulesController {
   @ApiOperation({ summary: '[Admin] Xóa lịch học' })
   @ApiResponse({ status: 200, description: 'Xóa thành công' })
   @ApiResponse({ status: 404, description: 'Không tìm thấy lịch học' })
-  remove(@Param('id', ParseIntPipe) id: number) {
+  remove(@Param('id') id: string) {
     return this.schedulesService.remove(id);
   }
 }

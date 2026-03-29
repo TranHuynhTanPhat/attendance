@@ -21,9 +21,10 @@ export class Attendance {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ApiProperty()
-  @Column({ name: 'user_id' })
-  userId: string;
+  @ApiProperty({ type: () => User })
+  @ManyToOne(() => User, { eager: true, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id' })
+  user: User;
 
   @ApiProperty({ enum: AttendanceStatus })
   @Column({
@@ -33,9 +34,9 @@ export class Attendance {
   })
   status: AttendanceStatus;
 
-  @ApiProperty({ example: '2024-01-15', nullable: true })
-  @Column({ name: 'session_date', type: 'date' })
-  sessionDate: string;
+  @ApiProperty()
+  @Column({ name: 'schedule_id'})
+  scheduleId: string;
 
   @ApiProperty({ nullable: true })
   @Column({ nullable: true })

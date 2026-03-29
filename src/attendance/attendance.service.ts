@@ -14,38 +14,38 @@ export class AttendanceService {
 
   async checkIn(user: User, dto: CreateAttendanceDto): Promise<Attendance> {
     const existing = await this.attendanceRepository.findOne({
-      where: { userId: user.id, sessionDate: dto.sessionDate },
+      where: { user: user, scheduleId: dto.scheduleId },
     });
     if (existing) {
       throw new ConflictException(
-        `Bạn đã điểm danh ngày ${dto.sessionDate} rồi`,
+        `Bạn đã điểm danh ngày ${dto.scheduleId} rồi`,
       );
     }
 
     const attendance = this.attendanceRepository.create({
-      userId: user.id,
-      sessionDate: dto.sessionDate,
+      user: user,
+      scheduleId: dto.scheduleId,
       status: dto.status,
       note: dto.note,
     });
     return this.attendanceRepository.save(attendance);
   }
 
-  async findMyAttendance(userId: string): Promise<Attendance[]> {
+  async findMyAttendance(user: User): Promise<Attendance[]> {
     return this.attendanceRepository.find({
-      where: { userId },
-      order: { sessionDate: 'DESC' },
+      where: { user },
+      order: { scheduleId: 'DESC' },
     });
   }
 
   async findAll(): Promise<Attendance[]> {
     return this.attendanceRepository.find({
-      order: { sessionDate: 'DESC', createdAt: 'DESC' },
+      order: { scheduleId: 'DESC', createdAt: 'DESC' },
     });
   }
 
-  async getStats(userId: string) {
-    const all = await this.findMyAttendance(userId);
+  async getStats(user: User) {
+    const all = await this.findMyAttendance(user);
     const total = all.length;
     const present = all.filter((a) => a.status === 'present').length;
     const absent = all.filter((a) => a.status === 'absent').length;

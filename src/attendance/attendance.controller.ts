@@ -40,13 +40,13 @@ export class AttendanceController {
   @Get()
   @ApiOperation({ summary: 'Lịch sử điểm danh của bản thân' })
   getMyAttendance(@CurrentUser() user: User) {
-    return this.attendanceService.findMyAttendance(user.id);
+    return this.attendanceService.findMyAttendance(user);
   }
 
   @Get('stats')
   @ApiOperation({ summary: 'Thống kê điểm danh của bản thân' })
   getMyStats(@CurrentUser() user: User) {
-    return this.attendanceService.getStats(user.id);
+    return this.attendanceService.getStats(user);
   }
 
   @Get('all')

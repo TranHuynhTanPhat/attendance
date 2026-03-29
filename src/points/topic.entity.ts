@@ -10,8 +10,8 @@ import { ApiProperty } from '@nestjs/swagger';
 @Entity('topics')
 export class Topic {
   @ApiProperty()
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @ApiProperty({ example: 'JavaScript Cơ Bản' })
   @Column({ unique: true })

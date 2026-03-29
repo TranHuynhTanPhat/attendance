@@ -15,9 +15,9 @@ export class CreatePointDto {
   userId: string;
 
   @ApiProperty({ example: 1, description: 'ID của topic' })
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  topicId: number;
+  topicId: string;
 
   @ApiProperty({ example: 85.5, description: 'Điểm số (0-100)' })
   @IsNumber()
