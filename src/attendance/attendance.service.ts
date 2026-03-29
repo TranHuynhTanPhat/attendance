@@ -24,7 +24,6 @@ export class AttendanceService {
 
     const attendance = this.attendanceRepository.create({
       userId: user.id,
-      user,
       sessionDate: dto.sessionDate,
       status: dto.status,
       note: dto.note,

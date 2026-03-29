@@ -9,7 +9,7 @@ Sơ đồ quan hệ thực thể cho hệ thống điểm danh.
 ```mermaid
 erDiagram
     USERS {
-        int id PK
+        string id PK
         string full_name
         string email UK
         string password
@@ -19,8 +19,8 @@ erDiagram
     }
 
     ATTENDANCES {
-        int id PK
-        int user_id FK
+        string id PK
+        string user_id FK
         enum status "present | absent | late"
         date session_date
         string note
@@ -37,7 +37,7 @@ erDiagram
 
     POINTS {
         int id PK
-        int user_id FK
+        string user_id FK
         int topic_id FK
         decimal score "0.00 - 100.00"
         string note
@@ -64,7 +64,7 @@ erDiagram
         string url
         enum type "slide | video | pdf | link | other"
         string topic
-        int created_by FK
+        string created_by FK
         timestamp created_at
         timestamp updated_at
     }
@@ -83,7 +83,7 @@ erDiagram
 
 | Cột | Kiểu | Ràng buộc | Mô tả |
 |---|---|---|---|
-| `id` | `INT` | PK, AUTO_INCREMENT | Khóa chính |
+| `id` | `UUID` | PK | Khóa chính |
 | `full_name` | `VARCHAR` | NOT NULL | Họ và tên |
 | `email` | `VARCHAR` | NOT NULL, UNIQUE | Địa chỉ email |
 | `password` | `VARCHAR` | NOT NULL | Mật khẩu đã hash (bcrypt) |
@@ -97,8 +97,8 @@ erDiagram
 
 | Cột | Kiểu | Ràng buộc | Mô tả |
 |---|---|---|---|
-| `id` | `INT` | PK, AUTO_INCREMENT | Khóa chính |
-| `user_id` | `INT` | FK → `users.id` | Người điểm danh |
+| `id` | `UUID` | PK | Khóa chính |
+| `user_id` | `UUID` | FK → `users.id` | Người điểm danh |
 | `status` | `ENUM` | DEFAULT `present` | `present` / `absent` / `late` |
 | `session_date` | `DATE` | NOT NULL | Ngày buổi học |
 | `note` | `VARCHAR` | NULLABLE | Ghi chú (vd: lý do trễ) |
@@ -125,7 +125,7 @@ erDiagram
 | Cột | Kiểu | Ràng buộc | Mô tả |
 |---|---|---|---|
 | `id` | `INT` | PK, AUTO_INCREMENT | Khóa chính |
-| `user_id` | `INT` | FK → `users.id` | Chủ nhân điểm |
+| `user_id` | `UUID` | FK → `users.id` | Chủ nhân điểm |
 | `topic_id` | `INT` | FK → `topics.id` | Thuộc topic nào |
 | `score` | `DECIMAL(5,2)` | NOT NULL, 0-100 | Điểm số |
 | `note` | `VARCHAR` | NULLABLE | Ghi chú (vd: lý do) |
@@ -160,7 +160,7 @@ erDiagram
 | `url` | `VARCHAR` | NOT NULL | Đường dẫn tài liệu |
 | `type` | `ENUM` | DEFAULT `other` | `slide` / `video` / `pdf` / `link` / `other` |
 | `topic` | `VARCHAR` | NULLABLE | Tag chủ đề liên quan |
-| `created_by` | `INT` | FK → `users.id` | Admin đã tạo |
+| `created_by` | `UUID` | FK → `users.id` | Admin đã tạo |
 | `created_at` | `TIMESTAMP` | AUTO | Thời gian tạo |
 | `updated_at` | `TIMESTAMP` | AUTO | Thời gian cập nhật |
 

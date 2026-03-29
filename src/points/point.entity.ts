@@ -16,11 +16,6 @@ export class Point {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ApiProperty({ type: () => User })
-  @ManyToOne(() => User, { eager: true, onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'user_id' })
-  user: User;
-
   @ApiProperty()
   @Column({ name: 'user_id' })
   userId: string;
