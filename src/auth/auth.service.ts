@@ -5,6 +5,7 @@ import { UsersService } from '../users/users.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { User } from '../users/user.entity';
+import { ChangePasswordDto } from './dto/change.password.dto';
 
 @Injectable()
 export class AuthService {
@@ -20,6 +21,9 @@ export class AuthService {
   }
 
   async login(dto: LoginDto): Promise<{ user: User; token: string }> {
+    if (!dto.email || !dto.password) {
+      throw new UnauthorizedException('Email và mật khẩu không được để trống');
+    }
     const user = await this.usersService.findByEmail(dto.email);
     if (!user) {
       throw new UnauthorizedException('Email hoặc mật khẩu không đúng');
@@ -32,6 +36,10 @@ export class AuthService {
 
     const token = this.generateToken(user);
     return { user, token };
+  }
+
+  async changePassword(dto: ChangePasswordDto): Promise<void> {
+    await this.usersService.update(dto);
   }
 
   private generateToken(user: User): string {
