@@ -9,7 +9,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -23,7 +23,7 @@ import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { User } from '../users/user.entity';
-import { ChangePasswordDto } from './dto/change.password.dto';
+import { UpdateUserDto } from './dto/update.dto';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -58,12 +58,12 @@ export class AuthController {
     status: 200,
     description: 'Đổi mật khẩu thành công',
   })
-  @ApiResponse({ status: 400, description: 'Tài khoản không tồn tại' })
+  @ApiResponse({ status: 400, description: 'Đổi mật khẩu thất bại' })
   async changePassword(
-    @Param('id', ParseIntPipe) id: string,
-    @Body() dto: ChangePasswordDto,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UpdateUserDto,
   ) {
-    return this.authService.changePassword({ ...dto, id });
+    return this.authService.changePassword({ dto, id });
   }
 
   @Get('me')

@@ -5,7 +5,7 @@ import { UsersService } from '../users/users.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { User } from '../users/user.entity';
-import { ChangePasswordDto } from './dto/change.password.dto';
+import { UpdateUserDto } from './dto/update.dto';
 
 @Injectable()
 export class AuthService {
@@ -38,8 +38,14 @@ export class AuthService {
     return { user, token };
   }
 
-  async changePassword(dto: ChangePasswordDto): Promise<void> {
-    await this.usersService.update(dto);
+  async changePassword({
+    dto,
+    id,
+  }: {
+    dto: UpdateUserDto;
+    id: string;
+  }): Promise<void> {
+    await this.usersService.update({ dto, id });
   }
 
   private generateToken(user: User): string {

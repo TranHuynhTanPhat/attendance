@@ -6,7 +6,8 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import { User, UserRole } from './user.entity';
+import { User } from './user.entity';
+import { UpdateUserDto } from 'src/auth/dto/update.dto';
 
 export interface CreateUserDto {
   fullName: string;
@@ -14,14 +15,6 @@ export interface CreateUserDto {
   phone?: string;
   password: string;
   // role?: UserRole;
-}
-export interface UpdateUserDto {
-  id: string;
-  fullName?: string;
-  email?: string;
-  phone?: string;
-  password?: string;
-  role?: UserRole;
 }
 
 @Injectable()
@@ -56,11 +49,17 @@ export class UsersService {
     return this.usersRepository.save(user);
   }
 
-  async update(dto: UpdateUserDto): Promise<boolean> {
-    if (!dto.id) {
+  async update({
+    dto,
+    id,
+  }: {
+    dto: UpdateUserDto;
+    id: string;
+  }): Promise<boolean> {
+    if (!id) {
       throw new NotFoundException('Không tìm thấy người dùng');
     }
-    const user = await this.usersRepository.findOne({ where: { id: dto.id } });
+    const user = await this.usersRepository.findOne({ where: { id } });
     if (!user) {
       throw new NotFoundException('Không tìm thấy người dùng');
     }
@@ -90,7 +89,7 @@ export class UsersService {
       const hashedPassword = await bcrypt.hash(dto.password, 10);
       user.password = hashedPassword;
     }
-    await this.usersRepository.update(dto.id, user);
+    await this.usersRepository.update(id, user);
     return true;
   }
 
