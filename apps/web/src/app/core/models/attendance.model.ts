@@ -1,4 +1,5 @@
 import { User } from './user.model';
+import { Schedule } from './schedule.model';
 
 export type AttendanceStatus = 'present' | 'absent' | 'late';
 
@@ -6,8 +7,8 @@ export interface Attendance {
   id: string;
   user: User;
   status: AttendanceStatus;
-  /** Ở backend đây là cột string thường, không phải khóa ngoại tới bảng schedules. */
-  scheduleId: string;
+  /** null khi buổi học gốc đã bị xóa (FK onDelete: SET NULL) — vẫn giữ lại lịch sử điểm danh. */
+  schedule: Schedule | null;
   note?: string | null;
   createdAt: string;
 }

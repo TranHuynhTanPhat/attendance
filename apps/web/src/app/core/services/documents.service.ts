@@ -18,7 +18,7 @@ export class DocumentsService {
   }
 
   /** GET /documents/:id */
-  public detail(id: number): Observable<Document> {
+  public detail(id: string): Observable<Document> {
     return this.apiService.get<Document>(`documents/${id}`);
   }
 
@@ -28,12 +28,12 @@ export class DocumentsService {
   }
 
   /** PUT /documents/:id — [Admin] */
-  public update(id: number, dto: Partial<CreateDocumentRequest>): Observable<Document> {
+  public update(id: string, dto: Partial<CreateDocumentRequest>): Observable<Document> {
     return this.apiService.put<Document>(`documents/${id}`, dto);
   }
 
   /** DELETE /documents/:id — [Admin] */
-  public remove(id: number): Observable<{ message: string }> {
+  public remove(id: string): Observable<{ message: string }> {
     return this.apiService.delete<{ message: string }>(`documents/${id}`);
   }
 }

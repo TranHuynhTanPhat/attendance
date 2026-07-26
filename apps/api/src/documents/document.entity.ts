@@ -21,8 +21,8 @@ export enum DocumentType {
 @Entity('documents')
 export class Document {
   @ApiProperty()
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @ApiProperty({ example: 'Slide Buổi 1 - JavaScript Cơ Bản' })
   @Column()

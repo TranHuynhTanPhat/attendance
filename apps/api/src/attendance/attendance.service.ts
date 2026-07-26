@@ -1,9 +1,14 @@
-import { Injectable, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Attendance } from './attendance.entity';
 import { CreateAttendanceDto } from './dto/create-attendance.dto';
 import { User } from '../users/user.entity';
+import { Schedule } from '../schedules/schedule.entity';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 import { PaginatedResult } from '../common/dto/paginated-result';
 
@@ -12,21 +17,30 @@ export class AttendanceService {
   constructor(
     @InjectRepository(Attendance)
     private readonly attendanceRepository: Repository<Attendance>,
+    @InjectRepository(Schedule)
+    private readonly scheduleRepository: Repository<Schedule>,
   ) {}
 
   async checkIn(user: User, dto: CreateAttendanceDto): Promise<Attendance> {
+    const schedule = await this.scheduleRepository.findOne({
+      where: { id: dto.scheduleId },
+    });
+    if (!schedule) {
+      throw new NotFoundException('Không tìm thấy buổi học');
+    }
+
     const existing = await this.attendanceRepository.findOne({
-      where: { user: user, scheduleId: dto.scheduleId },
+      where: { user: { id: user.id }, schedule: { id: dto.scheduleId } },
     });
     if (existing) {
       throw new ConflictException(
-        `Bạn đã điểm danh ngày ${dto.scheduleId} rồi`,
+        `Bạn đã điểm danh buổi "${schedule.title}" rồi`,
       );
     }
 
     const attendance = this.attendanceRepository.create({
-      user: user,
-      scheduleId: dto.scheduleId,
+      user,
+      schedule,
       status: dto.status,
       note: dto.note,
     });
@@ -35,8 +49,8 @@ export class AttendanceService {
 
   async findMyAttendance(user: User): Promise<Attendance[]> {
     return this.attendanceRepository.find({
-      where: { user },
-      order: { scheduleId: 'DESC' },
+      where: { user: { id: user.id } },
+      order: { schedule: { sessionDate: 'DESC', startTime: 'DESC' } },
     });
   }
 
@@ -45,7 +59,10 @@ export class AttendanceService {
   ): Promise<PaginatedResult<Attendance>> {
     const { page, limit } = query;
     const [items, total] = await this.attendanceRepository.findAndCount({
-      order: { scheduleId: 'DESC', createdAt: 'DESC' },
+      order: {
+        schedule: { sessionDate: 'DESC', startTime: 'DESC' },
+        createdAt: 'DESC',
+      },
       skip: (page - 1) * limit,
       take: limit,
     });

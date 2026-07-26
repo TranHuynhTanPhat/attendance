@@ -8,6 +8,7 @@ import {
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { User } from '../users/user.entity';
+import { Schedule } from '../schedules/schedule.entity';
 
 export enum AttendanceStatus {
   PRESENT = 'present',
@@ -34,9 +35,14 @@ export class Attendance {
   })
   status: AttendanceStatus;
 
-  @ApiProperty()
-  @Column({ name: 'schedule_id' })
-  scheduleId: string;
+  /**
+   * onDelete: SET NULL (không CASCADE) — xoá một buổi học không được xoá luôn lịch sử điểm danh
+   * đã ghi nhận; FE hiển thị "Buổi học không còn tồn tại" khi field này null.
+   */
+  @ApiProperty({ type: () => Schedule, nullable: true })
+  @ManyToOne(() => Schedule, { eager: true, onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'schedule_id' })
+  schedule: Schedule | null;
 
   @ApiProperty({ nullable: true })
   @Column({ nullable: true })

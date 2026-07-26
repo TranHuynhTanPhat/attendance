@@ -6,7 +6,7 @@ import {
   Delete,
   Body,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Query,
   UseGuards,
   ClassSerializerInterceptor,
@@ -44,7 +44,7 @@ export class DocumentsController {
   @Get(':id')
   @ApiOperation({ summary: 'Chi tiết tài liệu' })
   @ApiResponse({ status: 404, description: 'Không tìm thấy tài liệu' })
-  findOne(@Param('id', ParseIntPipe) id: number) {
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.documentsService.findOne(id);
   }
 
@@ -61,7 +61,7 @@ export class DocumentsController {
   @ApiOperation({ summary: '[Admin] Cập nhật tài liệu' })
   @ApiResponse({ status: 404, description: 'Không tìm thấy tài liệu' })
   update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: Partial<CreateDocumentDto>,
   ) {
     return this.documentsService.update(id, dto);
@@ -72,7 +72,7 @@ export class DocumentsController {
   @ApiOperation({ summary: '[Admin] Xóa tài liệu' })
   @ApiResponse({ status: 200, description: 'Xóa thành công' })
   @ApiResponse({ status: 404, description: 'Không tìm thấy tài liệu' })
-  remove(@Param('id', ParseIntPipe) id: number) {
+  remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.documentsService.remove(id);
   }
 }

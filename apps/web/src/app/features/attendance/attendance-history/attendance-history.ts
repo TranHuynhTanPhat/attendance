@@ -3,7 +3,6 @@ import { DatePipe } from '@angular/common';
 import { forkJoin } from 'rxjs';
 import { LucideCircleCheckBig, LucideClock, LucideListChecks, LucideX } from '@lucide/angular';
 import { AttendanceService } from '../../../core/services/attendance.service';
-import { SchedulesService } from '../../../core/services/schedules.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import {
   ATTENDANCE_STATUS_CLASS,
@@ -38,7 +37,6 @@ interface HistoryRow {
 })
 export class AttendanceHistory {
   private readonly attendanceService = inject(AttendanceService);
-  private readonly schedulesService = inject(SchedulesService);
   private readonly authService = inject(AuthService);
 
   readonly statusLabel = ATTENDANCE_STATUS_LABEL;
@@ -50,7 +48,6 @@ export class AttendanceHistory {
   readonly error = signal<string | null>(null);
   readonly stats = signal<AttendanceStats | null>(null);
   readonly attendances = signal<Attendance[]>([]);
-  readonly schedules = signal<Schedule[]>([]);
   /** Admin có thể xem điểm danh của toàn bộ học viên. */
   readonly showAll = signal(false);
   /** Phân trang chỉ áp dụng cho chế độ "Tất cả học viên" (GET /attendance/all). */
@@ -58,17 +55,10 @@ export class AttendanceHistory {
   readonly totalPages = signal(1);
   private readonly pageSize = 20;
 
-  private readonly scheduleById = computed(
-    () => new Map(this.schedules().map((item) => [item.id, item])),
-  );
-
   readonly rows = computed<HistoryRow[]>(() =>
     [...this.attendances()]
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .map((attendance) => ({
-        attendance,
-        schedule: this.scheduleById().get(attendance.scheduleId) ?? null,
-      })),
+      .map((attendance) => ({ attendance, schedule: attendance.schedule })),
   );
 
   readonly presentRate = computed(() => {
@@ -90,10 +80,8 @@ export class AttendanceHistory {
       attendances: this.showAll()
         ? this.attendanceService.findAll({ page: this.page(), limit: this.pageSize })
         : this.attendanceService.myHistory(),
-      // limit lớn vì cần toàn bộ lịch học để tra tên buổi học theo scheduleId.
-      schedules: this.schedulesService.list({ limit: 100 }),
     }).subscribe({
-      next: ({ stats, attendances, schedules }) => {
+      next: ({ stats, attendances }) => {
         this.stats.set(stats);
         if (Array.isArray(attendances)) {
           this.attendances.set(attendances);
@@ -102,7 +90,6 @@ export class AttendanceHistory {
           this.attendances.set(attendances.items);
           this.totalPages.set(Math.max(1, Math.ceil(attendances.total / attendances.limit)));
         }
-        this.schedules.set(schedules.items);
         this.loading.set(false);
       },
       error: (err) => {

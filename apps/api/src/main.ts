@@ -9,9 +9,10 @@ async function bootstrap() {
   // Global prefix
   app.setGlobalPrefix('api/v1');
 
-  // CORS
+  // CORS — CORS_ORIGIN là danh sách origin cách nhau bởi dấu phẩy; để trống thì giữ hành vi cũ (mở '*')
+  const corsOrigin = process.env.CORS_ORIGIN;
   app.enableCors({
-    origin: '*',
+    origin: corsOrigin ? corsOrigin.split(',').map((origin) => origin.trim()) : '*',
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   });

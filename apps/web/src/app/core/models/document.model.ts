@@ -3,8 +3,7 @@ import { User } from './user.model';
 export type DocumentType = 'slide' | 'video' | 'pdf' | 'link' | 'other';
 
 export interface Document {
-  /** Bảng documents ở backend vẫn dùng khóa int, khác các bảng còn lại (uuid). */
-  id: number;
+  id: string;
   title: string;
   description?: string | null;
   url: string;

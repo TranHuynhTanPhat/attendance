@@ -126,7 +126,8 @@ Thêm màn mới: đặt trong `features/<nhóm>/<màn>/`, khai báo lazy `loadC
 - Mặc định trỏ tới bản deploy Vercel `https://attendance-api-mauve.vercel.app/api/v1/`. Chạy backend local thì sửa `apiUrl` trong `environment.development.ts` thành `http://localhost:3000/api/v1/`.
 - Backend trả **entity thô**, không bọc envelope `{ success, data }`. Lỗi có dạng `{ statusCode, message, error }`, `message` là mảng khi ValidationPipe bắt lỗi DTO → luôn dùng `apiErrorMessage()` để hiển thị.
 - Backend bật `forbidNonWhitelisted` → **gửi thừa một field bất kỳ là 400**. Request model phải khớp DTO tuyệt đối.
-- `Attendance.scheduleId` ở backend không phải khóa ngoại, nên màn Lịch sử tự join phía client bằng `Map<scheduleId, Schedule>` lấy từ `GET /schedules`; buổi học đã bị xóa sẽ hiển thị "Buổi học không còn tồn tại".
+- `Attendance.schedule` (trước đây là `scheduleId` string rời) giờ là quan hệ FK thật ở backend (`onDelete: SET NULL`, chỉ áp dụng cho Postgres local — chưa migrate Neon prod), trả về nested object thay vì id rời. Màn Lịch sử dùng thẳng `attendance.schedule` — không còn tự join thủ công qua `Map<scheduleId, Schedule>` nữa. Buổi học đã bị xóa vẫn giữ lịch sử điểm danh, chỉ `schedule` thành `null` → hiển thị "Buổi học không còn tồn tại".
+- `Document.id` giờ là uuid (local — vẫn int trên Neon prod cho tới khi có migration dữ liệu riêng); `DocumentsService`/`documents-admin.ts` nhận `id: string`.
 
 ### Endpoint đang dùng
 
@@ -158,11 +159,11 @@ Các service trong `core/services/` còn bọc sẵn `GET /points/topics`, `GET 
 
 ## Việc còn dang dở / vấn đề đã biết
 
-1. **Chưa có UI cho admin ghi dữ liệu**: tạo/sửa/xóa lịch học, tài liệu, tạo topic, chấm điểm. Backend đã có đủ endpoint, `core/services/` mới chỉ bọc phần đọc. Màn Lịch sử có sẵn chế độ xem "Tất cả học viên" cho admin.
+1. ~~Chưa có UI cho admin ghi dữ liệu~~ — **đã có đầy đủ**: 4 màn `features/admin/{schedules-admin,documents-admin,topics-admin,grading-admin}`, route `admin/*` (gated `adminGuard`), nav "Quản trị" trong `main-layout`. Mỗi màn có list phân trang (trừ topics — dataset nhỏ), tạo/sửa/xoá, gọi đúng service tương ứng trong `core/services/`; request model khớp DTO backend field-for-field. Màn Lịch sử vẫn có chế độ xem "Tất cả học viên" cho admin riêng.
 2. ~~Chưa có màn đăng ký / quên mật khẩu / đổi mật khẩu~~ — **đã có cả bốn màn** (`login`, `register`, `forgot-password`, `reset-password`, `account/change-password`); backend `POST /auth/change-password/:id` cũng đã được vá (có `JwtAuthGuard` + kiểm tra chủ sở hữu, `UpdateUserDto` không còn field `role`).
 3. **Nút "Đăng nhập với Google"** trong `login.html` chỉ là UI tĩnh; backend không hỗ trợ OAuth.
-4. `isLoggedIn()` chỉ kiểm tra token có tồn tại, không decode `exp`. Token hết hạn vẫn qua được `authGuard`, nhưng request đầu tiên trả 401 và `jwtInterceptor` sẽ tự đăng xuất — chấp nhận được, chưa tối ưu.
-5. **Chưa có ESLint, chưa có CI.** Test mới chỉ có `app.spec.ts` (2 case) — các màn mới chưa có test.
-6. **Git**: repo mới có 1 commit `initial commit`; `src/app/core/`, `src/app/features/`, `src/app/shared/`, `src/environments/` **vẫn đang untracked** — commit sớm để không mất code.
+4. ~~`isLoggedIn()` không decode `exp`~~ — **đã vá**: `core/utils/jwt.util.ts` có `isJwtExpired()` (tự decode payload JWT bằng `atob`, so `exp` với `Date.now()`), `AuthService.isLoggedIn()` gọi hàm này — token hết hạn bị coi là chưa đăng nhập ngay tại `authGuard`, không cần đợi request đầu tiên trả 401.
+5. **Chưa có ESLint, chưa có CI.** Test mới có `app.spec.ts` + `auth.service.spec.ts`, `admin.guard.spec.ts` — phần lớn màn hình (kể cả 4 màn admin, forgot/reset-password) vẫn chưa có test.
+6. ~~Git: repo mới có 1 commit, nhiều thư mục untracked~~ — **hết hiệu lực**: repo đã có nhiều commit, `git status` sạch.
 7. Signal Forms (`@angular/forms/signals`) là API **experimental**; nâng Angular minor có thể breaking.
-8. Chưa có phân trang/lọc phía server — mọi màn tải toàn bộ danh sách rồi lọc ở client. Dữ liệu lớn sẽ cần đổi.
+8. Backend đã hỗ trợ phân trang/lọc (`PaginationQueryDto`) cho `schedules`/`documents`/`points/all`/`attendance/all`, và các màn admin tương ứng đã dùng đúng. **Chưa xác nhận** các màn không phải admin (check-in, attendance-history, point-dashboard, schedule-list, document-list) đã chuyển sang phân trang server hay vẫn tải toàn bộ rồi lọc client — cần audit riêng nếu muốn khẳng định chắc chắn.

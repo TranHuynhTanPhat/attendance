@@ -57,9 +57,14 @@ export class CheckIn {
   readonly formError = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
 
-  /** Các buổi đã điểm danh, tra theo scheduleId. */
+  /** Các buổi đã điểm danh, tra theo schedule.id. */
   readonly checkedInIds = computed(
-    () => new Set(this.attendances().map((item) => item.scheduleId)),
+    () =>
+      new Set(
+        this.attendances()
+          .map((item) => item.schedule?.id)
+          .filter((id): id is string => id != null),
+      ),
   );
 
   readonly selected = computed(
@@ -145,7 +150,9 @@ export class CheckIn {
 
   /** Ưu tiên buổi hôm nay chưa điểm danh, sau đó tới buổi chưa điểm danh gần nhất. */
   private pickDefault(schedules: Schedule[], attendances: Attendance[]): string | null {
-    const done = new Set(attendances.map((item) => item.scheduleId));
+    const done = new Set(
+      attendances.map((item) => item.schedule?.id).filter((id): id is string => id != null),
+    );
     const today = this.today;
 
     return (

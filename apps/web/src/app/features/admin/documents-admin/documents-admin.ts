@@ -42,7 +42,7 @@ export class DocumentsAdmin {
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.total() / PAGE_SIZE)));
 
   readonly modalOpen = signal(false);
-  readonly editingId = signal<number | null>(null);
+  readonly editingId = signal<string | null>(null);
   readonly form = signal<CreateDocumentRequest>({ ...EMPTY_FORM });
   readonly formError = signal<string | null>(null);
   readonly submitting = signal(false);

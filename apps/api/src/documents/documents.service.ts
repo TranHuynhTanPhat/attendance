@@ -31,19 +31,19 @@ export class DocumentsService {
     return { items, total, page, limit };
   }
 
-  async findOne(id: number): Promise<Document> {
+  async findOne(id: string): Promise<Document> {
     const doc = await this.documentRepository.findOne({ where: { id } });
     if (!doc) throw new NotFoundException('Không tìm thấy tài liệu');
     return doc;
   }
 
-  async update(id: number, dto: Partial<CreateDocumentDto>): Promise<Document> {
+  async update(id: string, dto: Partial<CreateDocumentDto>): Promise<Document> {
     const doc = await this.findOne(id);
     Object.assign(doc, dto);
     return this.documentRepository.save(doc);
   }
 
-  async remove(id: number): Promise<{ message: string }> {
+  async remove(id: string): Promise<{ message: string }> {
     const doc = await this.findOne(id);
     await this.documentRepository.remove(doc);
     return { message: 'Xóa tài liệu thành công' };
