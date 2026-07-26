@@ -14,6 +14,18 @@ export const routes: Routes = [
     title: 'Đăng ký',
     loadComponent: () => import('./features/auth/register/register').then((c) => c.Register),
   },
+  {
+    path: 'forgot-password',
+    title: 'Quên mật khẩu',
+    loadComponent: () =>
+      import('./features/auth/forgot-password/forgot-password').then((c) => c.ForgotPassword),
+  },
+  {
+    path: 'reset-password',
+    title: 'Đặt lại mật khẩu',
+    loadComponent: () =>
+      import('./features/auth/reset-password/reset-password').then((c) => c.ResetPassword),
+  },
 
   // Các Route bọc trong Layout chính (Cần đăng nhập mới thấy)
   {

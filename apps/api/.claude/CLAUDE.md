@@ -38,6 +38,10 @@ Biến môi trường đọc từ `.env` (mẫu ở `.env.example`, `.env` bị 
 | `DB_HOST` / `DB_PORT` / `DB_USERNAME` / `DB_PASSWORD` / `DB_DATABASE` | localhost / 5432 / postgres / postgres / attendance_db | |
 | `JWT_SECRET` | `default_secret` | |
 | `JWT_EXPIRES_IN` | `7d` | |
+| `FRONTEND_URL` | `http://localhost:4200` | dùng để build link trong email đặt lại mật khẩu (`/reset-password?token=...`) |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` | trống / 587 / false / — / — / `AttendX <no-reply@attendx.local>` | `MailService` (`src/mail/`). Nếu `SMTP_HOST` trống thì **không gửi email thật**, chỉ log link ra console — tiện cho dev local không có SMTP |
+
+> **Lưu ý môi trường dev hiện tại**: file `.env` (không nằm trong git) đang trỏ `DB_HOST` tới một instance Neon (Postgres cloud) yêu cầu SSL, nhưng `ssl` trong `app.module.ts` chỉ bật khi `NODE_ENV === 'production'` → `bun run dev` với `.env` hiện tại sẽ báo lỗi `connection is insecure (try using sslmode=require)`. Đây là vấn đề có sẵn từ trước, không liên quan tới thay đổi nào gần đây — cân nhắc trỏ `DB_HOST` về Postgres local hoặc sửa điều kiện `ssl` nếu cần chạy dev với Neon.
 
 TypeORM được cấu hình inline trong [app.module.ts](src/app.module.ts) bằng `forRootAsync`.
 `synchronize: true` khi `NODE_ENV !== 'production'` → **schema tự động sync, không có migration**.
@@ -69,11 +73,15 @@ src/
 │
 ├── auth/
 │   ├── auth.controller.ts   # /auth
-│   ├── auth.service.ts      # register / login / changePassword / generateToken
-│   ├── auth.module.ts       # JwtModule.registerAsync + PassportModule
-│   ├── dto/                 # register.dto.ts, login.dto.ts, update.dto.ts (UpdateUserDto)
+│   ├── auth.service.ts      # register / login / changePassword / forgotPassword / resetPassword / generateToken
+│   ├── auth.module.ts       # JwtModule.registerAsync + PassportModule + MailModule
+│   ├── dto/                 # register, login, update (UpdateUserDto), forgot-password, reset-password
 │   ├── guards/jwt-auth.guard.ts        # AuthGuard('jwt')
 │   └── strategies/jwt.strategy.ts      # payload { sub, email, role } → load user từ DB
+│
+├── mail/                    # không phải feature module (không entity/controller) — chỉ export MailService
+│   ├── mail.service.ts      # sendPasswordResetEmail() qua nodemailer; log console nếu SMTP_HOST trống
+│   └── mail.module.ts
 │
 ├── attendance/              # điểm danh
 │   ├── attendance.entity.ts # + enum AttendanceStatus { PRESENT, ABSENT, LATE }
@@ -107,7 +115,7 @@ Tài liệu bổ sung ở root: [ERD.md](ERD.md) (sơ đồ Mermaid — **đã l
 
 | Bảng | Khóa chính | Quan hệ | Ghi chú |
 |---|---|---|---|
-| `users` | uuid | — | `email` unique, `phone` unique nullable, `password` `@Exclude()`, `role` enum default `student` |
+| `users` | uuid | — | `email` unique, `phone` unique nullable, `password` `@Exclude()`, `role` enum default `student`, `resetPasswordTokenHash`/`resetPasswordExpiresAt` nullable + `@Exclude()` (SHA-256 hash của token quên mật khẩu, TTL 30 phút) |
 | `attendances` | uuid | `user_id` → users (eager, CASCADE) | `schedule_id` là **cột string thường, KHÔNG phải FK**; `status` enum default `present` |
 | `topics` | uuid | — | `name` unique |
 | `points` | uuid | `user_id` → users, `topic_id` → topics (đều eager, CASCADE) | `score` decimal(5,2) |
@@ -123,7 +131,9 @@ Quy ước cột: entity dùng camelCase, DB dùng snake_case qua `@Column({ nam
 |---|---|---|---|
 | POST | `/auth/register` | — | Đăng ký, hash bcrypt (10 rounds), trả `{ user, token }`. 409 nếu trùng email/phone |
 | POST | `/auth/login` | — | Đăng nhập bằng email + password, trả `{ user, token }`. 401 nếu sai |
-| POST | `/auth/change-password/:id` | — | Cập nhật user theo `UpdateUserDto` (fullName/email/phone/password/role) |
+| POST | `/auth/change-password/:id` | JWT | Đổi mật khẩu/thông tin theo `UpdateUserDto`; chỉ chính chủ hoặc admin (403 nếu không) |
+| POST | `/auth/forgot-password` | — | Nhận `{ email }`, luôn trả **thông báo chung** (không tiết lộ email có tồn tại); nếu có user thì tạo token ngẫu nhiên 32 byte, lưu hash SHA-256 + hạn 30 phút, gửi email chứa `{FRONTEND_URL}/reset-password?token=...` qua `MailService` |
+| POST | `/auth/reset-password` | — | Nhận `{ token, password }`; hash token rồi tìm user khớp `resetPasswordTokenHash` còn hạn → đổi mật khẩu (bcrypt) + xoá token. 400 nếu token sai/hết hạn |
 | GET | `/auth/me` | JWT | Trả user hiện tại |
 
 - JWT payload: `{ sub: user.id, email, role }`, hết hạn theo `JWT_EXPIRES_IN`.
@@ -181,13 +191,14 @@ Quy ước cột: entity dùng camelCase, DB dùng snake_case qua `@Column({ nam
 
 Những điểm dưới đây là sai lệch có thật trong code hiện tại — cân nhắc khi sửa, đừng vô tình "chuẩn hóa" nhầm:
 
-1. **`POST /auth/change-password/:id` không có guard nào** — bất kỳ ai biết UUID đều đổi được mật khẩu người khác, và `UpdateUserDto` cho phép truyền `role` → tự nâng quyền lên admin. Đây là lỗ hổng nghiêm trọng nhất hiện tại.
-2. **`UsersService.update`** kiểm tra trùng email/phone bằng cách tìm bản ghi bất kỳ có email đó — kể cả chính user đang sửa → gửi lại email cũ của mình sẽ nhận 409. Cần loại trừ `id` hiện tại.
+1. ~~`POST /auth/change-password/:id` không có guard nào~~ — **đã vá**: route hiện có `@UseGuards(JwtAuthGuard)` + kiểm tra `currentUser.id !== id && role !== ADMIN` → 403, và `UpdateUserDto` không còn field `role`.
+2. ~~`UsersService.update` kiểm tra trùng email/phone kể cả chính user đang sửa~~ — **đã vá**: truy vấn dùng `{ email: dto.email, id: Not(id) }` (tương tự cho `phone`) nên loại trừ đúng user hiện tại.
 3. **`PointsService.addPoint`** gọi `pointRepository.create(dto)` với `dto = { userId, topicId, score, note }`, nhưng `Point` entity chỉ có relation `user` / `topic` (không có cột `userId`/`topicId`) → hai FK không được set. Cần map sang `{ user: { id: dto.userId }, topic: { id: dto.topicId } }` như cách `SchedulesService.create` đang làm.
 4. **`Attendance.scheduleId`** là cột string thường, không có FK tới `schedules` → không đảm bảo toàn vẹn, và `order: { scheduleId: 'DESC' }` thực chất sắp xếp theo chuỗi UUID (vô nghĩa). Trước đây field này là `session_date`.
 5. **`Document.id` vẫn là int** trong khi tất cả entity khác đã chuyển sang UUID (commit `ef1b3f2`) → controller documents dùng `ParseIntPipe`, các controller khác dùng string/UUID.
 6. **[ERD.md](ERD.md) đã lỗi thời**: còn mô tả `topics.id`/`points.id`/`schedules.id` là int, `attendances.session_date`, `schedules.instructor` dạng string. Cập nhật khi sửa schema.
 7. **CORS mở `origin: '*'`** và `JWT_SECRET` có fallback `'default_secret'` — cần siết trước khi deploy.
 8. **Không có migration** (`synchronize: true`); đổi entity là đổi luôn schema dev. Lên production phải bổ sung migration.
-9. `AuthService.changePassword` khai báo trả `Promise<void>` nhưng `UsersService.update` trả `boolean` → response body rỗng.
-10. Test: chỉ còn `app.controller.spec.ts` mặc định của Nest; **chưa có test cho bất kỳ feature nào**.
+9. ~~`AuthService.changePassword` trả `Promise<void>` → response rỗng~~ — **đã vá**: giờ trả `{ message: 'Cập nhật thông tin thành công' }`.
+10. Test: chỉ còn `app.controller.spec.ts` và `auth.controller.spec.ts` mặc định của Nest; **chưa có test cho bất kỳ feature nào**, kể cả forgot/reset password vừa thêm.
+11. **Token quên mật khẩu không có cơ chế dọn dẹp** (không có cron/job xoá `resetPasswordTokenHash` hết hạn) — cột chỉ được xoá khi user thực sự dùng token để đặt lại mật khẩu; token hết hạn vẫn nằm lại trong DB (vô hại vì đã hết hạn, nhưng là rác).

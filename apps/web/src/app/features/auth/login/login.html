@@ -50,7 +50,10 @@
                 </div>
 
                 <div>
-                    <label class="block mb-2 text-[#1E293B]">Mật khẩu</label>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-[#1E293B]">Mật khẩu</label>
+                        <a routerLink="/forgot-password" class="text-sm text-[#2563EB] hover:underline">Quên mật khẩu?</a>
+                    </div>
                     <div class="relative">
                         <input [type]="showPassword() ? 'text' : 'password'" placeholder="••••••••"
                             class="w-full px-4 py-3 border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent pr-12"

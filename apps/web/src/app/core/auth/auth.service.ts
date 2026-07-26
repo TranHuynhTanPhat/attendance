@@ -6,6 +6,8 @@ import { ApiService } from '../http/api.service';
 import { LoginRequest } from '../models/requests/login.request';
 import { RegisterRequest } from '../models/requests/register.request';
 import { ChangePasswordRequest } from '../models/requests/change-password.request';
+import { ForgotPasswordRequest } from '../models/requests/forgot-password.request';
+import { ResetPasswordRequest } from '../models/requests/reset-password.request';
 import { AuthResponse } from '../models/auth-response.model';
 import { isJwtExpired } from '../utils/jwt.util';
 
@@ -68,6 +70,16 @@ export class AuthService {
     dto: ChangePasswordRequest,
   ): Observable<{ message: string }> {
     return this.apiService.post<{ message: string }>(`auth/change-password/${userId}`, dto);
+  }
+
+  /** POST /auth/forgot-password — luôn trả về thông báo chung, không tiết lộ email có tồn tại hay không. */
+  public forgotPassword(dto: ForgotPasswordRequest): Observable<{ message: string }> {
+    return this.apiService.post<{ message: string }>('auth/forgot-password', dto);
+  }
+
+  /** POST /auth/reset-password — đặt lại mật khẩu bằng token nhận qua email. */
+  public resetPassword(dto: ResetPasswordRequest): Observable<{ message: string }> {
+    return this.apiService.post<{ message: string }>('auth/reset-password', dto);
   }
 
   public getToken(): string | null {

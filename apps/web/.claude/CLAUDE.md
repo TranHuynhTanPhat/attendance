@@ -80,6 +80,10 @@ src/
     │
     └── features/
         ├── auth/login/                       Đăng nhập (Signal Forms)
+        ├── auth/register/                    Đăng ký
+        ├── auth/forgot-password/             Quên mật khẩu — nhập email, gửi liên kết đặt lại
+        ├── auth/reset-password/              Đặt lại mật khẩu — đọc `?token=` từ URL
+        ├── auth/change-password/             Đổi mật khẩu (khi đã đăng nhập)
         ├── attendance/check-in/              Chọn buổi học → điểm danh
         ├── attendance/attendance-history/    Thống kê + bảng lịch sử (+ scope admin)
         ├── points/point-dashboard/           Điểm theo topic
@@ -92,6 +96,9 @@ src/
 | Path | Title | Guard | Component |
 |---|---|---|---|
 | `/login` | Đăng nhập | public | `Login` |
+| `/register` | Đăng ký | public | `Register` |
+| `/forgot-password` | Quên mật khẩu | public | `ForgotPassword` |
+| `/reset-password` | Đặt lại mật khẩu | public | `ResetPassword` (đọc `?token=` qua `ActivatedRoute`) |
 | `/` | — | `authGuard` | `MainLayout` (shell chứa sidebar) |
 | `/attendance/check-in` | Điểm danh | `authGuard` | `CheckIn` |
 | `/attendance/history` | Lịch sử | `authGuard` | `AttendanceHistory` |
@@ -126,6 +133,10 @@ Thêm màn mới: đặt trong `features/<nhóm>/<màn>/`, khai báo lazy `loadC
 | Màn | Endpoint |
 |---|---|
 | Login | `POST /auth/login` |
+| Register | `POST /auth/register` |
+| Quên mật khẩu | `POST /auth/forgot-password` |
+| Đặt lại mật khẩu | `POST /auth/reset-password` |
+| Đổi mật khẩu | `POST /auth/change-password/:id` |
 | Check-in | `GET /schedules`, `GET /attendance`, `POST /attendance/check-in` |
 | Lịch sử | `GET /attendance/stats`, `GET /attendance`, `GET /schedules`, `GET /attendance/all` (admin) |
 | Bảng điểm | `GET /points` |
@@ -148,7 +159,7 @@ Các service trong `core/services/` còn bọc sẵn `GET /points/topics`, `GET 
 ## Việc còn dang dở / vấn đề đã biết
 
 1. **Chưa có UI cho admin ghi dữ liệu**: tạo/sửa/xóa lịch học, tài liệu, tạo topic, chấm điểm. Backend đã có đủ endpoint, `core/services/` mới chỉ bọc phần đọc. Màn Lịch sử có sẵn chế độ xem "Tất cả học viên" cho admin.
-2. **Chưa có màn đăng ký / quên mật khẩu / đổi mật khẩu.** Backend có `POST /auth/register` và `POST /auth/change-password/:id`, nhưng endpoint đổi mật khẩu **không có guard nào và cho phép truyền `role`** — không nên nối vào UI cho tới khi backend vá lỗ hổng đó.
+2. ~~Chưa có màn đăng ký / quên mật khẩu / đổi mật khẩu~~ — **đã có cả bốn màn** (`login`, `register`, `forgot-password`, `reset-password`, `account/change-password`); backend `POST /auth/change-password/:id` cũng đã được vá (có `JwtAuthGuard` + kiểm tra chủ sở hữu, `UpdateUserDto` không còn field `role`).
 3. **Nút "Đăng nhập với Google"** trong `login.html` chỉ là UI tĩnh; backend không hỗ trợ OAuth.
 4. `isLoggedIn()` chỉ kiểm tra token có tồn tại, không decode `exp`. Token hết hạn vẫn qua được `authGuard`, nhưng request đầu tiên trả 401 và `jwtInterceptor` sẽ tự đăng xuất — chấp nhận được, chưa tối ưu.
 5. **Chưa có ESLint, chưa có CI.** Test mới chỉ có `app.spec.ts` (2 case) — các màn mới chưa có test.

@@ -102,6 +102,32 @@ export class UsersService {
     return this.usersRepository.findOne({ where: { email } });
   }
 
+  async setResetToken(
+    id: string,
+    tokenHash: string,
+    expiresAt: Date,
+  ): Promise<void> {
+    await this.usersRepository.update(id, {
+      resetPasswordTokenHash: tokenHash,
+      resetPasswordExpiresAt: expiresAt,
+    });
+  }
+
+  async findByResetTokenHash(tokenHash: string): Promise<User | null> {
+    return this.usersRepository.findOne({
+      where: { resetPasswordTokenHash: tokenHash },
+    });
+  }
+
+  async resetPassword(id: string, newPassword: string): Promise<void> {
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    await this.usersRepository.update(id, {
+      password: hashedPassword,
+      resetPasswordTokenHash: null,
+      resetPasswordExpiresAt: null,
+    });
+  }
+
   async findById(id: string): Promise<User> {
     const user = await this.usersRepository.findOne({ where: { id } });
     if (!user) throw new NotFoundException('Không tìm thấy người dùng');
