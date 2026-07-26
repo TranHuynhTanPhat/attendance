@@ -218,3 +218,73 @@ Những điểm dưới đây là sai lệch có thật trong code hiện tại 
 9. ~~`AuthService.changePassword` trả `Promise<void>` → response rỗng~~ — **đã vá**: giờ trả `{ message: 'Cập nhật thông tin thành công' }`.
 10. ~~Chưa có test cho feature nào~~ — **đã có test cho auth**: `auth.service.spec.ts` (login/register/change-password/forgot-password/reset-password) + `auth.controller.spec.ts` (uỷ quyền đúng, kiểm tra quyền sở hữu ở `change-password/:id`). Các module khác (attendance/points/schedules/documents/users) **vẫn chưa có test**.
 11. **Token quên mật khẩu không có cơ chế dọn dẹp** (không có cron/job xoá `resetPasswordTokenHash` hết hạn) — cột chỉ được xoá khi user thực sự dùng token để đặt lại mật khẩu; token hết hạn vẫn nằm lại trong DB (vô hại vì đã hết hạn, nhưng là rác).
+
+## Kế hoạch mở rộng (chưa triển khai — chỉ là bản thiết kế)
+
+Nhóm 6 tính năng dưới đây **chưa viết code**, đây là bản thiết kế được chốt cùng người dùng ngày 2026-07-27 để tham khảo khi bắt tay code thật. Trước khi implement, đọc lại mục "Lưu ý / nợ kỹ thuật đã biết" ở trên — đặc biệt mục 8 (không có migration): mọi entity mới/đổi ở đây **bắt buộc phải có kế hoạch migrate riêng cho Neon prod** trước khi merge, đừng lặp lại sự cố đã xảy ra khi deploy tính năng quên mật khẩu (schema đổi ở code nhưng prod không tự sync, phải vá tay bằng SQL).
+
+### 1. Lớp học (`Class`) — quan hệ nhiều-nhiều với học sinh
+
+- Entity mới `Class` (`classes`): `id` (uuid), `name`, `description?`, `createdAt`, `updatedAt`.
+- **Một học sinh có thể thuộc nhiều lớp** (đã chốt) → quan hệ `@ManyToMany` giữa `User` và `Class`, bảng trung gian `class_students` (TypeORM tự sinh nếu dùng `@ManyToMany` + `@JoinTable()` ở phía `Class`).
+- Endpoint dự kiến (`/classes`, toàn bộ cần JWT):
+  - `GET /classes` — user thấy các lớp mình thuộc; **admin** thấy tất cả.
+  - `POST /classes` — **admin** tạo lớp.
+  - `PUT /classes/:id` / `DELETE /classes/:id` — **admin**.
+  - `POST /classes/:id/students` — **admin** thêm học sinh vào lớp (body `{ userIds: string[] }`).
+  - `DELETE /classes/:id/students/:userId` — **admin** gỡ học sinh khỏi lớp.
+
+### 2. Lịch học gắn với lớp + học sinh chỉ thấy lịch của lớp mình
+
+- `Schedule` thêm `classId` (FK **bắt buộc** tới `Class`, giống cách `topicId`/`instructorID` hiện có).
+- `SchedulesService.findAll`: khi `@CurrentUser()` không phải admin, thêm điều kiện lọc theo `classId IN (danh sách lớp của user)` — cần join qua bảng `class_students`. Admin không lọc (thấy tất cả, có thể thêm query param `classId` để lọc theo ý muốn sau).
+- `CreateScheduleDto` thêm `classId: string` bắt buộc.
+
+### 3. Lớp online/offline + điểm danh bằng nút "Tham gia lớp học"
+
+- `Schedule` thêm `mode: 'online' | 'offline'` (enum, bắt buộc) và `meetingLink?: string` (chỉ có ý nghĩa khi `mode = 'online'`; validate bằng `@ValidateIf`/`@IsUrl` khi `mode === 'online'`).
+- **Chỉ lớp online** có nút tự bấm tham gia (đã chốt — offline là admin điểm danh tay, xem mục 4). Endpoint online: giữ tên `POST /attendance/check-in` hiện có nhưng đổi logic:
+  - Nếu `schedule.mode === 'offline'` → 403 (học sinh không tự điểm danh được lớp offline).
+  - So `now` với `schedule.sessionDate + schedule.startTime`:
+    - `now <= startTime + 5 phút` → `status = present`.
+    - `startTime + 5 phút < now <= schedule.sessionDate + schedule.endTime` → `status = late`, **bắt buộc** field lý do (tái dùng cột `note` hiện có của `Attendance`, không cần cột mới — `@IsNotEmpty` khi rơi vào nhánh trễ).
+    - `now > endTime` → từ chối, trả lỗi rõ ràng ("buổi học đã kết thúc, liên hệ giáo viên để điểm danh bù") thay vì tạo `present`/`late` sai lệch.
+  - Giữ nguyên rule chống điểm danh trùng (409) đã có.
+
+### 4. Admin quản lý danh sách + điểm danh tay (bắt buộc cho lớp offline, tuỳ chọn để sửa lớp online)
+
+- `GET /schedules/:id/roster` — **admin**: trả danh sách toàn bộ học sinh thuộc lớp của buổi học đó, kèm attendance record hiện có (nếu có) hoặc `null` nếu chưa điểm danh. Cần join `class_students` (theo `schedule.classId`) với `attendances` (theo `schedule.id`).
+- `POST /attendance/manual` — **admin**: tạo attendance cho 1 học sinh + 1 schedule (dùng cho lớp offline, không qua nút tự bấm). Body: `{ userId, scheduleId, status, note? }`.
+- `PUT /attendance/:id` — **admin**: sửa `status`/`note` của 1 attendance đã có (áp dụng cho cả online lẫn offline, để sửa sai).
+
+### 5. Tự động tạo bản ghi "Vắng mặt" sau khi buổi học kết thúc
+
+- **Đã chốt: tạo bản ghi ABSENT thật trong DB** (không tính toán ảo lúc hiển thị) → cần scheduled job.
+- Thêm dependency `@nestjs/schedule` (wrapper chính thức của NestJS quanh package `cron`).
+- Job mới (đặt trong `attendance/` module), chạy định kỳ (ví dụ `@Cron(CronExpression.EVERY_5_MINUTES)`):
+  1. Tìm các `Schedule` có `sessionDate + endTime < now` mà chưa "quét" (cần thêm cờ, ví dụ `Schedule.absentSweptAt: Date | null`, set sau khi job xử lý xong buổi đó để không quét lại).
+  2. Với mỗi buổi học đó, lấy toàn bộ học sinh thuộc `schedule.classId` (qua `class_students`), trừ đi những học sinh đã có `Attendance` cho `schedule.id` đó → phần còn lại insert `Attendance { user, schedule, status: 'absent' }`.
+  3. Set `schedule.absentSweptAt = now()`.
+- Tự nhiên idempotent nhờ điều kiện "trừ học sinh đã có attendance" — kể cả job chạy trùng lặp cũng không tạo bản ghi đôi, cờ `absentSweptAt` chỉ để tránh quét lại những buổi đã xử lý xong (tối ưu, không phải bắt buộc cho tính đúng đắn).
+
+### 6. Đề kiểm tra (`Exam`) — trắc nghiệm + tự luận, chấm tự động/chấm tay, nối vào bảng điểm
+
+- **Quan hệ đã chốt**: 1 topic có thể có nhiều exam, 1 exam có thể gắn nhiều topic → `@ManyToMany` giữa `Exam` và `Topic` (bảng trung gian `exam_topics`).
+- Entity mới:
+  - `Exam` (`exams`): `id`, `title`, `description?`, `classId` (FK `Class`, buổi thi gắn 1 lớp cụ thể), `createdBy` (FK `User`), `createdAt`, `updatedAt`. (Cân nhắc thêm `openAt`/`closeAt` để giới hạn thời gian làm bài — chưa chốt với người dùng, để tuỳ chọn khi implement.)
+  - `ExamQuestion` (`exam_questions`): `id`, `examId` (FK), `type: 'multiple_choice' | 'essay'`, `content`, `points` (decimal — điểm câu hỏi này đóng góp vào tổng), `order` (int, thứ tự hiển thị).
+  - `ExamQuestionOption` (`exam_question_options`): `id`, `questionId` (FK, chỉ áp dụng câu `multiple_choice`), `content`, `isCorrect` (bool). V1 giả định **mỗi câu trắc nghiệm chỉ có 1 đáp án đúng** — nếu sau này cần multi-select thì đổi logic chấm ở `ExamAnswer`.
+  - `ExamSubmission` (`exam_submissions`): `id`, `examId` (FK), `studentId` (FK `User`), `submittedAt`, `status: 'submitted' | 'grading' | 'graded'`, `autoScore` (decimal), `manualScore` (decimal, null tới khi chấm xong phần tự luận), `totalScore` (decimal, null tới khi `status = 'graded'`), `gradedBy` (FK `User`, nullable), `gradedAt` (nullable).
+  - `ExamAnswer` (`exam_answers`): `id`, `submissionId` (FK), `questionId` (FK), `selectedOptionId` (FK tới `ExamQuestionOption`, chỉ dùng cho MC), `essayText` (text, chỉ dùng cho tự luận), `isCorrect` (bool, null cho tự luận), `score` (decimal, null tới khi chấm).
+- Luồng chấm:
+  1. `POST /exams/:id/submit` (học sinh) — tạo `ExamSubmission` + `ExamAnswer` cho từng câu. Ngay lập tức chấm tự động các câu `multiple_choice` (so `selectedOptionId` với option có `isCorrect = true`, set `score = isCorrect ? question.points : 0`), cộng vào `autoScore`.
+     - Nếu exam **không có câu tự luận nào** → `status = 'graded'` ngay, `totalScore = autoScore`.
+     - Nếu **có** câu tự luận → `status = 'grading'`, chờ admin chấm tay.
+  2. `GET /exams/:id/submissions?status=grading` — **admin** xem danh sách bài cần chấm tay.
+  3. `PUT /exams/:id/submissions/:submissionId/grade` — **admin** nhập `score` cho từng `ExamAnswer` loại tự luận → backend tính `manualScore` = tổng điểm tự luận, `totalScore = autoScore + manualScore`, `status = 'graded'`, set `gradedBy`/`gradedAt`.
+  4. **Khi `status` chuyển thành `'graded'`**: với mỗi `Topic` gắn với `exam` (qua `exam_topics`), tạo 1 bản ghi `Point { user: student, topic, score: totalScore, note: 'Điểm bài kiểm tra: ' + exam.title }`. Đơn giản hoá: dùng nguyên `totalScore` cho mọi topic liên quan thay vì tách điểm theo từng câu hỏi/topic — đủ dùng cho v1, có thể tinh chỉnh sau nếu cần độ chính xác cao hơn (phải gắn `topicId` ở từng `ExamQuestion` thay vì ở cấp `Exam`).
+- Endpoint còn lại:
+  - `POST /exams` / `PUT /exams/:id` / `DELETE /exams/:id` — **admin**.
+  - `POST /exams/:id/questions` (+ options nếu MC) — **admin**.
+  - `GET /exams` — học sinh thấy exam của lớp mình; **admin** thấy tất cả.
+  - `GET /exams/:id` — học sinh xem đề (KHÔNG trả `isCorrect` của option, tránh lộ đáp án qua API); admin xem đầy đủ.

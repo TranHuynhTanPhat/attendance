@@ -167,3 +167,36 @@ Các service trong `core/services/` còn bọc sẵn `GET /points/topics`, `GET 
 6. ~~Git: repo mới có 1 commit, nhiều thư mục untracked~~ — **hết hiệu lực**: repo đã có nhiều commit, `git status` sạch.
 7. Signal Forms (`@angular/forms/signals`) là API **experimental**; nâng Angular minor có thể breaking.
 8. Backend đã hỗ trợ phân trang/lọc (`PaginationQueryDto`) cho `schedules`/`documents`/`points/all`/`attendance/all`, và các màn admin tương ứng đã dùng đúng. **Chưa xác nhận** các màn không phải admin (check-in, attendance-history, point-dashboard, schedule-list, document-list) đã chuyển sang phân trang server hay vẫn tải toàn bộ rồi lọc client — cần audit riêng nếu muốn khẳng định chắc chắn.
+
+## Kế hoạch mở rộng (chưa triển khai — chỉ là bản thiết kế)
+
+Phần FE tương ứng với 6 tính năng đã thiết kế ở `apps/api/.claude/CLAUDE.md` § "Kế hoạch mở rộng" (chốt cùng người dùng 2026-07-27). Backend đọc trước để hiểu đầy đủ entity/endpoint dự kiến — phần dưới đây chỉ nói về những gì đổi ở FE.
+
+### Model & route mới
+
+- `core/models/class.model.ts` — `Class { id, name, description?, createdAt, updatedAt }`.
+- `core/models/schedule.model.ts` — thêm `classId: string`, `mode: 'online' | 'offline'`, `meetingLink?: string`.
+- `core/models/attendance.model.ts` — không cần field mới (lý do đi trễ tái dùng `note` sẵn có); cân nhắc thêm `AttendanceStatus` không đổi (`present`/`absent`/`late` đã đủ).
+- `core/models/exam.model.ts` (mới) — `Exam`, `ExamQuestion`, `ExamQuestionOption`, `ExamSubmission`, `ExamAnswer` khớp shape backend. Màn học sinh làm bài **không** được nhận `isCorrect` của option (backend đã lọc), nên type ở phía học sinh nên tách riêng (`ExamQuestionForStudent` không có field đó) thay vì dùng chung type với view admin.
+- Route mới trong `app.routes.ts`, đặt trong `children` của route `''` (cần đăng nhập):
+  - `admin/classes` — `canActivate: [adminGuard]`, quản lý lớp + thêm/gỡ học sinh.
+  - `admin/exams` — `canActivate: [adminGuard]`, tạo đề + chấm bài tự luận.
+  - `exams` — danh sách đề của học sinh (không cần adminGuard, nhưng nội dung trả về đã được BE lọc theo lớp).
+  - `exams/:id` — làm bài / xem kết quả (component khác nhau tuỳ `submission` đã tồn tại hay chưa — cân nhắc 1 component với `@switch` theo trạng thái thay vì 2 route riêng).
+
+### Màn hình cần sửa
+
+- **`features/admin/schedules-admin`**: form tạo/sửa lịch học thêm dropdown chọn lớp (`classId`, load từ `ClassesService.list()`), dropdown chọn `mode` (online/offline), input `meetingLink` chỉ hiện khi `mode === 'online'` (giống cách `documents-admin` ẩn/hiện field theo `type` — theo mẫu có sẵn, không cần pattern mới).
+- **`features/attendance/check-in`**: đổi tên khái niệm sang "Tham gia lớp học" cho buổi online — hiện nút kèm `meetingLink` (mở tab mới), gọi lại đúng `POST /attendance/check-in` nhưng giờ BE tự tính `present`/`late` theo giờ thay vì FE gửi `status` cố định `present`. Khi BE trả về yêu cầu nhập lý do trễ (hoặc FE tự đoán qua so sánh giờ trước khi gọi API), cần thêm modal nhập lý do trước khi submit. Buổi `mode === 'offline'` **ẩn nút tham gia hoàn toàn** (học sinh không tự điểm danh được — admin làm qua roster, xem mục dưới).
+- **`features/attendance/attendance-history`**: không đổi nhiều — `attendance.schedule` đã có sẵn từ đợt sửa FK, chỉ cần đảm bảo status `absent` do cron tạo hiển thị đúng (đã có `ATTENDANCE_STATUS_LABEL`/`_CLASS` cho absent rồi, không cần thêm).
+- **Mới — `features/admin/attendance-roster`** (hoặc gộp vào `schedules-admin` dưới dạng "Xem điểm danh" trên từng buổi): gọi `GET /schedules/:id/roster`, hiện danh sách toàn bộ học sinh trong lớp + trạng thái (hoặc "Chưa điểm danh" nếu chưa có bản ghi và buổi chưa kết thúc/cron chưa quét), cho phép admin bấm chỉnh từng dòng → `PUT /attendance/:id` (đã có) hoặc `POST /attendance/manual` (chưa có bản ghi). Đây là màn **bắt buộc phải có** trước khi tính năng offline dùng được, vì offline không có nút tự điểm danh.
+- **Mới — `features/admin/classes-admin`**: theo đúng khuôn mẫu 4 màn admin hiện có (`schedules-admin` là mẫu gần nhất do cũng có quan hệ chọn từ danh sách khác) — list phân trang, modal tạo/sửa, và thêm phần quản lý thành viên lớp (thêm/gỡ học sinh) — có thể làm dạng modal riêng "Quản lý học sinh" mở từ mỗi dòng lớp trong bảng.
+- **Mới — `features/exams/exam-list`** (học sinh) và **`features/exams/exam-take`** (làm bài — trắc nghiệm dùng radio, tự luận dùng textarea) và **`features/exams/exam-result`** (xem điểm sau khi có `totalScore`, hoặc "Đang chờ chấm" nếu `status === 'grading'`).
+- **Mới — `features/admin/exams-admin`**: tạo đề + thêm câu hỏi (form động thêm option cho câu MC), và màn chấm bài tự luận (`GET /exams/:id/submissions?status=grading` → form nhập điểm từng câu tự luận → `PUT .../grade`).
+- **`core/layout/main-layout`**: thêm mục nav "Lớp học" (`admin/classes`), "Đề kiểm tra" (`exams` cho học sinh, `admin/exams` cho admin) vào sidebar, theo đúng cách 4 mục "Quản trị" hiện có đang `@if (isAdmin())`.
+
+### Điểm cần lưu ý khi implement
+
+- `check-in.ts` hiện giả định **mọi buổi học đều tự điểm danh được** (`selectedDone`, `pickDefault` không phân biệt online/offline) — khi thêm `mode`, phải lọc `todaySchedules`/danh sách chọn để loại buổi offline khỏi màn này (offline không xuất hiện ở đây nữa, chỉ xuất hiện ở roster admin).
+- Toàn bộ 4 màn admin hiện có đều theo khuôn: signal `loading`/`error`/`items`, `load(page)`, modal `Modal` dùng chung ở `shared/ui/modal/`, debounce tìm kiếm 350ms — **giữ đúng khuôn này** cho `classes-admin` và `exams-admin` thay vì tự nghĩ pattern mới.
+- Vì `forbidNonWhitelisted: true` ở BE, mọi request model mới (`CreateClassRequest`, `CreateExamRequest`, `SubmitExamRequest`...) phải khớp DTO backend tuyệt đối field-for-field — xem lại DTO thật trong `apps/api/src/**/dto/` (khi đã code) trước khi viết request model, đừng suy đoán.

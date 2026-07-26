@@ -88,6 +88,19 @@ git subtree push --prefix=apps/web git@gitlab.com:tranhuynhtanphat/attendance-fe
 
 Repo monorepo **chưa có remote** — cần tạo repo GitLab mới rồi `git remote add origin <url>`.
 
+## Lộ trình tính năng mới (chưa phát triển)
+
+Chốt thiết kế cùng người dùng ngày 2026-07-27, **chưa viết code** — chỉ là bản kế hoạch để tham khảo khi bắt tay làm thật:
+
+1. Lớp học (`Class`) — học sinh có thể thuộc **nhiều** lớp (quan hệ nhiều-nhiều).
+2. Lịch học gắn với 1 lớp cụ thể; học sinh chỉ thấy lịch của (các) lớp mình thuộc.
+3. Lịch học có 2 loại **online**/**offline**. Online có link, học sinh tự bấm "Tham gia" — trong 5 phút đầu tính đúng giờ, sau đó tính đi trễ (bắt buộc nhập lý do), quá giờ kết thúc buổi thì từ chối điểm danh.
+4. Offline **không có nút tự điểm danh** — admin điểm danh tay qua màn danh sách lớp (roster) cho từng buổi học.
+5. Học sinh không điểm danh (cả online lẫn offline) sẽ được 1 **cron job** quét sau khi buổi học kết thúc, tự tạo bản ghi điểm danh trạng thái "vắng mặt" thật trong DB (không tính ảo lúc hiển thị).
+6. Đề kiểm tra (`Exam`) — trắc nghiệm (chấm tự động theo đáp án có sẵn) và tự luận (admin chấm tay), 1 đề có thể gắn nhiều topic và ngược lại; sau khi chấm xong tự tạo bản ghi vào bảng điểm (`points`) hiện có.
+
+Thiết kế chi tiết (entity, endpoint, migration cần lưu ý) ở `apps/api/.claude/CLAUDE.md` § "Kế hoạch mở rộng". Phần UI/route tương ứng ở `apps/web/.claude/CLAUDE.md` § "Kế hoạch mở rộng". **Lưu ý quan trọng trước khi implement**: repo này chưa có hệ thống migration (`synchronize: true` chỉ chạy ở dev) — sự cố thực tế đã xảy ra khi deploy tính năng quên mật khẩu lên production (Neon) mà quên đồng bộ schema tay, phải vá lại bằng SQL thủ công sau khi lỗi đã xảy ra trên production. Bất kỳ entity mới/đổi nào trong 6 mục trên đều phải có kế hoạch migrate Neon rõ ràng **trước khi merge**, không lặp lại sự cố đó.
+
 ## Vấn đề đã biết
 
 1. **`bun run lint` fail** — 11 lỗi + 2 cảnh báo trong `apps/api` (`no-unsafe-*`, `no-unsafe-enum-comparison`, `OneToMany` không dùng). Đây là **tình trạng có sẵn từ trước khi gộp** (repo gốc báo 31 lỗi), không phải do monorepo. Chưa sửa vì nằm ngoài phạm vi việc setup.
