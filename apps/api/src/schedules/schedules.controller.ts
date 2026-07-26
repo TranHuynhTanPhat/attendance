@@ -53,10 +53,7 @@ export class SchedulesController {
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: '[Admin] Cập nhật lịch học' })
   @ApiResponse({ status: 404, description: 'Không tìm thấy lịch học' })
-  update(
-    @Param('id') id: string,
-    @Body() dto: Partial<CreateScheduleDto>,
-  ) {
+  update(@Param('id') id: string, @Body() dto: Partial<CreateScheduleDto>) {
     return this.schedulesService.update(id, dto);
   }
 

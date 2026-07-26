@@ -8,7 +8,10 @@ export class CreateAttendanceDto {
   @IsNotEmpty({ message: 'Lịch học không được để trống' })
   scheduleId: string;
 
-  @ApiPropertyOptional({ enum: AttendanceStatus, default: AttendanceStatus.PRESENT })
+  @ApiPropertyOptional({
+    enum: AttendanceStatus,
+    default: AttendanceStatus.PRESENT,
+  })
   @IsOptional()
   @IsEnum(AttendanceStatus)
   status?: AttendanceStatus;

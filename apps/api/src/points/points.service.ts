@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Point } from './point.entity';
@@ -57,7 +61,10 @@ export class PointsService {
 
   async getMyPointsByTopic(userId: string) {
     const points = await this.findMyPoints(userId);
-    const grouped: Record<string, { topic: Topic; scores: number[]; average: number }> = {};
+    const grouped: Record<
+      string,
+      { topic: Topic; scores: number[]; average: number }
+    > = {};
 
     for (const p of points) {
       const key = String(p.topic.id);
@@ -70,7 +77,8 @@ export class PointsService {
     for (const key of Object.keys(grouped)) {
       const scores = grouped[key].scores;
       grouped[key].average =
-        Math.round((scores.reduce((s, v) => s + v, 0) / scores.length) * 100) / 100;
+        Math.round((scores.reduce((s, v) => s + v, 0) / scores.length) * 100) /
+        100;
     }
 
     return Object.values(grouped);

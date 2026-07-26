@@ -12,7 +12,7 @@ export class SchedulesService {
     private readonly scheduleRepository: Repository<Schedule>,
     @InjectRepository(Topic)
     private readonly topicRepository: Repository<Topic>,
-  ) { }
+  ) {}
 
   async findTopicById(id: string): Promise<Topic> {
     const topic = await this.topicRepository.findOne({ where: { id } });
@@ -26,8 +26,8 @@ export class SchedulesService {
 
     const schedule = this.scheduleRepository.create({
       ...rest,
-      instructor: { id: instructorID } as any,
-      topic: { id: topicId } as any,
+      instructor: { id: instructorID },
+      topic: { id: topicId },
     });
     return this.scheduleRepository.save(schedule);
   }

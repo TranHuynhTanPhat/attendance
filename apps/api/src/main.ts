@@ -26,9 +26,7 @@ async function bootstrap() {
   );
 
   // Global Interceptors — hide @Exclude() fields (e.g. password)
-  app.useGlobalInterceptors(
-    new ClassSerializerInterceptor(app.get(Reflector)),
-  );
+  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
 
   // Swagger
   const config = new DocumentBuilder()

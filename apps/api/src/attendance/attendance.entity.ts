@@ -35,7 +35,7 @@ export class Attendance {
   status: AttendanceStatus;
 
   @ApiProperty()
-  @Column({ name: 'schedule_id'})
+  @Column({ name: 'schedule_id' })
   scheduleId: string;
 
   @ApiProperty({ nullable: true })

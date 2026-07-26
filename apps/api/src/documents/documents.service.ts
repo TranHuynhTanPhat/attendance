@@ -29,10 +29,7 @@ export class DocumentsService {
     return doc;
   }
 
-  async update(
-    id: number,
-    dto: Partial<CreateDocumentDto>,
-  ): Promise<Document> {
+  async update(id: number, dto: Partial<CreateDocumentDto>): Promise<Document> {
     const doc = await this.findOne(id);
     Object.assign(doc, dto);
     return this.documentRepository.save(doc);

@@ -28,7 +28,10 @@ export class Document {
   @Column()
   title: string;
 
-  @ApiProperty({ example: 'Tài liệu slide tổng hợp buổi học đầu tiên', nullable: true })
+  @ApiProperty({
+    example: 'Tài liệu slide tổng hợp buổi học đầu tiên',
+    nullable: true,
+  })
   @Column({ nullable: true })
   description: string;
 
