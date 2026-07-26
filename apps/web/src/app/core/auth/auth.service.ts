@@ -4,10 +4,13 @@ import { Observable, tap } from 'rxjs';
 import { User } from '../models/user.model';
 import { ApiService } from '../http/api.service';
 import { LoginRequest } from '../models/requests/login.request';
+import { RegisterRequest } from '../models/requests/register.request';
+import { ChangePasswordRequest } from '../models/requests/change-password.request';
 import { AuthResponse } from '../models/auth-response.model';
+import { isJwtExpired } from '../utils/jwt.util';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
   private readonly TOKEN_KEY = 'auth_token';
@@ -46,8 +49,25 @@ export class AuthService {
       tap((response) => {
         this.setToken(response.token);
         this.setCurrentUser(response.user);
-      })
+      }),
     );
+  }
+
+  public register(dto: RegisterRequest): Observable<AuthResponse> {
+    return this.apiService.post<AuthResponse>('auth/register', dto).pipe(
+      tap((response) => {
+        this.setToken(response.token);
+        this.setCurrentUser(response.user);
+      }),
+    );
+  }
+
+  /** POST /auth/change-password/:id — chỉ đổi được của chính mình hoặc (nếu admin) của người khác. */
+  public changePassword(
+    userId: string,
+    dto: ChangePasswordRequest,
+  ): Observable<{ message: string }> {
+    return this.apiService.post<{ message: string }>(`auth/change-password/${userId}`, dto);
   }
 
   public getToken(): string | null {
@@ -77,8 +97,11 @@ export class AuthService {
     this.userState.set(user);
   }
 
+  /** Token tồn tại và chưa hết hạn (`exp`); token còn nhưng đã hết hạn được coi như chưa đăng nhập. */
   public isLoggedIn(): boolean {
-    return !!this.getToken();
+    const token = this.getToken();
+    if (!token) return false;
+    return !isJwtExpired(token);
   }
 
   public logout(): void {

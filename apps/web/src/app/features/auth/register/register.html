@@ -1,0 +1,96 @@
+<div class="min-h-screen flex">
+
+    <div
+        class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-700 relative overflow-hidden items-center justify-center p-16">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute top-20 left-20 w-64 h-64 bg-white rounded-full blur-3xl"></div>
+            <div class="absolute bottom-20 right-20 w-96 h-96 bg-purple-300 rounded-full blur-3xl"></div>
+            <div class="absolute top-1/2 left-1/3 w-72 h-72 bg-cyan-300 rounded-full blur-3xl"></div>
+        </div>
+
+        <div class="relative z-10 w-full max-w-md text-center text-white">
+            <h2 class="text-3xl mb-2">Tham gia AttendX</h2>
+            <p class="text-blue-100">Tạo tài khoản để bắt đầu điểm danh và theo dõi kết quả học tập</p>
+        </div>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center p-8 bg-[#F8FAFC]">
+        <div class="w-full max-w-[480px] bg-white rounded-xl shadow-lg p-12">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl mb-2">AttendX</h1>
+                <h2 class="text-2xl mb-2">Tạo tài khoản mới</h2>
+                <p class="text-[#64748B]">Điền thông tin để đăng ký</p>
+            </div>
+
+            <form (submit)="onSubmit($event)" class="space-y-5">
+                <div>
+                    <label class="block mb-2 text-[#1E293B]">Họ và tên</label>
+                    <input type="text" [value]="model().fullName" (input)="onFullNameInput($event)"
+                        placeholder="Nguyễn Văn A"
+                        class="w-full px-4 py-3 border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent" />
+                </div>
+
+                <div>
+                    <label class="block mb-2 text-[#1E293B]">Email</label>
+                    <input type="email" [value]="model().email" (input)="onEmailInput($event)"
+                        placeholder="your.email@example.com"
+                        class="w-full px-4 py-3 border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent" />
+                </div>
+
+                <div>
+                    <label class="block mb-2 text-[#1E293B]">Số điện thoại (không bắt buộc)</label>
+                    <input type="tel" [value]="model().phone" (input)="onPhoneInput($event)" placeholder="0123456789"
+                        class="w-full px-4 py-3 border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent" />
+                </div>
+
+                <div>
+                    <label class="block mb-2 text-[#1E293B]">Mật khẩu</label>
+                    <div class="relative">
+                        <input [type]="showPassword() ? 'text' : 'password'" [value]="model().password"
+                            (input)="onPasswordInput($event)" placeholder="••••••••"
+                            class="w-full px-4 py-3 border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent pr-12" />
+                        <button type="button" (click)="togglePassword()"
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#1E293B]">
+                            @if(showPassword()){
+                            <svg lucideEyeOff [size]="20"></svg>
+                            } @else {
+                            <svg lucideEye [size]="20"></svg>
+                            }
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block mb-2 text-[#1E293B]">Nhập lại mật khẩu</label>
+                    <input [type]="showPassword() ? 'text' : 'password'" [value]="confirmPassword()"
+                        (input)="onConfirmPasswordInput($event)" placeholder="••••••••"
+                        class="w-full px-4 py-3 border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent" />
+                </div>
+
+                @if (errorMessage()) {
+                    <div class="p-3 text-sm text-red-800 rounded-lg bg-red-50 border border-red-200" role="alert">
+                        {{ errorMessage() }}
+                    </div>
+                }
+
+                <button type="submit" [disabled]="isLoading()"
+                    class="w-full bg-[#2563EB] text-white py-3 rounded-lg hover:bg-[#1d4ed8] transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                    @if (isLoading()) {
+                        <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Đang xử lý...
+                    } @else {
+                        Đăng ký
+                    }
+                </button>
+
+                <div class="text-center text-sm text-[#64748B]">
+                    Đã có tài khoản?
+                    <a routerLink="/login" class="text-[#2563EB] hover:underline">Đăng nhập</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

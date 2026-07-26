@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Param,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -20,6 +21,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { UserRole } from '../users/user.entity';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 
 @ApiTags('Schedules')
 @ApiBearerAuth()
@@ -30,8 +32,8 @@ export class SchedulesController {
 
   @Get()
   @ApiOperation({ summary: 'Xem danh sách lịch học' })
-  findAll() {
-    return this.schedulesService.findAll();
+  findAll(@Query() query: PaginationQueryDto) {
+    return this.schedulesService.findAll(query);
   }
 
   @Get(':id')

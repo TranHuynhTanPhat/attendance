@@ -1,5 +1,5 @@
 import { Component, computed, signal, inject } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LoginRequest } from '../../../core/models/requests/login.request';
 import { email, form, FormField, required } from '@angular/forms/signals';
 import { LucideEye, LucideEyeOff } from '@lucide/angular';
@@ -9,7 +9,7 @@ import { apiErrorMessage } from '../../../core/utils/http-error.util';
 @Component({
   selector: 'app-login',
   templateUrl: './login.html',
-  imports: [LucideEye, LucideEyeOff, FormField],
+  imports: [LucideEye, LucideEyeOff, FormField, RouterLink],
   styleUrl: './login.css',
 })
 export class Login {
@@ -21,7 +21,7 @@ export class Login {
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
 
-  showPassword = computed(() => this.typePassword())
+  showPassword = computed(() => this.typePassword());
 
   togglePassword() {
     this.typePassword.set(!this.typePassword());
@@ -58,7 +58,7 @@ export class Login {
       error: (err) => {
         this.isLoading.set(false);
         this.errorMessage.set(apiErrorMessage(err, 'Đăng nhập thất bại. Vui lòng thử lại.'));
-      }
+      },
     });
   }
 }

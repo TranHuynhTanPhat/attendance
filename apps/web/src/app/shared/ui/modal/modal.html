@@ -1,0 +1,21 @@
+@if (open()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/50" (click)="closed.emit()" aria-hidden="true"></div>
+    <div class="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <h2 class="text-lg font-semibold text-slate-800">{{ title() }}</h2>
+        <button
+          type="button"
+          (click)="closed.emit()"
+          class="text-slate-500 hover:text-slate-800"
+          aria-label="Đóng"
+        >
+          <svg lucideX [size]="20"></svg>
+        </button>
+      </div>
+      <div class="p-5">
+        <ng-content />
+      </div>
+    </div>
+  </div>
+}

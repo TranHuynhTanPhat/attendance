@@ -4,6 +4,8 @@ import { Repository } from 'typeorm';
 import { Attendance } from './attendance.entity';
 import { CreateAttendanceDto } from './dto/create-attendance.dto';
 import { User } from '../users/user.entity';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { PaginatedResult } from '../common/dto/paginated-result';
 
 @Injectable()
 export class AttendanceService {
@@ -38,10 +40,16 @@ export class AttendanceService {
     });
   }
 
-  async findAll(): Promise<Attendance[]> {
-    return this.attendanceRepository.find({
+  async findAll(
+    query: PaginationQueryDto,
+  ): Promise<PaginatedResult<Attendance>> {
+    const { page, limit } = query;
+    const [items, total] = await this.attendanceRepository.findAndCount({
       order: { scheduleId: 'DESC', createdAt: 'DESC' },
+      skip: (page - 1) * limit,
+      take: limit,
     });
+    return { items, total, page, limit };
   }
 
   async getStats(user: User) {

@@ -1,58 +1,98 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
+import { adminGuard } from './core/auth/admin.guard';
 
 export const routes: Routes = [
-    // Tuyến đường (Route) Public cho trang Đăng Nhập
-    {
-        path: 'login',
-        title: 'Đăng nhập',
+  // Tuyến đường (Route) Public cho trang Đăng Nhập
+  {
+    path: 'login',
+    title: 'Đăng nhập',
+    loadComponent: () => import('./features/auth/login/login').then((c) => c.Login),
+  },
+  {
+    path: 'register',
+    title: 'Đăng ký',
+    loadComponent: () => import('./features/auth/register/register').then((c) => c.Register),
+  },
+
+  // Các Route bọc trong Layout chính (Cần đăng nhập mới thấy)
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () => import('./core/layout/main-layout/main-layout').then((c) => c.MainLayout),
+    children: [
+      {
+        path: 'attendance/check-in',
+        title: 'Điểm danh',
         loadComponent: () =>
-            import('./features/auth/login/login').then((c) => c.Login),
-    },
-
-    // Các Route bọc trong Layout chính (Cần đăng nhập mới thấy)
-    {
-        path: '',
-        canActivate: [authGuard],
+          import('./features/attendance/check-in/check-in').then((c) => c.CheckIn),
+      },
+      {
+        path: 'attendance/history',
+        title: 'Lịch sử',
         loadComponent: () =>
-            import('./core/layout/main-layout/main-layout').then((c) => c.MainLayout),
-        children: [
-            {
-                path: 'attendance/check-in',
-                title: 'Điểm danh',
-                loadComponent: () =>
-                    import('./features/attendance/check-in/check-in').then((c) => c.CheckIn),
-            },
-            {
-                path: 'attendance/history',
-                title: 'Lịch sử',
-                loadComponent: () =>
-                    import('./features/attendance/attendance-history/attendance-history').then((c) => c.AttendanceHistory),
-            },
-            {
-                path: 'points',
-                title: 'Bảng điểm',
-                loadComponent: () =>
-                    import('./features/points/point-dashboard/point-dashboard').then((c) => c.PointDashboard),
-            },
-            {
-                path: 'schedules',
-                title: 'Lịch học',
-                loadComponent: () =>
-                    import('./features/schedules/schedule-list/schedule-list').then((c) => c.ScheduleList),
-            },
-            {
-                path: 'documents',
-                title: 'Tài liệu',
-                loadComponent: () =>
-                    import('./features/documents/document-list/document-list').then((c) => c.DocumentList),
-            },
+          import('./features/attendance/attendance-history/attendance-history').then(
+            (c) => c.AttendanceHistory,
+          ),
+      },
+      {
+        path: 'points',
+        title: 'Bảng điểm',
+        loadComponent: () =>
+          import('./features/points/point-dashboard/point-dashboard').then((c) => c.PointDashboard),
+      },
+      {
+        path: 'schedules',
+        title: 'Lịch học',
+        loadComponent: () =>
+          import('./features/schedules/schedule-list/schedule-list').then((c) => c.ScheduleList),
+      },
+      {
+        path: 'documents',
+        title: 'Tài liệu',
+        loadComponent: () =>
+          import('./features/documents/document-list/document-list').then((c) => c.DocumentList),
+      },
+      {
+        path: 'account/change-password',
+        title: 'Đổi mật khẩu',
+        loadComponent: () =>
+          import('./features/auth/change-password/change-password').then((c) => c.ChangePassword),
+      },
+      {
+        path: 'admin/schedules',
+        title: 'Quản lý lịch học',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/admin/schedules-admin/schedules-admin').then((c) => c.SchedulesAdmin),
+      },
+      {
+        path: 'admin/documents',
+        title: 'Quản lý tài liệu',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/admin/documents-admin/documents-admin').then((c) => c.DocumentsAdmin),
+      },
+      {
+        path: 'admin/topics',
+        title: 'Quản lý topic',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/admin/topics-admin/topics-admin').then((c) => c.TopicsAdmin),
+      },
+      {
+        path: 'admin/grading',
+        title: 'Chấm điểm',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/admin/grading-admin/grading-admin').then((c) => c.GradingAdmin),
+      },
 
-            // Auto-redirect tới trang kiểm tra điểm danh nếu user vô link gốc localhost:4200/
-            { path: '', redirectTo: 'attendance/check-in', pathMatch: 'full' },
-        ],
-    },
+      // Auto-redirect tới trang kiểm tra điểm danh nếu user vô link gốc localhost:4200/
+      { path: '', redirectTo: 'attendance/check-in', pathMatch: 'full' },
+    ],
+  },
 
-    // Bắt lỗi các Link 404 tào lao ném ngược về trang chủ
-    { path: '**', redirectTo: '' },
+  // Bắt lỗi các Link 404 tào lao ném ngược về trang chủ
+  { path: '**', redirectTo: '' },
 ];

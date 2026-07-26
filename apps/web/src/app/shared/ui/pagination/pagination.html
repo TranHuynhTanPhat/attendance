@@ -1,0 +1,23 @@
+@if (totalPages() > 1) {
+  <div class="flex items-center justify-center gap-3 pt-4">
+    <button
+      type="button"
+      (click)="goTo(page() - 1)"
+      [disabled]="page() <= 1"
+      class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      <svg lucideChevronLeft [size]="16"></svg>
+      Trước
+    </button>
+    <span class="text-sm text-slate-500">Trang {{ page() }} / {{ totalPages() }}</span>
+    <button
+      type="button"
+      (click)="goTo(page() + 1)"
+      [disabled]="page() >= totalPages()"
+      class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      Sau
+      <svg lucideChevronRight [size]="16"></svg>
+    </button>
+  </div>
+}

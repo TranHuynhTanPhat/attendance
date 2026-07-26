@@ -13,7 +13,7 @@
         type="search"
         [value]="keyword()"
         (input)="onKeywordInput($event)"
-        placeholder="Tìm theo tiêu đề, mô tả hoặc chủ đề..."
+        placeholder="Tìm theo tiêu đề..."
         class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600"
       />
     </div>
@@ -30,7 +30,7 @@
         [class.bg-white]="activeType() !== null"
         [class.text-slate-600]="activeType() !== null"
       >
-        Tất cả ({{ documents().length }})
+        Tất cả
       </button>
       @for (type of typeOptions; track type) {
         @let picked = activeType() === type;
@@ -45,7 +45,7 @@
           [class.bg-white]="!picked"
           [class.text-slate-600]="!picked"
         >
-          {{ typeLabel[type] }} ({{ countOf(type) }})
+          {{ typeLabel[type] }}
         </button>
       }
     </div>
@@ -119,5 +119,6 @@
         </a>
       }
     </div>
+    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="load($event)" />
   }
 </section>

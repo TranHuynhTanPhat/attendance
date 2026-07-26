@@ -9,6 +9,9 @@ import { Point } from './point.entity';
 import { Topic } from './topic.entity';
 import { CreatePointDto } from './dto/create-point.dto';
 import { CreateTopicDto } from './dto/create-topic.dto';
+import { User } from '../users/user.entity';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { PaginatedResult } from '../common/dto/paginated-result';
 
 @Injectable()
 export class PointsService {
@@ -40,12 +43,59 @@ export class PointsService {
     return topic;
   }
 
+  async updateTopic(id: string, dto: Partial<CreateTopicDto>): Promise<Topic> {
+    const topic = await this.findTopicById(id);
+    if (dto.name && dto.name !== topic.name) {
+      const existing = await this.topicRepository.findOne({
+        where: { name: dto.name },
+      });
+      if (existing) throw new ConflictException('Tên topic đã tồn tại');
+    }
+    Object.assign(topic, dto);
+    return this.topicRepository.save(topic);
+  }
+
+  async removeTopic(id: string): Promise<{ message: string }> {
+    const topic = await this.findTopicById(id);
+    await this.topicRepository.remove(topic);
+    return { message: 'Xóa topic thành công' };
+  }
+
   // ─── Points ───────────────────────────────────────────────────────────────
 
   async addPoint(dto: CreatePointDto): Promise<Point> {
-    await this.findTopicById(dto.topicId);
-    const point = this.pointRepository.create(dto);
+    const { userId, topicId, ...rest } = dto;
+    await this.findTopicById(topicId);
+    const point = this.pointRepository.create({
+      ...rest,
+      user: { id: userId },
+      topic: { id: topicId },
+    });
     return this.pointRepository.save(point);
+  }
+
+  async findOne(id: string): Promise<Point> {
+    const point = await this.pointRepository.findOne({ where: { id } });
+    if (!point) throw new NotFoundException('Không tìm thấy điểm số');
+    return point;
+  }
+
+  async updatePoint(id: string, dto: Partial<CreatePointDto>): Promise<Point> {
+    const { userId, topicId, ...rest } = dto;
+    const point = await this.findOne(id);
+    Object.assign(point, rest);
+    if (topicId) {
+      await this.findTopicById(topicId);
+      point.topic = { id: topicId } as Topic;
+    }
+    if (userId) point.user = { id: userId } as User;
+    return this.pointRepository.save(point);
+  }
+
+  async removePoint(id: string): Promise<{ message: string }> {
+    const point = await this.findOne(id);
+    await this.pointRepository.remove(point);
+    return { message: 'Xóa điểm số thành công' };
   }
 
   async findMyPoints(userId: string): Promise<Point[]> {
@@ -55,8 +105,14 @@ export class PointsService {
     });
   }
 
-  async findAll(): Promise<Point[]> {
-    return this.pointRepository.find({ order: { createdAt: 'DESC' } });
+  async findAll(query: PaginationQueryDto): Promise<PaginatedResult<Point>> {
+    const { page, limit } = query;
+    const [items, total] = await this.pointRepository.findAndCount({
+      order: { createdAt: 'DESC' },
+      skip: (page - 1) * limit,
+      take: limit,
+    });
+    return { items, total, page, limit };
   }
 
   async getMyPointsByTopic(userId: string) {

@@ -1,9 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { ILike, Repository } from 'typeorm';
 import { Schedule } from './schedule.entity';
 import { CreateScheduleDto } from './dto/create-schedule.dto';
 import { Topic } from 'src/points/topic.entity';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { PaginatedResult } from '../common/dto/paginated-result';
 
 @Injectable()
 export class SchedulesService {
@@ -32,10 +34,18 @@ export class SchedulesService {
     return this.scheduleRepository.save(schedule);
   }
 
-  async findAll(): Promise<Schedule[]> {
-    return this.scheduleRepository.find({
+  async findAll(query: PaginationQueryDto): Promise<PaginatedResult<Schedule>> {
+    const { page, limit, search } = query;
+    const where = search
+      ? [{ title: ILike(`%${search}%`) }, { location: ILike(`%${search}%`) }]
+      : undefined;
+    const [items, total] = await this.scheduleRepository.findAndCount({
+      where,
       order: { sessionDate: 'ASC', startTime: 'ASC' },
+      skip: (page - 1) * limit,
+      take: limit,
     });
+    return { items, total, page, limit };
   }
 
   async findOne(id: string): Promise<Schedule> {

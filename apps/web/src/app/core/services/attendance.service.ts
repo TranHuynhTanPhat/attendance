@@ -3,9 +3,11 @@ import { Observable } from 'rxjs';
 import { ApiService } from '../http/api.service';
 import { Attendance, AttendanceStats } from '../models/attendance.model';
 import { AttendanceRequest } from '../models/requests/attendance.request';
+import { Paginated, PaginationParams } from '../models/paginated.model';
+import { toPaginationParams } from '../utils/pagination.util';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AttendanceService {
   private readonly apiService = inject(ApiService);
@@ -25,8 +27,8 @@ export class AttendanceService {
     return this.apiService.get<AttendanceStats>('attendance/stats');
   }
 
-  /** GET /attendance/all — chỉ admin. */
-  public findAll(): Observable<Attendance[]> {
-    return this.apiService.get<Attendance[]>('attendance/all');
+  /** GET /attendance/all — chỉ admin, hỗ trợ phân trang. */
+  public findAll(params?: PaginationParams): Observable<Paginated<Attendance>> {
+    return this.apiService.get<Paginated<Attendance>>('attendance/all', toPaginationParams(params));
   }
 }

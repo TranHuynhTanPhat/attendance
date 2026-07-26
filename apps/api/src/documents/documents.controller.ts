@@ -7,6 +7,7 @@ import {
   Body,
   Param,
   ParseIntPipe,
+  Query,
   UseGuards,
   ClassSerializerInterceptor,
   UseInterceptors,
@@ -24,6 +25,7 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { User, UserRole } from '../users/user.entity';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 
 @ApiTags('Documents')
 @ApiBearerAuth()
@@ -35,8 +37,8 @@ export class DocumentsController {
 
   @Get()
   @ApiOperation({ summary: 'Danh sách tài liệu' })
-  findAll() {
-    return this.documentsService.findAll();
+  findAll(@Query() query: PaginationQueryDto) {
+    return this.documentsService.findAll(query);
   }
 
   @Get(':id')

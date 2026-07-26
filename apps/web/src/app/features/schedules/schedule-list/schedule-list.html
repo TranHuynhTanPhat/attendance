@@ -1,9 +1,7 @@
 <section class="space-y-6">
   <header>
     <h1 class="text-2xl font-semibold text-slate-800">Lịch học</h1>
-    <p class="mt-1 text-sm text-slate-500">
-      Toàn bộ buổi học của khóa — còn {{ upcomingCount() }} buổi từ hôm nay trở đi.
-    </p>
+    <p class="mt-1 text-sm text-slate-500">Tổng cộng {{ total() }} buổi học.</p>
   </header>
 
   <div class="flex flex-wrap items-center gap-3">
@@ -15,7 +13,7 @@
         type="search"
         [value]="keyword()"
         (input)="onKeywordInput($event)"
-        placeholder="Tìm theo tiêu đề, topic, giảng viên, phòng học..."
+        placeholder="Tìm theo tiêu đề, phòng học..."
         class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600"
       />
     </div>
@@ -101,5 +99,6 @@
         </div>
       }
     </div>
+    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="load($event)" />
   }
 </section>

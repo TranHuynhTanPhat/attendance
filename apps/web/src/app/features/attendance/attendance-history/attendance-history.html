@@ -144,5 +144,8 @@
         </tbody>
       </table>
     </div>
+    @if (showAll()) {
+      <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="goToPage($event)" />
+    }
   }
 </section>

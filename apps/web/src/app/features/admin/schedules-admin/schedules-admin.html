@@ -1,0 +1,211 @@
+<section class="space-y-6">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-800">Quản lý lịch học</h1>
+      <p class="mt-1 text-sm text-slate-500">Tổng cộng {{ total() }} buổi học.</p>
+    </div>
+    <button
+      type="button"
+      (click)="openCreate()"
+      class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm text-white hover:bg-blue-700"
+    >
+      <svg lucidePlus [size]="18"></svg>
+      Thêm lịch học
+    </button>
+  </header>
+
+  <div class="relative max-w-md">
+    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+      <svg lucideSearch [size]="18"></svg>
+    </span>
+    <input
+      type="search"
+      [value]="keyword()"
+      (input)="onKeywordInput($event)"
+      placeholder="Tìm theo tiêu đề, phòng học..."
+      class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600"
+    />
+  </div>
+
+  @if (loading() || error()) {
+    <app-state-block
+      [loading]="loading()"
+      [error]="error()"
+      loadingText="Đang tải lịch học..."
+      (retry)="load()"
+    />
+  } @else if (!items().length) {
+    <app-state-block [empty]="true" emptyText="Chưa có lịch học nào." />
+  } @else {
+    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <table class="w-full min-w-180 text-left text-sm">
+        <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-medium">Tiêu đề</th>
+            <th scope="col" class="px-4 py-3 font-medium">Topic</th>
+            <th scope="col" class="px-4 py-3 font-medium">Ngày / giờ</th>
+            <th scope="col" class="px-4 py-3 font-medium">Phòng</th>
+            <th scope="col" class="px-4 py-3 font-medium">Giảng viên</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (schedule of items(); track schedule.id) {
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 text-slate-800">{{ schedule.title }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ schedule.topic.name }}</td>
+              <td class="px-4 py-3 text-slate-600">
+                {{ schedule.sessionDate }} · {{ toHhMm(schedule.startTime) }}–{{ toHhMm(schedule.endTime) }}
+              </td>
+              <td class="px-4 py-3 text-slate-600">{{ schedule.location || '—' }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ schedule.instructor.fullName }}</td>
+              <td class="px-4 py-3">
+                <div class="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    (click)="openEdit(schedule)"
+                    class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-blue-600"
+                    aria-label="Sửa"
+                  >
+                    <svg lucidePencil [size]="16"></svg>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="remove(schedule)"
+                    class="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-600"
+                    aria-label="Xóa"
+                  >
+                    <svg lucideTrash2 [size]="16"></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="load($event)" />
+  }
+</section>
+
+<app-modal
+  [open]="modalOpen()"
+  [title]="editingId() ? 'Sửa lịch học' : 'Thêm lịch học'"
+  (closed)="closeModal()"
+>
+  <form (submit)="$event.preventDefault(); submit()" class="space-y-4">
+    <div>
+      <label class="block mb-1.5 text-sm text-slate-700">Tiêu đề</label>
+      <input
+        type="text"
+        [value]="form().title"
+        (input)="onFieldInput('title', $event)"
+        class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+      />
+    </div>
+
+    <div>
+      <label class="block mb-1.5 text-sm text-slate-700">Mô tả</label>
+      <input
+        type="text"
+        [value]="form().description"
+        (input)="onFieldInput('description', $event)"
+        class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+      />
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      <div>
+        <label class="block mb-1.5 text-sm text-slate-700">Ngày học</label>
+        <input
+          type="date"
+          [value]="form().sessionDate"
+          (input)="onFieldInput('sessionDate', $event)"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        />
+      </div>
+      <div>
+        <label class="block mb-1.5 text-sm text-slate-700">Giờ bắt đầu</label>
+        <input
+          type="time"
+          [value]="form().startTime"
+          (input)="onFieldInput('startTime', $event)"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        />
+      </div>
+      <div>
+        <label class="block mb-1.5 text-sm text-slate-700">Giờ kết thúc</label>
+        <input
+          type="time"
+          [value]="form().endTime"
+          (input)="onFieldInput('endTime', $event)"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        />
+      </div>
+    </div>
+
+    <div>
+      <label class="block mb-1.5 text-sm text-slate-700">Phòng học</label>
+      <input
+        type="text"
+        [value]="form().location"
+        (input)="onFieldInput('location', $event)"
+        class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+      />
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block mb-1.5 text-sm text-slate-700">Topic</label>
+        <select
+          [value]="form().topicId"
+          (change)="onFieldInput('topicId', $event)"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        >
+          @for (topic of topics(); track topic.id) {
+            <option [value]="topic.id">{{ topic.name }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="block mb-1.5 text-sm text-slate-700">Giảng viên</label>
+        <select
+          [value]="form().instructorID"
+          (change)="onFieldInput('instructorID', $event)"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        >
+          @for (user of users(); track user.id) {
+            <option [value]="user.id">{{ user.fullName }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (formError()) {
+      <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+        {{ formError() }}
+      </div>
+    }
+
+    <div class="flex justify-end gap-3 pt-2">
+      <button
+        type="button"
+        (click)="closeModal()"
+        class="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50"
+      >
+        Hủy
+      </button>
+      <button
+        type="submit"
+        [disabled]="submitting()"
+        class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-70"
+      >
+        @if (submitting()) {
+          Đang lưu...
+        } @else {
+          Lưu
+        }
+      </button>
+    </div>
+  </form>
+</app-modal>

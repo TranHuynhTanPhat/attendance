@@ -10,6 +10,7 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
+  ForbiddenException,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -22,7 +23,7 @@ import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
-import { User } from '../users/user.entity';
+import { User, UserRole } from '../users/user.entity';
 import { UpdateUserDto } from './dto/update.dto';
 
 @ApiTags('Auth')
@@ -52,17 +53,30 @@ export class AuthController {
   }
 
   @Post('change-password/:id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Đổi mật khẩu' })
+  @ApiOperation({ summary: 'Đổi mật khẩu / cập nhật thông tin cá nhân' })
   @ApiResponse({
     status: 200,
     description: 'Đổi mật khẩu thành công',
   })
   @ApiResponse({ status: 400, description: 'Đổi mật khẩu thất bại' })
+  @ApiResponse({ status: 401, description: 'Chưa xác thực' })
+  @ApiResponse({
+    status: 403,
+    description: 'Không có quyền sửa thông tin người dùng khác',
+  })
   async changePassword(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: UpdateUserDto,
+    @CurrentUser() currentUser: User,
   ) {
+    if (currentUser.id !== id && currentUser.role !== UserRole.ADMIN) {
+      throw new ForbiddenException(
+        'Không có quyền sửa thông tin của người dùng khác',
+      );
+    }
     return this.authService.changePassword({ dto, id });
   }
 

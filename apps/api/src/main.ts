@@ -37,6 +37,7 @@ async function bootstrap() {
     .setVersion('1.0')
     .addBearerAuth()
     .addTag('Auth', 'Xác thực và phân quyền')
+    .addTag('Users', 'Người dùng')
     .addTag('Attendance', 'Điểm danh')
     .addTag('Points', 'Điểm số theo topic')
     .addTag('Schedules', 'Lịch học')

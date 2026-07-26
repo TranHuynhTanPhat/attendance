@@ -1,0 +1,158 @@
+<section class="space-y-6">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-800">Chấm điểm</h1>
+      <p class="mt-1 text-sm text-slate-500">Tổng cộng {{ total() }} lượt chấm điểm.</p>
+    </div>
+    <button
+      type="button"
+      (click)="openCreate()"
+      class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm text-white hover:bg-blue-700"
+    >
+      <svg lucidePlus [size]="18"></svg>
+      Chấm điểm mới
+    </button>
+  </header>
+
+  @if (loading() || error()) {
+    <app-state-block
+      [loading]="loading()"
+      [error]="error()"
+      loadingText="Đang tải danh sách điểm số..."
+      (retry)="load()"
+    />
+  } @else if (!items().length) {
+    <app-state-block [empty]="true" emptyText="Chưa có điểm số nào." />
+  } @else {
+    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <table class="w-full min-w-160 text-left text-sm">
+        <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-medium">Học viên</th>
+            <th scope="col" class="px-4 py-3 font-medium">Topic</th>
+            <th scope="col" class="px-4 py-3 font-medium">Điểm</th>
+            <th scope="col" class="px-4 py-3 font-medium">Ghi chú</th>
+            <th scope="col" class="px-4 py-3 font-medium">Ngày chấm</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (point of items(); track point.id) {
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 text-slate-800">{{ point.user.fullName }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ point.topic.name }}</td>
+              <td class="px-4 py-3 font-semibold text-slate-800">{{ point.score }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ point.note || '—' }}</td>
+              <td class="px-4 py-3 text-slate-500">{{ point.createdAt | date: 'dd/MM/yyyy' }}</td>
+              <td class="px-4 py-3">
+                <div class="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    (click)="openEdit(point)"
+                    class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-blue-600"
+                    aria-label="Sửa"
+                  >
+                    <svg lucidePencil [size]="16"></svg>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="remove(point)"
+                    class="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-600"
+                    aria-label="Xóa"
+                  >
+                    <svg lucideTrash2 [size]="16"></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="load($event)" />
+  }
+</section>
+
+<app-modal
+  [open]="modalOpen()"
+  [title]="editingId() ? 'Sửa điểm số' : 'Chấm điểm mới'"
+  (closed)="closeModal()"
+>
+  <form (submit)="$event.preventDefault(); submit()" class="space-y-4">
+    <div>
+      <label class="block mb-1.5 text-sm text-slate-700">Học viên</label>
+      <select
+        [value]="form().userId"
+        (change)="onUserChange($event)"
+        class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+      >
+        @for (user of users(); track user.id) {
+          <option [value]="user.id">{{ user.fullName }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label class="block mb-1.5 text-sm text-slate-700">Topic</label>
+      <select
+        [value]="form().topicId"
+        (change)="onTopicChange($event)"
+        class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+      >
+        @for (topic of topics(); track topic.id) {
+          <option [value]="topic.id">{{ topic.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label class="block mb-1.5 text-sm text-slate-700">Điểm (0–100)</label>
+      <input
+        type="number"
+        min="0"
+        max="100"
+        step="0.1"
+        [value]="form().score"
+        (input)="onScoreInput($event)"
+        class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+      />
+    </div>
+
+    <div>
+      <label class="block mb-1.5 text-sm text-slate-700">Ghi chú</label>
+      <input
+        type="text"
+        [value]="form().note"
+        (input)="onNoteInput($event)"
+        class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+      />
+    </div>
+
+    @if (formError()) {
+      <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+        {{ formError() }}
+      </div>
+    }
+
+    <div class="flex justify-end gap-3 pt-2">
+      <button
+        type="button"
+        (click)="closeModal()"
+        class="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50"
+      >
+        Hủy
+      </button>
+      <button
+        type="submit"
+        [disabled]="submitting()"
+        class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-70"
+      >
+        @if (submitting()) {
+          Đang lưu...
+        } @else {
+          Lưu
+        }
+      </button>
+    </div>
+  </form>
+</app-modal>

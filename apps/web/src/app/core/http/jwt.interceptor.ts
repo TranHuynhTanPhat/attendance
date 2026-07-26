@@ -16,8 +16,8 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const authorized = token
     ? req.clone({
         setHeaders: {
-          Authorization: `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       })
     : req;
 
@@ -27,12 +27,14 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
       // để màn Login tự hiển thị thông báo.
       const isLoginRequest = req.url.includes('auth/login');
 
-      if (error.status === 401 && !isLoginRequest && authService.isLoggedIn()) {
+      // Dùng getToken() (không phải isLoggedIn()) vì token hết hạn cũng phải
+      // được dọn dẹp ở đây — isLoggedIn() giờ đã coi token hết hạn là false.
+      if (error.status === 401 && !isLoginRequest && authService.getToken()) {
         authService.logout();
         void router.navigate(['/login']);
       }
 
       return throwError(() => error);
-    })
+    }),
   );
 };

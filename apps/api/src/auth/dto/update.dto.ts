@@ -1,6 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
-import { UserRole } from 'src/users/user.entity';
 
 export class UpdateUserDto {
   @ApiProperty({ example: 'Nguyen Van A' })
@@ -23,9 +22,4 @@ export class UpdateUserDto {
   @MinLength(8, { message: 'Mật khẩu phải có ít nhất 8 ký tự' })
   @IsOptional()
   password?: string;
-
-  @ApiProperty({ example: 'admin' })
-  @IsString()
-  @IsOptional()
-  role?: UserRole;
 }

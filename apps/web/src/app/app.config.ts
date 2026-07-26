@@ -16,10 +16,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideClientHydration(withEventReplay()),
-    provideHttpClient(
-      withInterceptors([jwtInterceptor]),
-      withFetch()
-    ),
+    provideHttpClient(withInterceptors([jwtInterceptor]), withFetch()),
     { provide: LOCALE_ID, useValue: 'vi' },
-  ]
+  ],
 };

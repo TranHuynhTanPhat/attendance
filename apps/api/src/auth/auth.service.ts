@@ -44,8 +44,9 @@ export class AuthService {
   }: {
     dto: UpdateUserDto;
     id: string;
-  }): Promise<void> {
+  }): Promise<{ message: string }> {
     await this.usersService.update({ dto, id });
+    return { message: 'Cập nhật thông tin thành công' };
   }
 
   private generateToken(user: User): string {

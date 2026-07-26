@@ -10,19 +10,20 @@ import {
   LucideVideo,
 } from '@lucide/angular';
 import { DocumentsService } from '../../../core/services/documents.service';
-import {
-  DOCUMENT_TYPE_LABEL,
-  Document,
-  DocumentType,
-} from '../../../core/models/document.model';
+import { DOCUMENT_TYPE_LABEL, Document, DocumentType } from '../../../core/models/document.model';
 import { StateBlock } from '../../../shared/ui/state-block/state-block';
+import { Pagination } from '../../../shared/ui/pagination/pagination';
 import { apiErrorMessage } from '../../../core/utils/http-error.util';
+
+const PAGE_SIZE = 12;
+const SEARCH_DEBOUNCE_MS = 350;
 
 @Component({
   selector: 'app-document-list',
   imports: [
     DatePipe,
     StateBlock,
+    Pagination,
     LucideSearch,
     LucideExternalLink,
     LucidePresentation,
@@ -36,72 +37,59 @@ import { apiErrorMessage } from '../../../core/utils/http-error.util';
 })
 export class DocumentList {
   private readonly documentsService = inject(DocumentsService);
+  private searchTimer?: ReturnType<typeof setTimeout>;
 
   readonly typeLabel = DOCUMENT_TYPE_LABEL;
   readonly typeOptions: DocumentType[] = ['slide', 'video', 'pdf', 'link', 'other'];
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
-  readonly documents = signal<Document[]>([]);
+  readonly items = signal<Document[]>([]);
+  readonly total = signal(0);
+  readonly page = signal(1);
   readonly keyword = signal('');
-  /** null = không lọc theo loại. */
+  /** null = không lọc theo loại. Chỉ lọc trong trang hiện tại vì backend chưa hỗ trợ lọc theo type. */
   readonly activeType = signal<DocumentType | null>(null);
 
+  readonly totalPages = computed(() => Math.max(1, Math.ceil(this.total() / PAGE_SIZE)));
+
   readonly filtered = computed(() => {
-    const keyword = this.keyword().trim().toLowerCase();
     const type = this.activeType();
-
-    return this.documents().filter((doc) => {
-      if (type && doc.type !== type) {
-        return false;
-      }
-      if (!keyword) {
-        return true;
-      }
-      return [doc.title, doc.description ?? '', doc.topic ?? ''].some((field) =>
-        field.toLowerCase().includes(keyword),
-      );
-    });
-  });
-
-  /** Số tài liệu theo từng loại, để hiển thị lên chip lọc. */
-  readonly countByType = computed(() => {
-    const counts = new Map<DocumentType, number>();
-    for (const doc of this.documents()) {
-      counts.set(doc.type, (counts.get(doc.type) ?? 0) + 1);
-    }
-    return counts;
+    if (!type) return this.items();
+    return this.items().filter((doc) => doc.type === type);
   });
 
   constructor() {
-    this.load();
+    this.load(1);
   }
 
-  load(): void {
+  load(page: number = this.page()): void {
+    this.page.set(page);
     this.loading.set(true);
     this.error.set(null);
 
-    this.documentsService.list().subscribe({
-      next: (documents) => {
-        this.documents.set(documents);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.error.set(apiErrorMessage(err, 'Không tải được danh sách tài liệu.'));
-        this.loading.set(false);
-      },
-    });
+    this.documentsService
+      .list({ page, limit: PAGE_SIZE, search: this.keyword().trim() || undefined })
+      .subscribe({
+        next: (result) => {
+          this.items.set(result.items);
+          this.total.set(result.total);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.error.set(apiErrorMessage(err, 'Không tải được danh sách tài liệu.'));
+          this.loading.set(false);
+        },
+      });
   }
 
   onKeywordInput(event: Event): void {
     this.keyword.set((event.target as HTMLInputElement).value);
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.load(1), SEARCH_DEBOUNCE_MS);
   }
 
   filterByType(type: DocumentType | null): void {
     this.activeType.set(type);
-  }
-
-  countOf(type: DocumentType): number {
-    return this.countByType().get(type) ?? 0;
   }
 }

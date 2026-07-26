@@ -7,6 +7,7 @@ import {
   LucideClipboardCheck,
   LucideGraduationCap,
   LucideHistory,
+  LucideKeyRound,
   LucideLogOut,
   LucideMenu,
   LucideX,
@@ -25,12 +26,13 @@ import { AuthService } from '../../auth/auth.service';
     LucideAward,
     LucideCalendar,
     LucideBookOpen,
+    LucideKeyRound,
     LucideLogOut,
     LucideMenu,
     LucideX,
   ],
   templateUrl: './main-layout.html',
-  styleUrl: './main-layout.css'
+  styleUrl: './main-layout.css',
 })
 export class MainLayout {
   private readonly authService = inject(AuthService);

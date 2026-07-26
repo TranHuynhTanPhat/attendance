@@ -1,0 +1,179 @@
+<section class="space-y-6">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-800">Quản lý tài liệu</h1>
+      <p class="mt-1 text-sm text-slate-500">Tổng cộng {{ total() }} tài liệu.</p>
+    </div>
+    <button
+      type="button"
+      (click)="openCreate()"
+      class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm text-white hover:bg-blue-700"
+    >
+      <svg lucidePlus [size]="18"></svg>
+      Thêm tài liệu
+    </button>
+  </header>
+
+  <div class="relative max-w-md">
+    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+      <svg lucideSearch [size]="18"></svg>
+    </span>
+    <input
+      type="search"
+      [value]="keyword()"
+      (input)="onKeywordInput($event)"
+      placeholder="Tìm theo tiêu đề..."
+      class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600"
+    />
+  </div>
+
+  @if (loading() || error()) {
+    <app-state-block
+      [loading]="loading()"
+      [error]="error()"
+      loadingText="Đang tải tài liệu..."
+      (retry)="load()"
+    />
+  } @else if (!items().length) {
+    <app-state-block [empty]="true" emptyText="Chưa có tài liệu nào." />
+  } @else {
+    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <table class="w-full min-w-160 text-left text-sm">
+        <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-medium">Tiêu đề</th>
+            <th scope="col" class="px-4 py-3 font-medium">Loại</th>
+            <th scope="col" class="px-4 py-3 font-medium">Chủ đề</th>
+            <th scope="col" class="px-4 py-3 font-medium">URL</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (doc of items(); track doc.id) {
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 text-slate-800">{{ doc.title }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ typeLabel[doc.type] }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ doc.topic || '—' }}</td>
+              <td class="px-4 py-3 text-slate-500">
+                <a [href]="doc.url" target="_blank" rel="noopener noreferrer" class="truncate hover:underline">
+                  {{ doc.url }}
+                </a>
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    (click)="openEdit(doc)"
+                    class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-blue-600"
+                    aria-label="Sửa"
+                  >
+                    <svg lucidePencil [size]="16"></svg>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="remove(doc)"
+                    class="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-600"
+                    aria-label="Xóa"
+                  >
+                    <svg lucideTrash2 [size]="16"></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="load($event)" />
+  }
+</section>
+
+<app-modal
+  [open]="modalOpen()"
+  [title]="editingId() ? 'Sửa tài liệu' : 'Thêm tài liệu'"
+  (closed)="closeModal()"
+>
+  <form (submit)="$event.preventDefault(); submit()" class="space-y-4">
+    <div>
+      <label class="block mb-1.5 text-sm text-slate-700">Tiêu đề</label>
+      <input
+        type="text"
+        [value]="form().title"
+        (input)="onFieldInput('title', $event)"
+        class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+      />
+    </div>
+
+    <div>
+      <label class="block mb-1.5 text-sm text-slate-700">Mô tả</label>
+      <input
+        type="text"
+        [value]="form().description"
+        (input)="onFieldInput('description', $event)"
+        class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+      />
+    </div>
+
+    <div>
+      <label class="block mb-1.5 text-sm text-slate-700">URL</label>
+      <input
+        type="url"
+        [value]="form().url"
+        (input)="onFieldInput('url', $event)"
+        placeholder="https://..."
+        class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+      />
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block mb-1.5 text-sm text-slate-700">Loại</label>
+        <select
+          [value]="form().type"
+          (change)="onFieldInput('type', $event)"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        >
+          @for (type of typeOptions; track type) {
+            <option [value]="type">{{ typeLabel[type] }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="block mb-1.5 text-sm text-slate-700">Chủ đề (tự do)</label>
+        <input
+          type="text"
+          [value]="form().topic"
+          (input)="onFieldInput('topic', $event)"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        />
+      </div>
+    </div>
+
+    @if (formError()) {
+      <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+        {{ formError() }}
+      </div>
+    }
+
+    <div class="flex justify-end gap-3 pt-2">
+      <button
+        type="button"
+        (click)="closeModal()"
+        class="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50"
+      >
+        Hủy
+      </button>
+      <button
+        type="submit"
+        [disabled]="submitting()"
+        class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-70"
+      >
+        @if (submitting()) {
+          Đang lưu...
+        } @else {
+          Lưu
+        }
+      </button>
+    </div>
+  </form>
+</app-modal>

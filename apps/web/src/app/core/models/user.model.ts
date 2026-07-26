@@ -3,7 +3,7 @@ export interface User {
   email: string;
   fullName: string;
   avatarUrl?: string;
-  phone?:string;
+  phone?: string;
   role: string;
   createdAt: Date;
   updatedAt: Date;

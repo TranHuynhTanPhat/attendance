@@ -75,6 +75,46 @@
         <svg lucideBookOpen [size]="18"></svg>
         Tài liệu
       </a>
+
+      @if (isAdmin()) {
+        <p class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Quản trị</p>
+        <a
+          routerLink="/admin/schedules"
+          routerLinkActive="bg-blue-50 text-blue-600"
+          (click)="closeSidebar()"
+          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
+        >
+          <svg lucideCalendar [size]="18"></svg>
+          Quản lý lịch học
+        </a>
+        <a
+          routerLink="/admin/documents"
+          routerLinkActive="bg-blue-50 text-blue-600"
+          (click)="closeSidebar()"
+          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
+        >
+          <svg lucideBookOpen [size]="18"></svg>
+          Quản lý tài liệu
+        </a>
+        <a
+          routerLink="/admin/topics"
+          routerLinkActive="bg-blue-50 text-blue-600"
+          (click)="closeSidebar()"
+          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
+        >
+          <svg lucideGraduationCap [size]="18"></svg>
+          Quản lý topic
+        </a>
+        <a
+          routerLink="/admin/grading"
+          routerLinkActive="bg-blue-50 text-blue-600"
+          (click)="closeSidebar()"
+          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
+        >
+          <svg lucideAward [size]="18"></svg>
+          Chấm điểm
+        </a>
+      }
     </nav>
 
     <div class="border-t border-slate-200 p-3">
@@ -91,6 +131,14 @@
           </span>
         </div>
       }
+      <a
+        routerLink="/account/change-password"
+        (click)="closeSidebar()"
+        class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
+      >
+        <svg lucideKeyRound [size]="18"></svg>
+        Đổi mật khẩu
+      </a>
       <button
         type="button"
         (click)="logout()"

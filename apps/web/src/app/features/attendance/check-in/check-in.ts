@@ -84,13 +84,16 @@ export class CheckIn {
     this.error.set(null);
 
     forkJoin({
-      schedules: this.schedulesService.list(),
+      // limit lớn vì màn này cần toàn bộ lịch học để lọc "buổi hôm nay", không phải chỉ 1 trang.
+      schedules: this.schedulesService.list({ limit: 100 }),
       attendances: this.attendanceService.myHistory(),
     }).subscribe({
       next: ({ schedules, attendances }) => {
-        this.schedules.set(schedules);
+        this.schedules.set(schedules.items);
         this.attendances.set(attendances);
-        this.selectedId.update((current) => current ?? this.pickDefault(schedules, attendances));
+        this.selectedId.update(
+          (current) => current ?? this.pickDefault(schedules.items, attendances),
+        );
         this.loading.set(false);
       },
       error: (err) => {

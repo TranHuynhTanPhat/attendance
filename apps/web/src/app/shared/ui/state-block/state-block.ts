@@ -1,5 +1,10 @@
 import { Component, computed, input, output } from '@angular/core';
-import { LucideInbox, LucideLoaderCircle, LucideRefreshCw, LucideTriangleAlert } from '@lucide/angular';
+import {
+  LucideInbox,
+  LucideLoaderCircle,
+  LucideRefreshCw,
+  LucideTriangleAlert,
+} from '@lucide/angular';
 
 type StateMode = 'loading' | 'error' | 'empty' | 'none';
 

@@ -2,7 +2,11 @@ import {
   Controller,
   Get,
   Post,
+  Put,
+  Delete,
   Body,
+  Param,
+  Query,
   UseGuards,
   ClassSerializerInterceptor,
   UseInterceptors,
@@ -21,6 +25,7 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { User, UserRole } from '../users/user.entity';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 
 @ApiTags('Points')
 @ApiBearerAuth()
@@ -47,6 +52,24 @@ export class PointsController {
     return this.pointsService.createTopic(dto);
   }
 
+  @Put('topics/:id')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: '[Admin] Cập nhật topic' })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy topic' })
+  @ApiResponse({ status: 409, description: 'Tên topic đã tồn tại' })
+  updateTopic(@Param('id') id: string, @Body() dto: Partial<CreateTopicDto>) {
+    return this.pointsService.updateTopic(id, dto);
+  }
+
+  @Delete('topics/:id')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: '[Admin] Xóa topic' })
+  @ApiResponse({ status: 200, description: 'Xóa thành công' })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy topic' })
+  removeTopic(@Param('id') id: string) {
+    return this.pointsService.removeTopic(id);
+  }
+
   // ─── Points ───────────────────────────────────────────────────────────────
 
   @Get()
@@ -58,8 +81,8 @@ export class PointsController {
   @Get('all')
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: '[Admin] Xem tất cả điểm của mọi user' })
-  findAll() {
-    return this.pointsService.findAll();
+  findAll(@Query() query: PaginationQueryDto) {
+    return this.pointsService.findAll(query);
   }
 
   @Post()
@@ -69,5 +92,22 @@ export class PointsController {
   @ApiResponse({ status: 404, description: 'Không tìm thấy topic' })
   addPoint(@Body() dto: CreatePointDto) {
     return this.pointsService.addPoint(dto);
+  }
+
+  @Put(':id')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: '[Admin] Cập nhật điểm số' })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy điểm số' })
+  updatePoint(@Param('id') id: string, @Body() dto: Partial<CreatePointDto>) {
+    return this.pointsService.updatePoint(id, dto);
+  }
+
+  @Delete(':id')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: '[Admin] Xóa điểm số' })
+  @ApiResponse({ status: 200, description: 'Xóa thành công' })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy điểm số' })
+  removePoint(@Param('id') id: string) {
+    return this.pointsService.removePoint(id);
   }
 }

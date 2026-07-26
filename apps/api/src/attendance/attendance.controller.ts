@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Body,
+  Query,
   UseGuards,
   ClassSerializerInterceptor,
   UseInterceptors,
@@ -20,6 +21,7 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { User, UserRole } from '../users/user.entity';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 
 @ApiTags('Attendance')
 @ApiBearerAuth()
@@ -52,7 +54,7 @@ export class AttendanceController {
   @Get('all')
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: '[Admin] Xem tất cả điểm danh' })
-  findAll() {
-    return this.attendanceService.findAll();
+  findAll(@Query() query: PaginationQueryDto) {
+    return this.attendanceService.findAll(query);
   }
 }

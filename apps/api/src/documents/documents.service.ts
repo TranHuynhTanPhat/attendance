@@ -1,9 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { ILike, Repository } from 'typeorm';
 import { Document } from './document.entity';
 import { CreateDocumentDto } from './dto/create-document.dto';
 import { User } from '../users/user.entity';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { PaginatedResult } from '../common/dto/paginated-result';
 
 @Injectable()
 export class DocumentsService {
@@ -17,10 +19,16 @@ export class DocumentsService {
     return this.documentRepository.save(doc);
   }
 
-  async findAll(): Promise<Document[]> {
-    return this.documentRepository.find({
+  async findAll(query: PaginationQueryDto): Promise<PaginatedResult<Document>> {
+    const { page, limit, search } = query;
+    const where = search ? { title: ILike(`%${search}%`) } : undefined;
+    const [items, total] = await this.documentRepository.findAndCount({
+      where,
       order: { createdAt: 'DESC' },
+      skip: (page - 1) * limit,
+      take: limit,
     });
+    return { items, total, page, limit };
   }
 
   async findOne(id: number): Promise<Document> {

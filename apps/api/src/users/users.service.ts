@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Not, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { User } from './user.entity';
 import { UpdateUserDto } from 'src/auth/dto/update.dto';
@@ -63,9 +63,14 @@ export class UsersService {
     if (!user) {
       throw new NotFoundException('Không tìm thấy người dùng');
     }
+
+    if (dto.fullName) {
+      user.fullName = dto.fullName;
+    }
+
     if (dto.email) {
       const existingEmail = await this.usersRepository.findOne({
-        where: { email: dto.email },
+        where: { email: dto.email, id: Not(id) },
       });
       if (existingEmail) {
         throw new ConflictException('Email đã được sử dụng');
@@ -76,7 +81,7 @@ export class UsersService {
 
     if (dto.phone) {
       const existingPhone = await this.usersRepository.findOne({
-        where: { phone: dto.phone },
+        where: { phone: dto.phone, id: Not(id) },
       });
       if (existingPhone) {
         throw new ConflictException('Số điện thoại đã được sử dụng');
