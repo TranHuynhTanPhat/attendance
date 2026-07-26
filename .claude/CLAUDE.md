@@ -1,0 +1,153 @@
+# Attendance Web — Hướng dẫn cho Claude Code
+
+Frontend cho hệ thống điểm danh **AttendX** (Angular 21 standalone + signals + zoneless + SSR + Tailwind 4).
+Backend đi kèm: `../attendance-api` (NestJS + PostgreSQL) — xem `.claude/CLAUDE.md` bên đó.
+
+Cả 6 màn đã nối API thật: Đăng nhập, Điểm danh, Lịch sử điểm danh, Bảng điểm, Lịch học, Tài liệu.
+
+> **Yêu cầu Node ≥ 20.19 hoặc ≥ 22.12.** `node` mặc định trên máy đang là v18 → Angular CLI từ chối chạy.
+> Chọn phiên bản khác trước khi build, ví dụ `nvm use 20.19.5`.
+
+## Lệnh thường dùng
+
+```bash
+npm start           # ng serve → http://localhost:4200 (prestart tự xóa .angular/cache)
+npm run build       # ng build (mặc định configuration=production, có SSR)
+npm run watch       # build watch ở configuration development
+npm test            # @angular/build:unit-test (vitest + jsdom)
+npm run serve:ssr:attendance-web   # chạy bản SSR đã build: node dist/attendance-web/server/server.mjs
+```
+
+Package manager: **npm** (khai báo `packageManager: npm@10.8.2`, có `package-lock.json`). Backend dùng yarn — đừng lẫn lộn.
+
+## Nền tảng kỹ thuật
+
+| Hạng mục | Lựa chọn |
+|---|---|
+| Angular | 21.2 — **standalone components**, không có NgModule |
+| Change detection | **Zoneless** — không cài `zone.js`, không có `polyfills` trong angular.json. Mọi state phải dùng `signal()` |
+| State component | `signal()` / `computed()` |
+| Forms | **Signal Forms** (`@angular/forms/signals`) ở màn Login — API **experimental** của Angular 21. Các màn khác bind tay `[value]` + `(input)` vào signal |
+| HTTP | `provideHttpClient(withInterceptors([jwtInterceptor]), withFetch())` |
+| Routing | `provideRouter` + **lazy `loadComponent`** cho mọi route |
+| SSR | `@angular/ssr` + Express 5 (`src/server.ts`), `outputMode: "server"`, hydration có `withEventReplay()` |
+| CSS | **Tailwind CSS 4** qua PostCSS, `@import 'tailwindcss'` trong `src/styles.css`. Không có `tailwind.config.js` |
+| Icon | `@lucide/angular` — attribute directive trên thẻ svg: `<svg lucideCalendar [size]="18"></svg>` |
+| Ngôn ngữ | `LOCALE_ID = 'vi'` + `registerLocaleData(localeVi)` trong `app.config.ts` → `DatePipe` ra thứ/ngày tiếng Việt |
+| Test | vitest + jsdom qua builder `@angular/build:unit-test` |
+| Lint | **không có ESLint**, chỉ Prettier (`printWidth: 100`, `singleQuote: true`, parser `angular` cho .html) |
+| TS | `strict: true`, `strictTemplates: true`, `noPropertyAccessFromIndexSignature: true` |
+
+## Cấu trúc thư mục
+
+```
+src/
+├── main.ts / main.server.ts / server.ts   # bootstrap client, bootstrap SSR, Express server (PORT mặc định 4000)
+├── index.html · styles.css
+│
+├── environments/
+│   ├── environment.ts              # production  → { production: true,  apiUrl }
+│   └── environment.development.ts  # development → { production: false, apiUrl }
+│
+└── app/
+    ├── app.ts / app.html / app.css   # root component, template chỉ có <router-outlet />
+    ├── app.config.ts                 # router, hydration, httpClient + jwtInterceptor, LOCALE_ID vi
+    ├── app.config.server.ts
+    ├── app.routes.ts                 # bảng route (xem bên dưới)
+    ├── app.routes.server.ts          # /login prerender, còn lại RenderMode.Client
+    ├── app.spec.ts
+    │
+    ├── core/                         # hạ tầng dùng chung
+    │   ├── auth/
+    │   │   ├── auth.service.ts       # login, token/user trong localStorage, signal currentUser + isAdmin
+    │   │   └── auth.guard.ts         # CanActivateFn — bỏ qua check khi chạy trên server
+    │   ├── http/
+    │   │   ├── api.service.ts        # wrapper get/post/put/delete quanh environment.apiUrl
+    │   │   └── jwt.interceptor.ts    # gắn Bearer token + bắt 401 → logout, về /login
+    │   ├── layout/main-layout/       # shell: sidebar, nav, thông tin user, nút đăng xuất
+    │   ├── models/                   # user, topic, attendance, point, schedule, document + requests/
+    │   ├── services/                 # attendance, points, schedules, documents (gọi ApiService)
+    │   └── utils/
+    │       ├── date.util.ts          # todayIso(), toHhMm()
+    │       └── http-error.util.ts    # apiErrorMessage()
+    │
+    ├── shared/ui/
+    │   └── state-block/              # khối loading / lỗi + nút Thử lại / rỗng, dùng chung mọi màn danh sách
+    │
+    └── features/
+        ├── auth/login/                       Đăng nhập (Signal Forms)
+        ├── attendance/check-in/              Chọn buổi học → điểm danh
+        ├── attendance/attendance-history/    Thống kê + bảng lịch sử (+ scope admin)
+        ├── points/point-dashboard/           Điểm theo topic
+        ├── schedules/schedule-list/          Lịch học gom nhóm theo ngày
+        └── documents/document-list/          Tài liệu, lọc theo loại + tìm kiếm
+```
+
+## Bảng route
+
+| Path | Title | Guard | Component |
+|---|---|---|---|
+| `/login` | Đăng nhập | public | `Login` |
+| `/` | — | `authGuard` | `MainLayout` (shell chứa sidebar) |
+| `/attendance/check-in` | Điểm danh | `authGuard` | `CheckIn` |
+| `/attendance/history` | Lịch sử | `authGuard` | `AttendanceHistory` |
+| `/points` | Bảng điểm | `authGuard` | `PointDashboard` |
+| `/schedules` | Lịch học | `authGuard` | `ScheduleList` |
+| `/documents` | Tài liệu | `authGuard` | `DocumentList` |
+| `''` (con của `/`) | — | | redirect → `/attendance/check-in` |
+| `**` | — | | redirect → `/` |
+
+Thêm màn mới: đặt trong `features/<nhóm>/<màn>/`, khai báo lazy `loadComponent` trong `app.routes.ts`, và **để trong mảng `children` của route `''`** nếu cần đăng nhập + layout.
+
+## Luồng xác thực
+
+1. `Login.onSubmit()` → `AuthService.login()` → `POST {apiUrl}auth/login`.
+2. Response `{ user, token }` → lưu `auth_token` + `auth_user` vào **localStorage**, set signal `currentUser`.
+3. `jwtInterceptor` gắn `Authorization: Bearer <token>` cho mọi request; gặp **401** (trừ chính request login) thì `logout()` và điều hướng `/login`.
+4. `authGuard` chặn route khi chưa có token → `/login?returnUrl=...`; `Login` đọc `returnUrl` từ `ActivatedRoute` và quay lại đúng trang.
+5. `AuthService` khôi phục phiên từ localStorage trong constructor; parse lỗi thì `logout()`.
+
+**SSR-safe**: mọi lần chạm `localStorage` đều bọc `isPlatformBrowser`; `authGuard` trả `true` khi `isPlatformServer` để nhường việc kiểm tra cho client sau hydrate.
+
+## Tích hợp với attendance-api
+
+- `environment.apiUrl` đã gồm prefix `api/v1/` và **có dấu `/` cuối**; `ApiService.url()` tự bỏ dấu `/` đầu của path nên gọi `api.get('schedules')` hay `api.get('/schedules')` đều đúng.
+- Mặc định trỏ tới bản deploy Vercel `https://attendance-api-mauve.vercel.app/api/v1/`. Chạy backend local thì sửa `apiUrl` trong `environment.development.ts` thành `http://localhost:3000/api/v1/`.
+- Backend trả **entity thô**, không bọc envelope `{ success, data }`. Lỗi có dạng `{ statusCode, message, error }`, `message` là mảng khi ValidationPipe bắt lỗi DTO → luôn dùng `apiErrorMessage()` để hiển thị.
+- Backend bật `forbidNonWhitelisted` → **gửi thừa một field bất kỳ là 400**. Request model phải khớp DTO tuyệt đối.
+- `Attendance.scheduleId` ở backend không phải khóa ngoại, nên màn Lịch sử tự join phía client bằng `Map<scheduleId, Schedule>` lấy từ `GET /schedules`; buổi học đã bị xóa sẽ hiển thị "Buổi học không còn tồn tại".
+
+### Endpoint đang dùng
+
+| Màn | Endpoint |
+|---|---|
+| Login | `POST /auth/login` |
+| Check-in | `GET /schedules`, `GET /attendance`, `POST /attendance/check-in` |
+| Lịch sử | `GET /attendance/stats`, `GET /attendance`, `GET /schedules`, `GET /attendance/all` (admin) |
+| Bảng điểm | `GET /points` |
+| Lịch học | `GET /schedules` |
+| Tài liệu | `GET /documents` |
+
+Các service trong `core/services/` còn bọc sẵn `GET /points/topics`, `GET /points/all`, `GET /schedules/:id`, `GET /documents/:id` — chưa màn nào dùng.
+
+## Quy ước code
+
+- **Tên file theo chuẩn Angular 21**: `login.ts` / `login.html` / `login.css`, không có hậu tố `.component`. Class đặt tên trần: `Login`, `CheckIn`, `MainLayout`.
+- **DI dùng `inject()`**, không dùng constructor injection.
+- Service dùng chung ở `core/`, màn hình ở `features/`, component trình bày dùng lại ở `shared/ui/`.
+- Template dùng control flow mới: `@if` / `@for` / `@switch` / `@let` — không dùng `*ngIf`, `*ngFor`.
+- Component tải dữ liệu theo cùng một khuôn: signal `loading` / `error` / dữ liệu, hàm `load()` gọi trong constructor, `<app-state-block>` lo phần loading–lỗi–rỗng và phát `(retry)="load()"`.
+- Input không dùng `ngModel`: bind `[value]="sig()"` + `(input)="onXInput($event)"`, ép kiểu `event.target` trong file `.ts` chứ không ép trong template.
+- **Class động phải là class Tailwind chuẩn** (`blue-600`, `slate-200`...), tuyệt đối không dùng arbitrary value trong `[class.…]` — dấu `[`, `#` trong `[class.bg-[#2563EB]]` làm hỏng parser template của Angular. Bảng màu quy đổi: `#2563EB`=`blue-600`, `#1E293B`=`slate-800`, `#64748B`=`slate-500`, `#475569`=`slate-600`, `#E2E8F0`=`slate-200`, `#F8FAFC`=`slate-50`. (`login.html` vẫn còn dùng hex arbitrary — chưa chuyển đổi.)
+- Text hiển thị cho người dùng viết **tiếng Việt**.
+
+## Việc còn dang dở / vấn đề đã biết
+
+1. **Chưa có UI cho admin ghi dữ liệu**: tạo/sửa/xóa lịch học, tài liệu, tạo topic, chấm điểm. Backend đã có đủ endpoint, `core/services/` mới chỉ bọc phần đọc. Màn Lịch sử có sẵn chế độ xem "Tất cả học viên" cho admin.
+2. **Chưa có màn đăng ký / quên mật khẩu / đổi mật khẩu.** Backend có `POST /auth/register` và `POST /auth/change-password/:id`, nhưng endpoint đổi mật khẩu **không có guard nào và cho phép truyền `role`** — không nên nối vào UI cho tới khi backend vá lỗ hổng đó.
+3. **Nút "Đăng nhập với Google"** trong `login.html` chỉ là UI tĩnh; backend không hỗ trợ OAuth.
+4. `isLoggedIn()` chỉ kiểm tra token có tồn tại, không decode `exp`. Token hết hạn vẫn qua được `authGuard`, nhưng request đầu tiên trả 401 và `jwtInterceptor` sẽ tự đăng xuất — chấp nhận được, chưa tối ưu.
+5. **Chưa có ESLint, chưa có CI.** Test mới chỉ có `app.spec.ts` (2 case) — các màn mới chưa có test.
+6. **Git**: repo mới có 1 commit `initial commit`; `src/app/core/`, `src/app/features/`, `src/app/shared/`, `src/environments/` **vẫn đang untracked** — commit sớm để không mất code.
+7. Signal Forms (`@angular/forms/signals`) là API **experimental**; nâng Angular minor có thể breaking.
+8. Chưa có phân trang/lọc phía server — mọi màn tải toàn bộ danh sách rồi lọc ở client. Dữ liệu lớn sẽ cần đổi.

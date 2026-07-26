@@ -1,0 +1,123 @@
+<div class="min-h-screen bg-slate-50">
+  <!-- Lớp phủ khi mở sidebar trên mobile -->
+  @if (sidebarOpen()) {
+    <div
+      class="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+      (click)="closeSidebar()"
+      aria-hidden="true"
+    ></div>
+  }
+
+  <!-- Sidebar -->
+  <aside
+    class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0"
+    [class.translate-x-0]="sidebarOpen()"
+    [class.-translate-x-full]="!sidebarOpen()"
+  >
+    <div class="flex h-16 items-center gap-3 border-b border-slate-200 px-5">
+      <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white">
+        <svg lucideGraduationCap [size]="20"></svg>
+      </span>
+      <span class="text-lg font-semibold text-slate-800">AttendX</span>
+      <button
+        type="button"
+        (click)="closeSidebar()"
+        class="ml-auto text-slate-500 hover:text-slate-800 lg:hidden"
+        aria-label="Đóng menu"
+      >
+        <svg lucideX [size]="20"></svg>
+      </button>
+    </div>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto p-3">
+      <a
+        routerLink="/attendance/check-in"
+        routerLinkActive="bg-blue-50 text-blue-600"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
+      >
+        <svg lucideClipboardCheck [size]="18"></svg>
+        Điểm danh
+      </a>
+      <a
+        routerLink="/attendance/history"
+        routerLinkActive="bg-blue-50 text-blue-600"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
+      >
+        <svg lucideHistory [size]="18"></svg>
+        Lịch sử điểm danh
+      </a>
+      <a
+        routerLink="/points"
+        routerLinkActive="bg-blue-50 text-blue-600"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
+      >
+        <svg lucideAward [size]="18"></svg>
+        Bảng điểm
+      </a>
+      <a
+        routerLink="/schedules"
+        routerLinkActive="bg-blue-50 text-blue-600"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
+      >
+        <svg lucideCalendar [size]="18"></svg>
+        Lịch học
+      </a>
+      <a
+        routerLink="/documents"
+        routerLinkActive="bg-blue-50 text-blue-600"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
+      >
+        <svg lucideBookOpen [size]="18"></svg>
+        Tài liệu
+      </a>
+    </nav>
+
+    <div class="border-t border-slate-200 p-3">
+      @if (user(); as currentUser) {
+        <div class="flex items-center gap-3 rounded-lg px-3 py-2">
+          <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
+            {{ initials() }}
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-sm text-slate-800">{{ currentUser.fullName }}</span>
+            <span class="block truncate text-xs text-slate-500">
+              {{ isAdmin() ? 'Quản trị viên' : 'Học viên' }}
+            </span>
+          </span>
+        </div>
+      }
+      <button
+        type="button"
+        (click)="logout()"
+        class="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600"
+      >
+        <svg lucideLogOut [size]="18"></svg>
+        Đăng xuất
+      </button>
+    </div>
+  </aside>
+
+  <!-- Vùng nội dung -->
+  <div class="lg:pl-64">
+    <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:hidden">
+      <button
+        type="button"
+        (click)="toggleSidebar()"
+        class="text-slate-600 hover:text-slate-800"
+        aria-label="Mở menu"
+      >
+        <svg lucideMenu [size]="22"></svg>
+      </button>
+      <span class="text-base font-semibold text-slate-800">AttendX</span>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8">
+      <router-outlet />
+    </main>
+  </div>
+</div>

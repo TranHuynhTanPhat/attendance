@@ -1,0 +1,163 @@
+<section class="space-y-6">
+  <header>
+    <h1 class="text-2xl font-semibold text-slate-800">Điểm danh</h1>
+    <p class="mt-1 text-sm text-slate-500">
+      Chọn buổi học rồi xác nhận trạng thái tham dự của bạn.
+      @if (todaySchedules().length) {
+        <span class="text-blue-600">Hôm nay có {{ todaySchedules().length }} buổi.</span>
+      }
+    </p>
+  </header>
+
+  @if (loading() || error()) {
+    <app-state-block
+      [loading]="loading()"
+      [error]="error()"
+      loadingText="Đang tải buổi học..."
+      (retry)="load()"
+    />
+  } @else if (!schedules().length) {
+    <app-state-block [empty]="true" emptyText="Chưa có buổi học nào được tạo." />
+  } @else {
+    <div class="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <!-- Danh sách buổi học -->
+      <div class="space-y-3">
+        @for (schedule of schedules(); track schedule.id) {
+          @let done = checkedInIds().has(schedule.id);
+          @let active = selectedId() === schedule.id;
+          <button
+            type="button"
+            (click)="select(schedule)"
+            class="w-full rounded-xl border bg-white p-4 text-left transition-colors"
+            [class.border-blue-600]="active"
+            [class.ring-1]="active"
+            [class.ring-blue-600]="active"
+            [class.border-slate-200]="!active"
+            [class.hover:border-slate-300]="!active"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="truncate text-base text-slate-800">{{ schedule.title }}</p>
+                <p class="mt-1 text-xs text-slate-500">{{ schedule.topic.name }}</p>
+              </div>
+              @if (done) {
+                <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs text-emerald-700">
+                  <svg lucideCircleCheckBig [size]="14"></svg>
+                  Đã điểm danh
+                </span>
+              } @else if (schedule.sessionDate === today) {
+                <span class="shrink-0 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs text-blue-600">
+                  Hôm nay
+                </span>
+              }
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500">
+              <span class="inline-flex items-center gap-1.5">
+                <svg lucideCalendarDays [size]="14"></svg>
+                {{ schedule.sessionDate | date: 'EEEE, dd/MM/yyyy' }}
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <svg lucideClock [size]="14"></svg>
+                {{ toHhMm(schedule.startTime) }} – {{ toHhMm(schedule.endTime) }}
+              </span>
+              @if (schedule.location) {
+                <span class="inline-flex items-center gap-1.5">
+                  <svg lucideMapPin [size]="14"></svg>
+                  {{ schedule.location }}
+                </span>
+              }
+            </div>
+          </button>
+        }
+      </div>
+
+      <!-- Form điểm danh -->
+      <aside class="lg:sticky lg:top-6 lg:self-start">
+        @if (selected(); as schedule) {
+          <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <h2 class="text-base font-semibold text-slate-800">{{ schedule.title }}</h2>
+            <div class="mt-2 space-y-1.5 text-xs text-slate-500">
+              <p class="inline-flex items-center gap-1.5">
+                <svg lucideUser [size]="14"></svg>
+                {{ schedule.instructor.fullName }}
+              </p>
+              @if (schedule.description) {
+                <p class="text-slate-600">{{ schedule.description }}</p>
+              }
+            </div>
+
+            @if (selectedDone()) {
+              <div class="mt-5 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+                <svg lucideCircleCheckBig [size]="18"></svg>
+                Bạn đã điểm danh buổi này.
+              </div>
+            } @else {
+              <div class="mt-5">
+                <p class="mb-2 text-sm text-slate-800">Trạng thái</p>
+                <div class="grid grid-cols-3 gap-2">
+                  @for (option of statusOptions; track option) {
+                    @let picked = status() === option;
+                    <button
+                      type="button"
+                      (click)="status.set(option)"
+                      class="rounded-lg border px-3 py-2 text-sm transition-colors"
+                      [class.border-blue-600]="picked"
+                      [class.bg-blue-50]="picked"
+                      [class.text-blue-600]="picked"
+                      [class.border-slate-200]="!picked"
+                      [class.text-slate-500]="!picked"
+                    >
+                      {{ statusLabel[option] }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <label for="note" class="mb-2 block text-sm text-slate-800">Ghi chú</label>
+                <textarea
+                  id="note"
+                  rows="3"
+                  [value]="note()"
+                  (input)="onNoteInput($event)"
+                  placeholder="Ví dụ: đi trễ do kẹt xe"
+                  class="w-full resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600"
+                ></textarea>
+              </div>
+
+              @if (formError()) {
+                <p class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+                  {{ formError() }}
+                </p>
+              }
+              @if (successMessage()) {
+                <p class="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800" role="status">
+                  {{ successMessage() }}
+                </p>
+              }
+
+              <button
+                type="button"
+                (click)="submit()"
+                [disabled]="submitting()"
+                class="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-3 text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                @if (submitting()) {
+                  <svg lucideLoaderCircle [size]="18" class="animate-spin"></svg>
+                  Đang gửi...
+                } @else {
+                  Xác nhận điểm danh
+                }
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="rounded-xl border border-dashed border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+            Chọn một buổi học ở danh sách bên trái.
+          </div>
+        }
+      </aside>
+    </div>
+  }
+</section>

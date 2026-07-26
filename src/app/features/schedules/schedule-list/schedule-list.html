@@ -1,0 +1,105 @@
+<section class="space-y-6">
+  <header>
+    <h1 class="text-2xl font-semibold text-slate-800">Lịch học</h1>
+    <p class="mt-1 text-sm text-slate-500">
+      Toàn bộ buổi học của khóa — còn {{ upcomingCount() }} buổi từ hôm nay trở đi.
+    </p>
+  </header>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <div class="relative min-w-60 flex-1">
+      <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+        <svg lucideSearch [size]="18"></svg>
+      </span>
+      <input
+        type="search"
+        [value]="keyword()"
+        (input)="onKeywordInput($event)"
+        placeholder="Tìm theo tiêu đề, topic, giảng viên, phòng học..."
+        class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600"
+      />
+    </div>
+    <button
+      type="button"
+      (click)="toggleUpcoming()"
+      class="rounded-lg border px-4 py-2.5 text-sm transition-colors"
+      [class.border-blue-600]="upcomingOnly()"
+      [class.bg-blue-50]="upcomingOnly()"
+      [class.text-blue-600]="upcomingOnly()"
+      [class.border-slate-200]="!upcomingOnly()"
+      [class.bg-white]="!upcomingOnly()"
+      [class.text-slate-600]="!upcomingOnly()"
+    >
+      Chỉ buổi sắp tới
+    </button>
+  </div>
+
+  @if (loading() || error()) {
+    <app-state-block
+      [loading]="loading()"
+      [error]="error()"
+      loadingText="Đang tải lịch học..."
+      (retry)="load()"
+    />
+  } @else if (!groups().length) {
+    <app-state-block [empty]="true" emptyText="Không có buổi học nào khớp bộ lọc." />
+  } @else {
+    <div class="space-y-6">
+      @for (group of groups(); track group.date) {
+        <div>
+          <div class="mb-3 flex items-center gap-3">
+            <h2 class="text-sm font-semibold text-slate-800">
+              {{ group.date | date: 'EEEE, dd/MM/yyyy' }}
+            </h2>
+            @if (group.date === today) {
+              <span class="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs text-blue-600">
+                Hôm nay
+              </span>
+            }
+            <span class="text-xs text-slate-400">{{ group.items.length }} buổi</span>
+          </div>
+
+          <div class="space-y-3">
+            @for (schedule of group.items; track schedule.id) {
+              <article
+                class="rounded-xl border bg-white p-4"
+                [class.border-blue-200]="group.date === today"
+                [class.border-slate-200]="group.date !== today"
+              >
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <h3 class="text-base text-slate-800">{{ schedule.title }}</h3>
+                    @if (schedule.description) {
+                      <p class="mt-1 text-sm text-slate-500">{{ schedule.description }}</p>
+                    }
+                  </div>
+                  <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-600">
+                    <svg lucideBookOpen [size]="14"></svg>
+                    {{ schedule.topic.name }}
+                  </span>
+                </div>
+
+                <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg lucideClock [size]="14"></svg>
+                    {{ toHhMm(schedule.startTime) }} – {{ toHhMm(schedule.endTime) }}
+                  </span>
+                  @if (schedule.location) {
+                    <span class="inline-flex items-center gap-1.5">
+                      <svg lucideMapPin [size]="14"></svg>
+                      {{ schedule.location }}
+                    </span>
+                  }
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg lucideUser [size]="14"></svg>
+                    {{ schedule.instructor.fullName }}
+                  </span>
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>
