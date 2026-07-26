@@ -4,14 +4,17 @@
   "scripts": {
     "ng": "ng",
     "prestart": "rm -rf .angular/cache",
+    "dev": "ng serve",
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
+    "clean": "rm -rf dist .angular",
+    "format": "prettier --write \"src/**/*.{ts,html,css}\"",
+    "test": "ng test --watch=false",
+    "test:watch": "ng test",
     "serve:ssr:attendance-web": "node dist/attendance-web/server/server.mjs"
   },
   "private": true,
-  "packageManager": "npm@10.8.2",
   "dependencies": {
     "@angular/common": "^21.2.0",
     "@angular/compiler": "^21.2.0",

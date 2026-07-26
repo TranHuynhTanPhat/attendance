@@ -1,22 +1,27 @@
 # Attendance API — Hướng dẫn cho Claude Code
 
 Backend REST API cho hệ thống điểm danh lớp học (NestJS 11 + TypeORM + PostgreSQL + JWT).
-Frontend đi kèm: `../attendance-web` (Angular 21 + SSR + Tailwind 4) — nằm trong additional working directory, tài liệu ở `../attendance-web/.claude/CLAUDE.md`.
+Đây là workspace `attendance-api` trong monorepo Turborepo — xem `../../.claude/CLAUDE.md` ở thư mục gốc.
+Frontend đi kèm: `../web` (Angular 21 + SSR + Tailwind 4), tài liệu ở `../web/.claude/CLAUDE.md`.
 Frontend đã nối toàn bộ endpoint đọc + `POST /attendance/check-in`; phần admin ghi dữ liệu (CRUD lịch học/tài liệu, tạo topic, chấm điểm) chưa có UI. Bản API frontend đang trỏ tới: `https://attendance-api-mauve.vercel.app/api/v1/`.
 
 Lưu ý khi đổi API: frontend bám sát shape response hiện tại (entity thô, không envelope) và bật `forbidNonWhitelisted` nghĩa là mọi field thừa client gửi lên đều thành 400 — đổi DTO thì phải sửa `core/models/requests/` bên web.
 
 ## Lệnh thường dùng
 
+Package manager là **bun** (không dùng yarn nữa sau khi vào monorepo). Chạy từ `apps/api`:
+
 ```bash
-yarn start:dev      # chạy watch mode (nest start --watch)
-yarn start:prod     # chạy bản build (node dist/main)
-yarn build          # nest build
-yarn lint           # eslint --fix trên src/, apps/, libs/, test/
-yarn format         # prettier
-yarn test           # jest (unit, testRegex *.spec.ts, rootDir=src)
-yarn test:e2e       # jest --config ./test/jest-e2e.json
+bun run dev         # nest start --watch
+bun run start:prod  # chạy bản build (node dist/main)
+bun run build       # nest build
+bun run lint        # eslint --fix trên src/, apps/, libs/, test/
+bun run format      # prettier
+bun run test        # jest (unit, testRegex *.spec.ts, rootDir=src)
+bun run test:e2e    # jest --config ./test/jest-e2e.json
 ```
+
+Hoặc từ thư mục gốc monorepo: `bun run dev:api`, `bunx turbo run build --filter=attendance-api`.
 
 - Server mặc định: `http://localhost:3000`
 - Swagger UI: `http://localhost:3000/api/docs` (có `persistAuthorization`, Bearer auth)

@@ -1,7 +1,8 @@
 # Attendance Web — Hướng dẫn cho Claude Code
 
 Frontend cho hệ thống điểm danh **AttendX** (Angular 21 standalone + signals + zoneless + SSR + Tailwind 4).
-Backend đi kèm: `../attendance-api` (NestJS + PostgreSQL) — xem `.claude/CLAUDE.md` bên đó.
+Đây là workspace `attendance-web` trong monorepo Turborepo — xem `../../.claude/CLAUDE.md` ở thư mục gốc.
+Backend đi kèm: `../api` (NestJS + PostgreSQL), tài liệu ở `../api/.claude/CLAUDE.md`.
 
 Cả 6 màn đã nối API thật: Đăng nhập, Điểm danh, Lịch sử điểm danh, Bảng điểm, Lịch học, Tài liệu.
 
@@ -10,15 +11,18 @@ Cả 6 màn đã nối API thật: Đăng nhập, Điểm danh, Lịch sử đi�
 
 ## Lệnh thường dùng
 
+Package manager là **bun** (không dùng npm nữa sau khi vào monorepo). Chạy từ `apps/web`:
+
 ```bash
-npm start           # ng serve → http://localhost:4200 (prestart tự xóa .angular/cache)
-npm run build       # ng build (mặc định configuration=production, có SSR)
-npm run watch       # build watch ở configuration development
-npm test            # @angular/build:unit-test (vitest + jsdom)
-npm run serve:ssr:attendance-web   # chạy bản SSR đã build: node dist/attendance-web/server/server.mjs
+bun run dev         # ng serve → http://localhost:4200
+bun run build       # ng build (mặc định configuration=production, có SSR)
+bun run watch       # build watch ở configuration development
+bun run test        # @angular/build:unit-test (vitest + jsdom), chạy một lần rồi thoát
+bun run test:watch  # chế độ watch
+bun run serve:ssr:attendance-web   # chạy bản SSR đã build
 ```
 
-Package manager: **npm** (khai báo `packageManager: npm@10.8.2`, có `package-lock.json`). Backend dùng yarn — đừng lẫn lộn.
+Hoặc từ thư mục gốc monorepo: `bun run dev:web`, `bunx turbo run build --filter=attendance-web`.
 
 ## Nền tảng kỹ thuật
 
