@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+out-tsc/
+
+# Turborepo
+.turbo/
+
+# Angular
+.angular/
+
+# Test coverage
+coverage/
+
+# Biến môi trường (mỗi app có .env riêng, không commit)
+.env
+.env.local
+.env.*.local
+
+# OS / editor
+.DS_Store
+*.log
