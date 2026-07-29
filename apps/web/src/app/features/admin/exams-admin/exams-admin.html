@@ -1,0 +1,347 @@
+@if (!selectedExam() && !selectedLoading()) {
+  <section class="space-y-6">
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold text-slate-800">Quản lý đề kiểm tra</h1>
+        <p class="mt-1 text-sm text-slate-500">Tổng cộng {{ exams().length }} đề.</p>
+      </div>
+      <button
+        type="button"
+        (click)="openCreate()"
+        class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm text-white hover:bg-blue-700"
+      >
+        <svg lucidePlus [size]="18"></svg>
+        Tạo đề kiểm tra
+      </button>
+    </header>
+
+    @if (loading() || error()) {
+      <app-state-block
+        [loading]="loading()"
+        [error]="error()"
+        loadingText="Đang tải đề kiểm tra..."
+        (retry)="load()"
+      />
+    } @else if (!exams().length) {
+      <app-state-block [empty]="true" emptyText="Chưa có đề kiểm tra nào." />
+    } @else {
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table class="w-full min-w-140 text-left text-sm">
+          <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
+            <tr>
+              <th scope="col" class="px-4 py-3 font-medium">Tiêu đề</th>
+              <th scope="col" class="px-4 py-3 font-medium">Lớp</th>
+              <th scope="col" class="px-4 py-3 font-medium">Topic</th>
+              <th scope="col" class="px-4 py-3 font-medium text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (exam of exams(); track exam.id) {
+              <tr class="cursor-pointer hover:bg-slate-50" (click)="openDetail(exam)">
+                <td class="px-4 py-3 text-slate-800">{{ exam.title }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ exam.class.name }}</td>
+                <td class="px-4 py-3 text-slate-600">
+                  {{ examTopicNames(exam) }}
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    (click)="remove(exam); $event.stopPropagation()"
+                    class="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-600"
+                    aria-label="Xóa"
+                  >
+                    <svg lucideTrash2 [size]="16"></svg>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <app-modal [open]="modalOpen()" title="Tạo đề kiểm tra" (closed)="closeModal()">
+    <form (submit)="$event.preventDefault(); submit()" class="space-y-4">
+      <div>
+        <label class="block mb-1.5 text-sm text-slate-700">Tiêu đề</label>
+        <input
+          type="text"
+          [value]="form().title"
+          (input)="onFieldInput('title', $event)"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        />
+      </div>
+      <div>
+        <label class="block mb-1.5 text-sm text-slate-700">Mô tả</label>
+        <input
+          type="text"
+          [value]="form().description"
+          (input)="onFieldInput('description', $event)"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        />
+      </div>
+      <div>
+        <label class="block mb-1.5 text-sm text-slate-700">Lớp học</label>
+        <select
+          [value]="form().classId"
+          (change)="onFieldInput('classId', $event)"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        >
+          @for (cls of classes(); track cls.id) {
+            <option [value]="cls.id">{{ cls.name }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="block mb-1.5 text-sm text-slate-700">Topic (chọn ít nhất 1)</label>
+        <div class="max-h-40 space-y-1.5 overflow-y-auto rounded-lg border border-slate-200 p-3">
+          @for (topic of topics(); track topic.id) {
+            <label class="flex items-center gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                [checked]="form().topicIds.includes(topic.id)"
+                (change)="toggleTopic(topic.id, $event)"
+              />
+              {{ topic.name }}
+            </label>
+          }
+        </div>
+      </div>
+
+      @if (formError()) {
+        <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+          {{ formError() }}
+        </div>
+      }
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button
+          type="button"
+          (click)="closeModal()"
+          class="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50"
+        >
+          Hủy
+        </button>
+        <button
+          type="submit"
+          [disabled]="submitting()"
+          class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-70"
+        >
+          {{ submitting() ? 'Đang lưu...' : 'Tạo' }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+} @else if (selectedLoading()) {
+  <app-state-block [loading]="true" loadingText="Đang tải chi tiết đề..." />
+} @else if (selectedExam(); as exam) {
+  <section class="space-y-6">
+    <button
+      type="button"
+      (click)="backToList()"
+      class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-blue-600"
+    >
+      <svg lucideChevronLeft [size]="16"></svg>
+      Quay lại danh sách đề
+    </button>
+
+    <header>
+      <h1 class="text-2xl font-semibold text-slate-800">{{ exam.title }}</h1>
+      <p class="mt-1 text-sm text-slate-500">{{ exam.class.name }}</p>
+    </header>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <!-- Câu hỏi hiện có + form thêm câu hỏi -->
+      <div class="space-y-4">
+        <h2 class="text-base font-semibold text-slate-800">Câu hỏi ({{ exam.questions.length }})</h2>
+
+        <div class="space-y-2">
+          @for (question of exam.questions; track question.id) {
+            <div class="rounded-lg border border-slate-200 bg-white p-3 text-sm">
+              <p class="text-slate-800">
+                {{ question.order }}. {{ question.content }}
+                <span class="text-xs text-slate-400">
+                  ({{ question.type === 'multiple_choice' ? 'Trắc nghiệm' : 'Tự luận' }} · {{ question.points }} điểm)
+                </span>
+              </p>
+              @if (question.type === 'multiple_choice') {
+                <ul class="mt-1.5 space-y-0.5 pl-4 text-xs text-slate-500">
+                  @for (option of question.options; track option.id) {
+                    <li [class.text-emerald-600]="isOptionCorrect(option)">
+                      {{ option.content }} {{ isOptionCorrect(option) ? '(Đúng)' : '' }}
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-4">
+          <h3 class="mb-3 text-sm font-semibold text-slate-800">Thêm câu hỏi</h3>
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <select
+                [value]="questionForm().type"
+                (change)="onQuestionTypeChange($event)"
+                class="rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+              >
+                <option value="multiple_choice">Trắc nghiệm</option>
+                <option value="essay">Tự luận</option>
+              </select>
+              <input
+                type="number"
+                min="1"
+                [value]="questionForm().order"
+                (input)="onQuestionFieldInput('order', $event)"
+                placeholder="Thứ tự"
+                class="rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+            <input
+              type="text"
+              [value]="questionForm().content"
+              (input)="onQuestionFieldInput('content', $event)"
+              placeholder="Nội dung câu hỏi"
+              class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+            />
+            <input
+              type="number"
+              min="0"
+              [value]="questionForm().points"
+              (input)="onQuestionFieldInput('points', $event)"
+              placeholder="Điểm câu hỏi"
+              class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+            />
+
+            @if (questionForm().type === 'multiple_choice') {
+              <div class="space-y-2">
+                @for (option of questionForm().options; track $index) {
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="correctOption"
+                      [checked]="option.isCorrect"
+                      (change)="setCorrectOption($index)"
+                    />
+                    <input
+                      type="text"
+                      [value]="option.content"
+                      (input)="onOptionContentInput($index, $event)"
+                      placeholder="Nội dung lựa chọn"
+                      class="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                    <button
+                      type="button"
+                      (click)="removeOption($index)"
+                      class="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                    >
+                      <svg lucideTrash2 [size]="14"></svg>
+                    </button>
+                  </div>
+                }
+                <button
+                  type="button"
+                  (click)="addOption()"
+                  class="text-xs text-blue-600 hover:underline"
+                >
+                  + Thêm lựa chọn
+                </button>
+              </div>
+            }
+
+            @if (questionError()) {
+              <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+                {{ questionError() }}
+              </div>
+            }
+
+            <button
+              type="button"
+              (click)="addQuestion()"
+              [disabled]="savingQuestion()"
+              class="w-full rounded-lg bg-blue-600 py-2.5 text-sm text-white hover:bg-blue-700 disabled:opacity-70"
+            >
+              {{ savingQuestion() ? 'Đang lưu...' : 'Thêm câu hỏi' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chấm bài tự luận -->
+      <div class="space-y-4">
+        <h2 class="text-base font-semibold text-slate-800">Bài chờ chấm ({{ submissions().length }})</h2>
+
+        @if (!submissions().length) {
+          <p class="text-sm text-slate-500">Không có bài nào đang chờ chấm.</p>
+        } @else {
+          <ul class="space-y-2">
+            @for (submission of submissions(); track submission.id) {
+              <li>
+                <button
+                  type="button"
+                  (click)="openGrading(submission)"
+                  class="w-full rounded-lg border border-slate-200 bg-white p-3 text-left text-sm hover:border-blue-300"
+                  [class.border-blue-600]="gradingSubmissionId() === submission.id"
+                >
+                  {{ submission.student.fullName }}
+                  <span class="text-xs text-slate-400">— nộp lúc {{ submission.submittedAt | date: 'HH:mm dd/MM' }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (gradingSubmissionId()) {
+          <div class="rounded-xl border border-slate-200 bg-white p-4">
+            <h3 class="mb-3 text-sm font-semibold text-slate-800">Chấm điểm tự luận</h3>
+            <div class="space-y-3">
+              @for (row of gradingRows(); track row.answerId) {
+                <div class="rounded-lg border border-slate-200 p-3">
+                  <p class="text-sm text-slate-800">{{ row.content }}</p>
+                  <p class="mt-1 whitespace-pre-line text-sm text-slate-600">{{ row.essayText || '—' }}</p>
+                  <div class="mt-2 flex items-center gap-2">
+                    <label class="text-xs text-slate-500">Điểm (tối đa {{ row.maxPoints }})</label>
+                    <input
+                      type="number"
+                      min="0"
+                      [max]="row.maxPoints"
+                      [value]="row.score"
+                      (input)="onScoreInput(row.answerId, $event)"
+                      class="w-24 rounded-lg border border-slate-200 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                  </div>
+                </div>
+              }
+
+              @if (gradeError()) {
+                <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+                  {{ gradeError() }}
+                </div>
+              }
+
+              <div class="flex justify-end gap-3">
+                <button
+                  type="button"
+                  (click)="closeGrading()"
+                  class="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  (click)="saveGrade()"
+                  [disabled]="saveGradeLoading()"
+                  class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-70"
+                >
+                  {{ saveGradeLoading() ? 'Đang lưu...' : 'Lưu điểm' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+}

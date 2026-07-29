@@ -1,3 +1,5 @@
+import { ScheduleMode } from '../schedule.model';
+
 /** Khớp với CreateScheduleDto của attendance-api. */
 export interface CreateScheduleRequest {
   title: string;
@@ -8,4 +10,7 @@ export interface CreateScheduleRequest {
   location?: string;
   instructorID: string;
   topicId: string;
+  classId: string;
+  mode: ScheduleMode;
+  meetingLink?: string;
 }

@@ -41,11 +41,19 @@ export class User {
   role: UserRole;
 
   @Exclude()
-  @Column({ name: 'reset_password_token_hash', type: 'varchar', nullable: true })
+  @Column({
+    name: 'reset_password_token_hash',
+    type: 'varchar',
+    nullable: true,
+  })
   resetPasswordTokenHash: string | null;
 
   @Exclude()
-  @Column({ name: 'reset_password_expires_at', type: 'timestamptz', nullable: true })
+  @Column({
+    name: 'reset_password_expires_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
   resetPasswordExpiresAt: Date | null;
 
   @ApiProperty()

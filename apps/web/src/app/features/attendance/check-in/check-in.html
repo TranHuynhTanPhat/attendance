@@ -16,13 +16,13 @@
       loadingText="Đang tải buổi học..."
       (retry)="load()"
     />
-  } @else if (!schedules().length) {
-    <app-state-block [empty]="true" emptyText="Chưa có buổi học nào được tạo." />
+  } @else if (!onlineSchedules().length) {
+    <app-state-block [empty]="true" emptyText="Chưa có buổi học online nào để tự điểm danh." />
   } @else {
     <div class="grid gap-6 lg:grid-cols-[1fr_360px]">
       <!-- Danh sách buổi học -->
       <div class="space-y-3">
-        @for (schedule of schedules(); track schedule.id) {
+        @for (schedule of onlineSchedules(); track schedule.id) {
           @let done = checkedInIds().has(schedule.id);
           @let active = selectedId() === schedule.id;
           <button
@@ -93,36 +93,33 @@
                 Bạn đã điểm danh buổi này.
               </div>
             } @else {
-              <div class="mt-5">
-                <p class="mb-2 text-sm text-slate-800">Trạng thái</p>
-                <div class="grid grid-cols-3 gap-2">
-                  @for (option of statusOptions; track option) {
-                    @let picked = status() === option;
-                    <button
-                      type="button"
-                      (click)="status.set(option)"
-                      class="rounded-lg border px-3 py-2 text-sm transition-colors"
-                      [class.border-blue-600]="picked"
-                      [class.bg-blue-50]="picked"
-                      [class.text-blue-600]="picked"
-                      [class.border-slate-200]="!picked"
-                      [class.text-slate-500]="!picked"
-                    >
-                      {{ statusLabel[option] }}
-                    </button>
-                  }
-                </div>
-              </div>
+              @if (schedule.meetingLink) {
+                <button
+                  type="button"
+                  (click)="openMeetingLink(schedule)"
+                  class="mt-5 flex w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 py-2.5 text-sm text-blue-700 transition-colors hover:bg-blue-100"
+                >
+                  <svg lucideExternalLink [size]="16"></svg>
+                  Tham gia lớp học
+                </button>
+              }
 
               <div class="mt-4">
-                <label for="note" class="mb-2 block text-sm text-slate-800">Ghi chú</label>
+                <label for="note" class="mb-2 block text-sm text-slate-800">
+                  Ghi chú
+                  @if (reasonRequired()) {
+                    <span class="text-red-600">(bắt buộc — bạn đã đến trễ)</span>
+                  }
+                </label>
                 <textarea
                   id="note"
                   rows="3"
                   [value]="note()"
                   (input)="onNoteInput($event)"
                   placeholder="Ví dụ: đi trễ do kẹt xe"
-                  class="w-full resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  class="w-full resize-none rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  [class.border-red-300]="reasonRequired()"
+                  [class.border-slate-200]="!reasonRequired()"
                 ></textarea>
               </div>
 

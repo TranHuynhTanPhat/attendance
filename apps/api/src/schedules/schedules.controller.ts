@@ -20,7 +20,8 @@ import { CreateScheduleDto } from './dto/create-schedule.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
-import { UserRole } from '../users/user.entity';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { User, UserRole } from '../users/user.entity';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 
 @ApiTags('Schedules')
@@ -31,9 +32,11 @@ export class SchedulesController {
   constructor(private readonly schedulesService: SchedulesService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Xem danh sách lịch học' })
-  findAll(@Query() query: PaginationQueryDto) {
-    return this.schedulesService.findAll(query);
+  @ApiOperation({
+    summary: 'Xem danh sách lịch học (user: lớp mình thuộc; admin: tất cả)',
+  })
+  findAll(@Query() query: PaginationQueryDto, @CurrentUser() user: User) {
+    return this.schedulesService.findAll(query, user);
   }
 
   @Get(':id')
@@ -66,5 +69,15 @@ export class SchedulesController {
   @ApiResponse({ status: 404, description: 'Không tìm thấy lịch học' })
   remove(@Param('id') id: string) {
     return this.schedulesService.remove(id);
+  }
+
+  @Get(':id/roster')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({
+    summary: '[Admin] Danh sách học sinh của buổi học kèm trạng thái điểm danh',
+  })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy lịch học' })
+  getRoster(@Param('id') id: string) {
+    return this.schedulesService.getRoster(id);
   }
 }

@@ -1,4 +1,8 @@
-import { Injectable, BadRequestException, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
@@ -70,7 +74,10 @@ export class AuthService {
     }
 
     const rawToken = crypto.randomBytes(32).toString('hex');
-    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    const tokenHash = crypto
+      .createHash('sha256')
+      .update(rawToken)
+      .digest('hex');
     const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
 
     await this.usersService.setResetToken(user.id, tokenHash, expiresAt);
@@ -81,13 +88,20 @@ export class AuthService {
     );
     const resetUrl = `${frontendUrl.replace(/\/+$/, '')}/reset-password?token=${rawToken}`;
 
-    await this.mailService.sendPasswordResetEmail(user.email, user.fullName, resetUrl);
+    await this.mailService.sendPasswordResetEmail(
+      user.email,
+      user.fullName,
+      resetUrl,
+    );
 
     return genericResult;
   }
 
   async resetPassword(dto: ResetPasswordDto): Promise<{ message: string }> {
-    const tokenHash = crypto.createHash('sha256').update(dto.token).digest('hex');
+    const tokenHash = crypto
+      .createHash('sha256')
+      .update(dto.token)
+      .digest('hex');
     const user = await this.usersService.findByResetTokenHash(tokenHash);
 
     if (

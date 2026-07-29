@@ -99,6 +99,40 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/grading-admin/grading-admin').then((c) => c.GradingAdmin),
       },
+      {
+        path: 'admin/classes',
+        title: 'Quản lý lớp học',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/admin/classes-admin/classes-admin').then((c) => c.ClassesAdmin),
+      },
+      {
+        path: 'admin/attendance-roster/:scheduleId',
+        title: 'Điểm danh theo buổi',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/admin/attendance-roster/attendance-roster').then(
+            (c) => c.AttendanceRoster,
+          ),
+      },
+      {
+        path: 'admin/exams',
+        title: 'Quản lý đề kiểm tra',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/admin/exams-admin/exams-admin').then((c) => c.ExamsAdmin),
+      },
+      {
+        path: 'exams',
+        title: 'Đề kiểm tra',
+        loadComponent: () =>
+          import('./features/exams/exam-list/exam-list').then((c) => c.ExamList),
+      },
+      {
+        path: 'exams/:id',
+        title: 'Làm bài kiểm tra',
+        loadComponent: () => import('./features/exams/exam-take/exam-take').then((c) => c.ExamTake),
+      },
 
       // Auto-redirect tới trang kiểm tra điểm danh nếu user vô link gốc localhost:4200/
       { path: '', redirectTo: 'attendance/check-in', pathMatch: 'full' },

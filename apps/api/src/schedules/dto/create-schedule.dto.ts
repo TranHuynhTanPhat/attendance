@@ -1,5 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUrl,
+  ValidateIf,
+} from 'class-validator';
+import { ScheduleMode } from '../schedule.entity';
 
 export class CreateScheduleDto {
   @ApiProperty({ example: 'Buổi 1: Giới thiệu JavaScript' })
@@ -47,4 +55,22 @@ export class CreateScheduleDto {
   @IsString()
   @IsNotEmpty()
   topicId: string;
+
+  @ApiProperty({
+    example: 'c44f579f-ad8b-450f-ae3a-684f45c28270',
+    description: 'ID của lớp học',
+  })
+  @IsString()
+  @IsNotEmpty({ message: 'Lớp học không được để trống' })
+  classId: string;
+
+  @ApiProperty({ enum: ScheduleMode, example: ScheduleMode.OFFLINE })
+  @IsEnum(ScheduleMode, { message: 'Hình thức phải là online hoặc offline' })
+  mode: ScheduleMode;
+
+  @ApiPropertyOptional({ example: 'https://meet.google.com/abc-defg-hij' })
+  @ValidateIf((o: CreateScheduleDto) => o.mode === ScheduleMode.ONLINE)
+  @IsUrl({}, { message: 'Link tham gia phải là URL hợp lệ' })
+  @IsNotEmpty({ message: 'Buổi học online phải có link tham gia' })
+  meetingLink?: string;
 }

@@ -12,7 +12,9 @@ async function bootstrap() {
   // CORS — CORS_ORIGIN là danh sách origin cách nhau bởi dấu phẩy; để trống thì giữ hành vi cũ (mở '*')
   const corsOrigin = process.env.CORS_ORIGIN;
   app.enableCors({
-    origin: corsOrigin ? corsOrigin.split(',').map((origin) => origin.trim()) : '*',
+    origin: corsOrigin
+      ? corsOrigin.split(',').map((origin) => origin.trim())
+      : '*',
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   });

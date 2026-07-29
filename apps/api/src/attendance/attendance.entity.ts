@@ -40,7 +40,11 @@ export class Attendance {
    * đã ghi nhận; FE hiển thị "Buổi học không còn tồn tại" khi field này null.
    */
   @ApiProperty({ type: () => Schedule, nullable: true })
-  @ManyToOne(() => Schedule, { eager: true, onDelete: 'SET NULL', nullable: true })
+  @ManyToOne(() => Schedule, {
+    eager: true,
+    onDelete: 'SET NULL',
+    nullable: true,
+  })
   @JoinColumn({ name: 'schedule_id' })
   schedule: Schedule | null;
 

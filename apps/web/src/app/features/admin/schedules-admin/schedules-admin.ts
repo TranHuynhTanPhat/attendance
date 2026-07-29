@@ -1,11 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { LucidePencil, LucidePlus, LucideSearch, LucideTrash2 } from '@lucide/angular';
+import { Router } from '@angular/router';
+import { LucideCalendarCheck, LucidePencil, LucidePlus, LucideSearch, LucideTrash2 } from '@lucide/angular';
 import { SchedulesService } from '../../../core/services/schedules.service';
 import { PointsService } from '../../../core/services/points.service';
 import { UsersService } from '../../../core/services/users.service';
-import { Schedule } from '../../../core/models/schedule.model';
+import { ClassesService } from '../../../core/services/classes.service';
+import { Schedule, ScheduleMode } from '../../../core/models/schedule.model';
 import { Topic } from '../../../core/models/topic.model';
 import { User } from '../../../core/models/user.model';
+import { Class } from '../../../core/models/class.model';
 import { CreateScheduleRequest } from '../../../core/models/requests/create-schedule.request';
 import { StateBlock } from '../../../shared/ui/state-block/state-block';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
@@ -25,11 +28,23 @@ const EMPTY_FORM: CreateScheduleRequest = {
   location: '',
   instructorID: '',
   topicId: '',
+  classId: '',
+  mode: 'offline',
+  meetingLink: '',
 };
 
 @Component({
   selector: 'app-schedules-admin',
-  imports: [StateBlock, Pagination, Modal, LucidePlus, LucidePencil, LucideTrash2, LucideSearch],
+  imports: [
+    StateBlock,
+    Pagination,
+    Modal,
+    LucidePlus,
+    LucidePencil,
+    LucideTrash2,
+    LucideSearch,
+    LucideCalendarCheck,
+  ],
   templateUrl: './schedules-admin.html',
   styleUrl: './schedules-admin.css',
 })
@@ -37,9 +52,15 @@ export class SchedulesAdmin {
   private readonly schedulesService = inject(SchedulesService);
   private readonly pointsService = inject(PointsService);
   private readonly usersService = inject(UsersService);
+  private readonly classesService = inject(ClassesService);
+  private readonly router = inject(Router);
   private searchTimer?: ReturnType<typeof setTimeout>;
 
   readonly toHhMm = toHhMm;
+  readonly modeOptions: { value: ScheduleMode; label: string }[] = [
+    { value: 'offline', label: 'Offline' },
+    { value: 'online', label: 'Online' },
+  ];
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -50,6 +71,7 @@ export class SchedulesAdmin {
 
   readonly topics = signal<Topic[]>([]);
   readonly users = signal<User[]>([]);
+  readonly classes = signal<Class[]>([]);
 
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.total() / PAGE_SIZE)));
 
@@ -62,6 +84,7 @@ export class SchedulesAdmin {
   constructor() {
     this.pointsService.topics().subscribe((topics) => this.topics.set(topics));
     this.usersService.list().subscribe((users) => this.users.set(users));
+    this.classesService.list({ limit: 100 }).subscribe((result) => this.classes.set(result.items));
     this.load(1);
   }
 
@@ -97,6 +120,7 @@ export class SchedulesAdmin {
       ...EMPTY_FORM,
       topicId: this.topics()[0]?.id ?? '',
       instructorID: this.users()[0]?.id ?? '',
+      classId: this.classes()[0]?.id ?? '',
     });
     this.formError.set(null);
     this.modalOpen.set(true);
@@ -113,6 +137,9 @@ export class SchedulesAdmin {
       location: schedule.location ?? '',
       instructorID: schedule.instructor.id,
       topicId: schedule.topic.id,
+      classId: schedule.class.id,
+      mode: schedule.mode,
+      meetingLink: schedule.meetingLink ?? '',
     });
     this.formError.set(null);
     this.modalOpen.set(true);
@@ -135,7 +162,9 @@ export class SchedulesAdmin {
       !dto.startTime ||
       !dto.endTime ||
       !dto.instructorID ||
-      !dto.topicId
+      !dto.topicId ||
+      !dto.classId ||
+      (dto.mode === 'online' && !dto.meetingLink?.trim())
     ) {
       this.formError.set('Vui lòng điền đầy đủ các trường bắt buộc.');
       return;
@@ -148,6 +177,7 @@ export class SchedulesAdmin {
       ...dto,
       description: dto.description?.trim() || undefined,
       location: dto.location?.trim() || undefined,
+      meetingLink: dto.mode === 'online' ? dto.meetingLink?.trim() : undefined,
     };
 
     const editingId = this.editingId();
@@ -179,5 +209,9 @@ export class SchedulesAdmin {
       },
       error: (err) => this.error.set(apiErrorMessage(err, 'Xóa lịch học thất bại.')),
     });
+  }
+
+  viewRoster(schedule: Schedule): void {
+    void this.router.navigate(['/admin/attendance-roster', schedule.id]);
   }
 }

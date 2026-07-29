@@ -19,6 +19,9 @@ bun run lint        # eslint --fix trên src/, apps/, libs/, test/
 bun run format      # prettier
 bun run test        # jest (unit, testRegex *.spec.ts, rootDir=src)
 bun run test:e2e    # jest --config ./test/jest-e2e.json
+bun run migration:generate -- src/migrations/TenMoTa  # build rồi sinh migration từ diff entity vs DB
+bun run migration:run       # build rồi chạy migration còn thiếu
+bun run migration:revert    # rollback migration gần nhất
 ```
 
 Hoặc từ thư mục gốc monorepo: `bun run dev:api`, `bunx turbo run build --filter=attendance-api`.
@@ -45,7 +48,7 @@ Biến môi trường đọc từ `.env` (mẫu ở `.env.example`, `.env` bị 
 > **Môi trường dev local (máy hiện tại)**: `.env` (gitignore) đang trỏ Postgres tới container Docker có sẵn tên `postgres` (`localhost:5432`, user/pass `postgres`, db `attendance_db` — container này còn có `flashcard_db` của app khác, **không phải docker-compose của repo này**, đừng tạo docker-compose mới). Trước đây `.env` trỏ tới Neon (cloud) yêu cầu SSL nhưng `ssl` trong `app.module.ts` chỉ bật khi `NODE_ENV === 'production'` → chạy `bun run dev` với Neon ở chế độ dev sẽ báo lỗi `connection is insecure (try using sslmode=require)`. Đây là hạn chế có thật của code (không tự bật SSL cho dev khi cần) — cân nhắc sửa điều kiện `ssl` nếu sau này quay lại dùng DB cloud yêu cầu SSL trong lúc dev.
 
 TypeORM được cấu hình inline trong [app.module.ts](src/app.module.ts) bằng `forRootAsync`.
-`synchronize: true` khi `NODE_ENV !== 'production'` → **schema tự động sync, không có migration**.
+**Không còn `synchronize`** — đã chuyển sang migration TypeORM thật (2026-07-30), `migrationsRun: true` nên app tự chạy migration còn thiếu mỗi lần khởi động (dev lẫn prod). CLI dùng [src/data-source.ts](src/data-source.ts), trỏ vào `dist/` đã build (không phải `src/*.ts`) vì entity dùng import tuyệt đối `src/...` mà `ts-node` không tự resolve được — script `migration:*` đã tự `bun run build` trước khi chạy CLI, xem § "Lệnh thường dùng". Migration nằm ở `src/migrations/`, mỗi file build tương ứng ra `dist/migrations/`.
 File [database.config.ts](src/config/database.config.ts) là một `registerAs('database')` **hiện không được import ở đâu cả** (dead code, giữ lại như bản dự phòng).
 
 ## Cấu trúc thư mục
@@ -53,9 +56,14 @@ File [database.config.ts](src/config/database.config.ts) là một `registerAs('
 ```
 src/
 ├── main.ts                  # bootstrap: prefix api/v1, CORS (CORS_ORIGIN, mặc định '*'), ValidationPipe, ClassSerializerInterceptor, Swagger
-├── app.module.ts            # ConfigModule (global) + TypeOrmModule.forRootAsync + 6 feature module
+├── app.module.ts            # ConfigModule (global) + TypeOrmModule.forRootAsync + ScheduleModule.forRoot() + 8 feature module
 ├── app.controller.ts        # GET / → "Hello World!" (health check thô)
 ├── app.service.ts
+├── data-source.ts           # DataSource riêng cho TypeORM CLI (migration:generate/run/revert), trỏ vào dist/
+│
+├── migrations/               # migration TypeORM (build ra dist/migrations/)
+│   ├── ...-CatchUpAttendanceScheduleFkAndDocumentUuid.ts   # catch-up cho Neon prod — CHƯA chạy trên Neon
+│   └── ...-AddClassesSchedulesExtensionsAndExams.ts        # bảng/cột cho 6 tính năng mới — CHƯA chạy trên Neon
 │
 ├── config/
 │   └── database.config.ts   # registerAs('database') — chưa dùng
@@ -89,11 +97,13 @@ src/
 │   ├── mail.service.ts      # sendPasswordResetEmail() qua nodemailer; log console nếu SMTP_HOST trống
 │   └── mail.module.ts
 │
-├── attendance/              # điểm danh
-│   ├── attendance.entity.ts # + enum AttendanceStatus { PRESENT, ABSENT, LATE }; scheduleId là string thường (xem nợ kỹ thuật #4)
-│   ├── attendance.service.ts
+├── attendance/              # điểm danh + cron quét vắng mặt
+│   ├── attendance.entity.ts # + enum AttendanceStatus { PRESENT, ABSENT, LATE }
+│   ├── attendance.service.ts        # checkIn (online, tự tính present/late theo giờ) / createManual / update / findMyAttendance / findAll / getStats
 │   ├── attendance.controller.ts
-│   └── dto/create-attendance.dto.ts
+│   ├── attendance-sweep.service.ts  # @Cron(EVERY_5_MINUTES) — quét buổi đã kết thúc, insert Attendance ABSENT cho học sinh chưa điểm danh
+│   ├── attendance-time.util.ts      # combineDateTime() dùng chung — tính bằng JS (timezone Node) thay vì SQL thô (tránh lệch giờ với DB server)
+│   └── dto/create-attendance.dto.ts, manual-attendance.dto.ts, update-attendance.dto.ts
 │
 ├── points/                  # điểm số + topic (2 entity trong 1 module) — CRUD đầy đủ cả hai
 │   ├── topic.entity.ts
@@ -102,11 +112,23 @@ src/
 │   ├── points.controller.ts
 │   └── dto/create-point.dto.ts, create-topic.dto.ts
 │
-├── schedules/               # lịch học (CRUD đầy đủ)
-│   ├── schedule.entity.ts
-│   ├── schedules.service.ts
-│   ├── schedules.controller.ts
+├── classes/                 # lớp học — quan hệ nhiều-nhiều với học sinh
+│   ├── class.entity.ts      # ManyToMany(User) qua JoinTable class_students
+│   ├── classes.service.ts   # CRUD + addStudents/removeStudent + findStudentIds/findClassIdsForUser (dùng bởi schedules/attendance/exams)
+│   ├── classes.controller.ts
+│   └── dto/create-class.dto.ts, manage-students.dto.ts
+│
+├── schedules/               # lịch học (CRUD đầy đủ) — gắn lớp, online/offline, roster
+│   ├── schedule.entity.ts   # + enum ScheduleMode { ONLINE, OFFLINE }; class (FK bắt buộc), meetingLink, absentSweptAt
+│   ├── schedules.service.ts # findAll lọc theo lớp của user (query builder join class_students) nếu không phải admin; getRoster()
+│   ├── schedules.controller.ts  # + GET /:id/roster [Admin]
 │   └── dto/create-schedule.dto.ts
+│
+├── exams/                   # đề kiểm tra — trắc nghiệm + tự luận
+│   ├── exam.entity.ts, exam-question.entity.ts, exam-question-option.entity.ts, exam-submission.entity.ts, exam-answer.entity.ts
+│   ├── exams.service.ts     # create/update/remove, addQuestion, findAll/findOne (ẩn isCorrect với học sinh), submit (tự chấm MC), grade (chấm tay essay) → tạo Point khi graded
+│   ├── exams.controller.ts
+│   └── dto/create-exam.dto.ts, create-exam-question.dto.ts, submit-exam.dto.ts, grade-exam.dto.ts
 │
 └── documents/               # tài liệu học tập (CRUD đầy đủ)
     ├── document.entity.ts   # + enum DocumentType { SLIDE, VIDEO, PDF, LINK, OTHER }; id vẫn là int (xem nợ kỹ thuật #5)
@@ -125,7 +147,13 @@ Tài liệu bổ sung ở root: [ERD.md](ERD.md) (sơ đồ Mermaid — **đã l
 | `attendances` | uuid | `user_id` → users (eager, CASCADE), `schedule_id` → schedules (eager, **SET NULL** — local only, xem nợ kỹ thuật #4) | `status` enum default `present` |
 | `topics` | uuid | — | `name` unique |
 | `points` | uuid | `user_id` → users, `topic_id` → topics (đều eager, CASCADE) | `score` decimal(5,2) |
-| `schedules` | uuid | `instructor_id` → users, `topic_id` → topics (eager, CASCADE) | `session_date` date, `start_time`/`end_time` time |
+| `classes` | uuid | `students` ManyToMany `users` qua bảng trung gian `class_students` | `name` unique |
+| `schedules` | uuid | `instructor_id` → users, `topic_id` → topics, `class_id` → classes (đều eager, CASCADE) | `session_date` date, `start_time`/`end_time` time, `mode` enum (`online`/`offline`), `meeting_link` nullable, `absent_swept_at` nullable (cờ đã bị cron quét) |
+| `exams` | uuid | `class_id` → classes (eager, CASCADE), `created_by` → users (eager, SET NULL), `topics` ManyToMany qua `exam_topics` | `open_at`/`close_at` nullable (chưa chốt giới hạn thời gian làm bài) |
+| `exam_questions` | uuid | `exam_id` → exams (CASCADE) | `type` enum (`multiple_choice`/`essay`), `points` decimal(5,2), `order` int |
+| `exam_question_options` | uuid | `question_id` → exam_questions (CASCADE) | `is_correct` bool — **chỉ trả về cho admin**, học sinh gọi `GET /exams/:id` bị lọc field này |
+| `exam_submissions` | uuid | `exam_id` → exams, `student_id` → users (eager, CASCADE), `graded_by` → users (eager, SET NULL) | `status` enum (`submitted`/`grading`/`graded`), `auto_score`/`manual_score`/`total_score` decimal |
+| `exam_answers` | uuid | `submission_id` → exam_submissions (CASCADE), `question_id` → exam_questions (eager, CASCADE), `selected_option_id` → exam_question_options (eager, SET NULL) | `essay_text` text nullable, `score` decimal nullable tới khi chấm |
 | `documents` | uuid (local — vẫn int trên Neon prod, xem nợ kỹ thuật #5) | `created_by` → users (eager, SET NULL) | `type` enum default `other`, `topic` là string tự do |
 
 Quy ước cột: entity dùng camelCase, DB dùng snake_case qua `@Column({ name: '...' })`; timestamps là `created_at` / `updated_at`.
@@ -155,10 +183,14 @@ Quy ước cột: entity dùng camelCase, DB dùng snake_case qua `@Column({ nam
 ### 3. Điểm danh (`/api/v1/attendance`) — toàn bộ cần JWT
 | Method | Route | Quyền | Mô tả |
 |---|---|---|---|
-| POST | `/attendance/check-in` | user | Điểm danh 1 buổi; 404 nếu `scheduleId` không tồn tại, 409 nếu đã điểm danh buổi đó rồi |
+| POST | `/attendance/check-in` | user | Chỉ áp dụng buổi **online** (403 nếu offline); server tự tính `present`/`late` theo giờ (5 phút đầu = present, sau đó tới hết giờ = late — bắt buộc `note` là lý do, 400 nếu thiếu; quá giờ kết thúc → 400 từ chối). 404 nếu `scheduleId` không tồn tại, 409 nếu đã điểm danh buổi đó rồi |
+| POST | `/attendance/manual` | **admin** | Điểm danh tay cho 1 học sinh + 1 buổi (dùng cho buổi offline qua roster); không áp rule giờ giấc |
+| PUT | `/attendance/:id` | **admin** | Sửa `status`/`note` của 1 bản ghi đã có |
 | GET | `/attendance` | user | Lịch sử điểm danh của chính mình (không phân trang) |
 | GET | `/attendance/stats` | user | Thống kê `{ total, present, absent, late }` (tính trong service, không phải SQL aggregate) |
 | GET | `/attendance/all` | **admin** | Toàn bộ bản ghi điểm danh, nhận `PaginationQueryDto` (`page`, `limit`, `search`) → `PaginatedResult<Attendance>` |
+
+`AttendanceSweepService` (`@Cron(EVERY_5_MINUTES)`): quét `Schedule` đã kết thúc (so bằng JS `combineDateTime`, không phải SQL thô — DB server có thể lệch timezone với app) và chưa `absentSweptAt`, với mỗi buổi lấy học sinh của lớp trừ đi ai đã có `Attendance` → insert `Attendance { status: ABSENT }` cho phần còn lại, rồi set `absentSweptAt`. Idempotent tự nhiên (dựa vào điều kiện "chưa có attendance").
 
 ### 4. Điểm số & Topic (`/api/v1/points`) — toàn bộ cần JWT
 | Method | Route | Quyền | Mô tả |
@@ -176,13 +208,41 @@ Quy ước cột: entity dùng camelCase, DB dùng snake_case qua `@Column({ nam
 ### 5. Lịch học (`/api/v1/schedules`) — toàn bộ cần JWT
 | Method | Route | Quyền |
 |---|---|---|
-| GET | `/schedules` | user — phân trang (`PaginationQueryDto`, `search` khớp title/location), sort `sessionDate` rồi `startTime` |
+| GET | `/schedules` | user — phân trang (`PaginationQueryDto`, `search` khớp title/location), sort `sessionDate` rồi `startTime`; **không phải admin** thì tự lọc theo lớp user thuộc (query builder join `class_students`) |
 | GET | `/schedules/:id` | user |
-| POST | `/schedules` | **admin** — validate topic tồn tại trước khi tạo |
+| GET | `/schedules/:id/roster` | **admin** — danh sách toàn bộ học sinh của lớp thuộc buổi học đó, kèm `Attendance` hiện có (`null` nếu chưa điểm danh); dùng cho màn roster (bắt buộc cho buổi offline) |
+| POST | `/schedules` | **admin** — validate topic + lớp tồn tại trước khi tạo; body thêm `classId` (bắt buộc), `mode` (`online`/`offline`), `meetingLink` (bắt buộc nếu online) |
 | PUT | `/schedules/:id` | **admin** — nhận `Partial<CreateScheduleDto>` |
 | DELETE | `/schedules/:id` | **admin** |
 
-### 6. Tài liệu (`/api/v1/documents`) — toàn bộ cần JWT
+### 6. Lớp học (`/api/v1/classes`) — toàn bộ cần JWT
+| Method | Route | Quyền | Mô tả |
+|---|---|---|---|
+| GET | `/classes` | user — chỉ lớp mình thuộc; **admin** — tất cả, cả hai đều phân trang (`PaginationQueryDto`) |
+| GET | `/classes/:id` | user | Kèm `students[]` |
+| POST | `/classes` | **admin** | Tạo lớp; 409 nếu trùng tên |
+| PUT | `/classes/:id` | **admin** | |
+| DELETE | `/classes/:id` | **admin** | |
+| POST | `/classes/:id/students` | **admin** | Thêm học sinh, body `{ userIds: string[] }`; 404 nếu có id không tồn tại |
+| DELETE | `/classes/:id/students/:userId` | **admin** | Gỡ 1 học sinh khỏi lớp |
+
+`ClassesService` export `findStudentIds(classId)` và `findClassIdsForUser(userId)` — dùng nội bộ bởi `schedules`/`attendance`/`exams` để lọc theo lớp, không phải endpoint HTTP.
+
+### 7. Đề kiểm tra (`/api/v1/exams`) — toàn bộ cần JWT
+| Method | Route | Quyền | Mô tả |
+|---|---|---|---|
+| GET | `/exams` | user — đề của lớp mình, kèm `mySubmission` (null nếu chưa nộp); **admin** — tất cả |
+| GET | `/exams/:id` | user | Kèm `questions[].options` (học sinh **không** thấy `isCorrect`) và `mySubmission` (kèm `answers[]` nếu đã nộp) |
+| POST | `/exams` | **admin** | `classId` + `topicIds[]` (≥1), `openAt`/`closeAt` tuỳ chọn |
+| PUT | `/exams/:id` | **admin** | |
+| DELETE | `/exams/:id` | **admin** | |
+| POST | `/exams/:id/questions` | **admin** | Thêm câu hỏi; MC bắt buộc ≥1 option `isCorrect: true` (400 nếu không) |
+| POST | `/exams/:id/submit` | user | 409 nếu đã nộp; MC tự chấm ngay; nếu đề không có câu essay nào → `status = graded` ngay và tạo `Point` luôn, ngược lại `status = grading` chờ admin |
+| GET | `/exams/:id/submissions` | **admin** | Danh sách bài đang `grading` |
+| GET | `/exams/:id/submissions/:submissionId` | **admin** | Chi tiết 1 bài nộp kèm `answers[]` — dùng để hiện form chấm tự luận |
+| PUT | `/exams/:id/submissions/:submissionId/grade` | **admin** | Nhập `scores: { answerId, score }[]` cho câu essay → tính `totalScore = autoScore + manualScore`, `status = graded`, tạo `Point` cho mỗi topic gắn với đề (dùng nguyên `totalScore`, không tách theo câu hỏi — đơn giản hoá v1) |
+
+### 8. Tài liệu (`/api/v1/documents`) — toàn bộ cần JWT
 | Method | Route | Quyền |
 |---|---|---|
 | GET | `/documents` | user — phân trang (`PaginationQueryDto`, `search` khớp title), sort `createdAt` DESC |
@@ -210,81 +270,22 @@ Những điểm dưới đây là sai lệch có thật trong code hiện tại 
 1. ~~`POST /auth/change-password/:id` không có guard nào~~ — **đã vá**: route hiện có `@UseGuards(JwtAuthGuard)` + kiểm tra `currentUser.id !== id && role !== ADMIN` → 403, và `UpdateUserDto` không còn field `role`.
 2. ~~`UsersService.update` kiểm tra trùng email/phone kể cả chính user đang sửa~~ — **đã vá**: truy vấn dùng `{ email: dto.email, id: Not(id) }` (tương tự cho `phone`) nên loại trừ đúng user hiện tại.
 3. ~~`PointsService.addPoint` không set FK `user`/`topic`~~ — **đã vá**: giờ map đúng `{ user: { id: dto.userId }, topic: { id: dto.topicId } }` (`points.service.ts`). Module `points` hiện có CRUD đầy đủ cho cả `points` và `topics` (update/remove trước đây chưa tồn tại khi note này được viết).
-4. ~~`Attendance.scheduleId` là cột string thường, không có FK tới `schedules`~~ — **đã vá trên local** (Postgres Docker local, chưa chạm Neon prod): `Attendance.schedule` giờ là `ManyToOne(() => Schedule, { eager: true, onDelete: 'SET NULL', nullable: true })`. Cố ý dùng `SET NULL` chứ không `CASCADE` — xoá một buổi học **không** xoá lịch sử điểm danh đã ghi nhận, chỉ khiến `schedule` thành `null` (FE hiển thị "Buổi học không còn tồn tại", logic đã có sẵn). `checkIn()` giờ validate schedule tồn tại trước (404 nếu không) thay vì tin tưởng mù `dto.scheduleId`. `order` đổi sang `{ schedule: { sessionDate: 'DESC', startTime: 'DESC' } }` — có ý nghĩa thật thay vì sort theo chuỗi UUID. FE cũng đã cập nhật: `Attendance.scheduleId` → `Attendance.schedule: Schedule | null`, bỏ hẳn kiểu join thủ công `Map<scheduleId, Schedule>` ở màn Lịch sử. **Chưa migrate lên Neon prod** — trước khi làm, kiểm tra prod không có `scheduleId` mồ côi (schedule đã bị xoá) vì lúc thêm constraint sẽ fail nếu còn dữ liệu rác kiểu đó.
-5. ~~`Document.id` vẫn là int, khác các entity khác đã UUID~~ — **đã vá trên local**: `@PrimaryGeneratedColumn('uuid')`, controller đổi `ParseIntPipe` → `ParseUUIDPipe`. FE cũng đã cập nhật: `Document.id: string`, `DocumentsService`/`documents-admin.ts` nhận `id: string`. **Chưa migrate lên Neon prod** — bảng `documents` trên prod có dữ liệu thật với PK int, đổi kiểu PK tại chỗ sẽ làm mất liên kết id cũ (không có cách map int → uuid giữ nguyên ý nghĩa); cần có kế hoạch migration riêng (v.d. thêm cột uuid mới, backfill, rồi mới đổi PK) nếu muốn áp dụng lên dữ liệu thật thay vì chỉ tạo lại bảng rỗng như ở local.
-6. **[ERD.md](ERD.md) đã lỗi thời**: còn mô tả `topics.id`/`points.id`/`schedules.id` là int, `attendances.session_date`, `schedules.instructor` dạng string. Cập nhật khi sửa schema.
+4. ~~`Attendance.scheduleId` là cột string thường, không có FK tới `schedules`~~ — **đã vá trên local**: `Attendance.schedule` giờ là `ManyToOne(() => Schedule, { eager: true, onDelete: 'SET NULL', nullable: true })`. Cố ý dùng `SET NULL` chứ không `CASCADE` — xoá một buổi học **không** xoá lịch sử điểm danh đã ghi nhận, chỉ khiến `schedule` thành `null`. `checkIn()` validate schedule tồn tại trước (404 nếu không). FE cũng đã cập nhật tương ứng. **Migration đưa lên Neon đã viết** (`migrations/...-CatchUpAttendanceScheduleFkAndDocumentUuid.ts`, dọn orphan `schedule_id` trước khi thêm FK) nhưng **chưa chạy trên Neon** — cần backup + review tay trước.
+5. ~~`Document.id` vẫn là int, khác các entity khác đã UUID~~ — **đã vá trên local**: `@PrimaryGeneratedColumn('uuid')`, controller đổi `ParseIntPipe` → `ParseUUIDPipe`. FE cũng đã cập nhật. **Migration đưa lên Neon đã viết** (cùng file catch-up ở mục #4 — thêm cột uuid mới, backfill, đổi PK) nhưng **chưa chạy trên Neon**, vì bảng `documents` trên prod có dữ liệu thật với PK int (không có cách map int → uuid giữ nguyên ý nghĩa cũ).
+6. **[ERD.md](ERD.md) đã lỗi thời**: còn mô tả `topics.id`/`points.id`/`schedules.id` là int, `attendances.session_date`, `schedules.instructor` dạng string, và **chưa có `classes`/`exams`**. Cập nhật khi sửa schema.
 7. ~~CORS mở `origin: '*'`~~ — **đã vá**: cấu hình được qua env `CORS_ORIGIN` (danh sách origin cách nhau dấu phẩy), mặc định vẫn `'*'` nếu không set để không phá vỡ deploy hiện tại — **production nên set `CORS_ORIGIN` tường minh**. `JWT_SECRET` vẫn còn fallback `'default_secret'` — chưa vá, đảm bảo `.env` production luôn set giá trị riêng.
-8. **Không có migration** (`synchronize: true`); đổi entity là đổi luôn schema dev. Lên production phải bổ sung migration — đặc biệt quan trọng nếu sau này làm mục #4/#5 ở trên.
+8. ~~Không có migration (`synchronize: true`)~~ — **đã vá (2026-07-30)**: chuyển sang TypeORM migration thật, `migrationsRun: true` tự chạy khi khởi động. Xem `../../.claude/CLAUDE.md` § "Migration TypeORM". 2 migration hiện có (catch-up + 6 tính năng mới) **mới chạy và xác nhận đúng ở Postgres local, chưa chạy trên Neon prod**.
 9. ~~`AuthService.changePassword` trả `Promise<void>` → response rỗng~~ — **đã vá**: giờ trả `{ message: 'Cập nhật thông tin thành công' }`.
 10. ~~Chưa có test cho feature nào~~ — **đã có test cho auth**: `auth.service.spec.ts` (login/register/change-password/forgot-password/reset-password) + `auth.controller.spec.ts` (uỷ quyền đúng, kiểm tra quyền sở hữu ở `change-password/:id`). Các module khác (attendance/points/schedules/documents/users) **vẫn chưa có test**.
 11. **Token quên mật khẩu không có cơ chế dọn dẹp** (không có cron/job xoá `resetPasswordTokenHash` hết hạn) — cột chỉ được xoá khi user thực sự dùng token để đặt lại mật khẩu; token hết hạn vẫn nằm lại trong DB (vô hại vì đã hết hạn, nhưng là rác).
 
-## Kế hoạch mở rộng (chưa triển khai — chỉ là bản thiết kế)
+## Lộ trình 6 tính năng — đã triển khai 2026-07-30
 
-Nhóm 6 tính năng dưới đây **chưa viết code**, đây là bản thiết kế được chốt cùng người dùng ngày 2026-07-27 để tham khảo khi bắt tay code thật. Trước khi implement, đọc lại mục "Lưu ý / nợ kỹ thuật đã biết" ở trên — đặc biệt mục 8 (không có migration): mọi entity mới/đổi ở đây **bắt buộc phải có kế hoạch migrate riêng cho Neon prod** trước khi merge, đừng lặp lại sự cố đã xảy ra khi deploy tính năng quên mật khẩu (schema đổi ở code nhưng prod không tự sync, phải vá tay bằng SQL).
+Từng là bản thiết kế chốt cùng người dùng ngày 2026-07-27; đã viết code đầy đủ (backend + frontend) ngày 2026-07-30. Toàn bộ entity/endpoint đã lên ở § "Mô hình dữ liệu" và § "Chức năng đã xây dựng" (mục 3, 5, 6, 7) phía trên — không lặp lại ở đây. Vài quyết định v1 giữ nguyên như thiết kế ban đầu, đáng nhớ khi đọc code:
 
-### 1. Lớp học (`Class`) — quan hệ nhiều-nhiều với học sinh
-
-- Entity mới `Class` (`classes`): `id` (uuid), `name`, `description?`, `createdAt`, `updatedAt`.
-- **Một học sinh có thể thuộc nhiều lớp** (đã chốt) → quan hệ `@ManyToMany` giữa `User` và `Class`, bảng trung gian `class_students` (TypeORM tự sinh nếu dùng `@ManyToMany` + `@JoinTable()` ở phía `Class`).
-- Endpoint dự kiến (`/classes`, toàn bộ cần JWT):
-  - `GET /classes` — user thấy các lớp mình thuộc; **admin** thấy tất cả.
-  - `POST /classes` — **admin** tạo lớp.
-  - `PUT /classes/:id` / `DELETE /classes/:id` — **admin**.
-  - `POST /classes/:id/students` — **admin** thêm học sinh vào lớp (body `{ userIds: string[] }`).
-  - `DELETE /classes/:id/students/:userId` — **admin** gỡ học sinh khỏi lớp.
-
-### 2. Lịch học gắn với lớp + học sinh chỉ thấy lịch của lớp mình
-
-- `Schedule` thêm `classId` (FK **bắt buộc** tới `Class`, giống cách `topicId`/`instructorID` hiện có).
-- `SchedulesService.findAll`: khi `@CurrentUser()` không phải admin, thêm điều kiện lọc theo `classId IN (danh sách lớp của user)` — cần join qua bảng `class_students`. Admin không lọc (thấy tất cả, có thể thêm query param `classId` để lọc theo ý muốn sau).
-- `CreateScheduleDto` thêm `classId: string` bắt buộc.
-
-### 3. Lớp online/offline + điểm danh bằng nút "Tham gia lớp học"
-
-- `Schedule` thêm `mode: 'online' | 'offline'` (enum, bắt buộc) và `meetingLink?: string` (chỉ có ý nghĩa khi `mode = 'online'`; validate bằng `@ValidateIf`/`@IsUrl` khi `mode === 'online'`).
-- **Chỉ lớp online** có nút tự bấm tham gia (đã chốt — offline là admin điểm danh tay, xem mục 4). Endpoint online: giữ tên `POST /attendance/check-in` hiện có nhưng đổi logic:
-  - Nếu `schedule.mode === 'offline'` → 403 (học sinh không tự điểm danh được lớp offline).
-  - So `now` với `schedule.sessionDate + schedule.startTime`:
-    - `now <= startTime + 5 phút` → `status = present`.
-    - `startTime + 5 phút < now <= schedule.sessionDate + schedule.endTime` → `status = late`, **bắt buộc** field lý do (tái dùng cột `note` hiện có của `Attendance`, không cần cột mới — `@IsNotEmpty` khi rơi vào nhánh trễ).
-    - `now > endTime` → từ chối, trả lỗi rõ ràng ("buổi học đã kết thúc, liên hệ giáo viên để điểm danh bù") thay vì tạo `present`/`late` sai lệch.
-  - Giữ nguyên rule chống điểm danh trùng (409) đã có.
-
-### 4. Admin quản lý danh sách + điểm danh tay (bắt buộc cho lớp offline, tuỳ chọn để sửa lớp online)
-
-- `GET /schedules/:id/roster` — **admin**: trả danh sách toàn bộ học sinh thuộc lớp của buổi học đó, kèm attendance record hiện có (nếu có) hoặc `null` nếu chưa điểm danh. Cần join `class_students` (theo `schedule.classId`) với `attendances` (theo `schedule.id`).
-- `POST /attendance/manual` — **admin**: tạo attendance cho 1 học sinh + 1 schedule (dùng cho lớp offline, không qua nút tự bấm). Body: `{ userId, scheduleId, status, note? }`.
-- `PUT /attendance/:id` — **admin**: sửa `status`/`note` của 1 attendance đã có (áp dụng cho cả online lẫn offline, để sửa sai).
-
-### 5. Tự động tạo bản ghi "Vắng mặt" sau khi buổi học kết thúc
-
-- **Đã chốt: tạo bản ghi ABSENT thật trong DB** (không tính toán ảo lúc hiển thị) → cần scheduled job.
-- Thêm dependency `@nestjs/schedule` (wrapper chính thức của NestJS quanh package `cron`).
-- Job mới (đặt trong `attendance/` module), chạy định kỳ (ví dụ `@Cron(CronExpression.EVERY_5_MINUTES)`):
-  1. Tìm các `Schedule` có `sessionDate + endTime < now` mà chưa "quét" (cần thêm cờ, ví dụ `Schedule.absentSweptAt: Date | null`, set sau khi job xử lý xong buổi đó để không quét lại).
-  2. Với mỗi buổi học đó, lấy toàn bộ học sinh thuộc `schedule.classId` (qua `class_students`), trừ đi những học sinh đã có `Attendance` cho `schedule.id` đó → phần còn lại insert `Attendance { user, schedule, status: 'absent' }`.
-  3. Set `schedule.absentSweptAt = now()`.
-- Tự nhiên idempotent nhờ điều kiện "trừ học sinh đã có attendance" — kể cả job chạy trùng lặp cũng không tạo bản ghi đôi, cờ `absentSweptAt` chỉ để tránh quét lại những buổi đã xử lý xong (tối ưu, không phải bắt buộc cho tính đúng đắn).
-
-### 6. Đề kiểm tra (`Exam`) — trắc nghiệm + tự luận, chấm tự động/chấm tay, nối vào bảng điểm
-
-- **Quan hệ đã chốt**: 1 topic có thể có nhiều exam, 1 exam có thể gắn nhiều topic → `@ManyToMany` giữa `Exam` và `Topic` (bảng trung gian `exam_topics`).
-- Entity mới:
-  - `Exam` (`exams`): `id`, `title`, `description?`, `classId` (FK `Class`, buổi thi gắn 1 lớp cụ thể), `createdBy` (FK `User`), `createdAt`, `updatedAt`. (Cân nhắc thêm `openAt`/`closeAt` để giới hạn thời gian làm bài — chưa chốt với người dùng, để tuỳ chọn khi implement.)
-  - `ExamQuestion` (`exam_questions`): `id`, `examId` (FK), `type: 'multiple_choice' | 'essay'`, `content`, `points` (decimal — điểm câu hỏi này đóng góp vào tổng), `order` (int, thứ tự hiển thị).
-  - `ExamQuestionOption` (`exam_question_options`): `id`, `questionId` (FK, chỉ áp dụng câu `multiple_choice`), `content`, `isCorrect` (bool). V1 giả định **mỗi câu trắc nghiệm chỉ có 1 đáp án đúng** — nếu sau này cần multi-select thì đổi logic chấm ở `ExamAnswer`.
-  - `ExamSubmission` (`exam_submissions`): `id`, `examId` (FK), `studentId` (FK `User`), `submittedAt`, `status: 'submitted' | 'grading' | 'graded'`, `autoScore` (decimal), `manualScore` (decimal, null tới khi chấm xong phần tự luận), `totalScore` (decimal, null tới khi `status = 'graded'`), `gradedBy` (FK `User`, nullable), `gradedAt` (nullable).
-  - `ExamAnswer` (`exam_answers`): `id`, `submissionId` (FK), `questionId` (FK), `selectedOptionId` (FK tới `ExamQuestionOption`, chỉ dùng cho MC), `essayText` (text, chỉ dùng cho tự luận), `isCorrect` (bool, null cho tự luận), `score` (decimal, null tới khi chấm).
-- Luồng chấm:
-  1. `POST /exams/:id/submit` (học sinh) — tạo `ExamSubmission` + `ExamAnswer` cho từng câu. Ngay lập tức chấm tự động các câu `multiple_choice` (so `selectedOptionId` với option có `isCorrect = true`, set `score = isCorrect ? question.points : 0`), cộng vào `autoScore`.
-     - Nếu exam **không có câu tự luận nào** → `status = 'graded'` ngay, `totalScore = autoScore`.
-     - Nếu **có** câu tự luận → `status = 'grading'`, chờ admin chấm tay.
-  2. `GET /exams/:id/submissions?status=grading` — **admin** xem danh sách bài cần chấm tay.
-  3. `PUT /exams/:id/submissions/:submissionId/grade` — **admin** nhập `score` cho từng `ExamAnswer` loại tự luận → backend tính `manualScore` = tổng điểm tự luận, `totalScore = autoScore + manualScore`, `status = 'graded'`, set `gradedBy`/`gradedAt`.
-  4. **Khi `status` chuyển thành `'graded'`**: với mỗi `Topic` gắn với `exam` (qua `exam_topics`), tạo 1 bản ghi `Point { user: student, topic, score: totalScore, note: 'Điểm bài kiểm tra: ' + exam.title }`. Đơn giản hoá: dùng nguyên `totalScore` cho mọi topic liên quan thay vì tách điểm theo từng câu hỏi/topic — đủ dùng cho v1, có thể tinh chỉnh sau nếu cần độ chính xác cao hơn (phải gắn `topicId` ở từng `ExamQuestion` thay vì ở cấp `Exam`).
-- Endpoint còn lại:
-  - `POST /exams` / `PUT /exams/:id` / `DELETE /exams/:id` — **admin**.
-  - `POST /exams/:id/questions` (+ options nếu MC) — **admin**.
-  - `GET /exams` — học sinh thấy exam của lớp mình; **admin** thấy tất cả.
+- Mỗi câu trắc nghiệm giả định **chỉ có 1 đáp án đúng** (không hỗ trợ multi-select).
+- Chấm đề kiểm tra dùng nguyên `totalScore` cho **mọi** topic gắn với đề (không tách điểm theo từng câu hỏi/topic) — đơn giản hoá v1.
+- `Exam.openAt`/`closeAt` có nhưng **chưa validate ở service** (chưa chốt hành vi giới hạn thời gian làm bài với người dùng).
+- Cron quét vắng mặt so sánh giờ bằng JS (`combineDateTime`) chứ không phải SQL thô — bug thật đã gặp khi test: DB server (Postgres container) và app chạy khác timezone khiến so sánh SQL trực tiếp `(session_date + end_time) < NOW()` lệch giờ.
+- Xem `../../.claude/CLAUDE.md` § "Migration TypeORM" — 2 migration mới **chưa chạy trên Neon prod**.
   - `GET /exams/:id` — học sinh xem đề (KHÔNG trả `isCorrect` của option, tránh lộ đáp án qua API); admin xem đầy đủ.

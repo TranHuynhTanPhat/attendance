@@ -3,6 +3,8 @@ import { Observable } from 'rxjs';
 import { ApiService } from '../http/api.service';
 import { Attendance, AttendanceStats } from '../models/attendance.model';
 import { AttendanceRequest } from '../models/requests/attendance.request';
+import { ManualAttendanceRequest } from '../models/requests/manual-attendance.request';
+import { UpdateAttendanceRequest } from '../models/requests/update-attendance.request';
 import { Paginated, PaginationParams } from '../models/paginated.model';
 import { toPaginationParams } from '../utils/pagination.util';
 
@@ -30,5 +32,15 @@ export class AttendanceService {
   /** GET /attendance/all — chỉ admin, hỗ trợ phân trang. */
   public findAll(params?: PaginationParams): Observable<Paginated<Attendance>> {
     return this.apiService.get<Paginated<Attendance>>('attendance/all', toPaginationParams(params));
+  }
+
+  /** POST /attendance/manual — [Admin] điểm danh tay cho 1 học sinh (dùng cho lớp offline). */
+  public manualCheckIn(body: ManualAttendanceRequest): Observable<Attendance> {
+    return this.apiService.post<Attendance>('attendance/manual', body);
+  }
+
+  /** PUT /attendance/:id — [Admin] sửa trạng thái/lý do 1 bản ghi điểm danh đã có. */
+  public update(id: string, body: UpdateAttendanceRequest): Observable<Attendance> {
+    return this.apiService.put<Attendance>(`attendance/${id}`, body);
   }
 }

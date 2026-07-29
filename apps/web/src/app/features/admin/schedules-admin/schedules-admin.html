@@ -42,7 +42,9 @@
         <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
           <tr>
             <th scope="col" class="px-4 py-3 font-medium">Tiêu đề</th>
+            <th scope="col" class="px-4 py-3 font-medium">Lớp</th>
             <th scope="col" class="px-4 py-3 font-medium">Topic</th>
+            <th scope="col" class="px-4 py-3 font-medium">Hình thức</th>
             <th scope="col" class="px-4 py-3 font-medium">Ngày / giờ</th>
             <th scope="col" class="px-4 py-3 font-medium">Phòng</th>
             <th scope="col" class="px-4 py-3 font-medium">Giảng viên</th>
@@ -53,7 +55,21 @@
           @for (schedule of items(); track schedule.id) {
             <tr class="hover:bg-slate-50">
               <td class="px-4 py-3 text-slate-800">{{ schedule.title }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ schedule.class.name }}</td>
               <td class="px-4 py-3 text-slate-600">{{ schedule.topic.name }}</td>
+              <td class="px-4 py-3">
+                <span
+                  class="inline-flex rounded-full border px-2.5 py-1 text-xs"
+                  [class.border-blue-200]="schedule.mode === 'online'"
+                  [class.bg-blue-50]="schedule.mode === 'online'"
+                  [class.text-blue-600]="schedule.mode === 'online'"
+                  [class.border-slate-200]="schedule.mode === 'offline'"
+                  [class.bg-slate-50]="schedule.mode === 'offline'"
+                  [class.text-slate-600]="schedule.mode === 'offline'"
+                >
+                  {{ schedule.mode === 'online' ? 'Online' : 'Offline' }}
+                </span>
+              </td>
               <td class="px-4 py-3 text-slate-600">
                 {{ schedule.sessionDate }} · {{ toHhMm(schedule.startTime) }}–{{ toHhMm(schedule.endTime) }}
               </td>
@@ -61,6 +77,16 @@
               <td class="px-4 py-3 text-slate-600">{{ schedule.instructor.fullName }}</td>
               <td class="px-4 py-3">
                 <div class="flex justify-end gap-2">
+                  @if (schedule.mode === 'offline') {
+                    <button
+                      type="button"
+                      (click)="viewRoster(schedule)"
+                      class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-blue-600"
+                      aria-label="Xem điểm danh"
+                    >
+                      <svg lucideCalendarCheck [size]="16"></svg>
+                    </button>
+                  }
                   <button
                     type="button"
                     (click)="openEdit(schedule)"
@@ -180,6 +206,46 @@
         </select>
       </div>
     </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block mb-1.5 text-sm text-slate-700">Lớp học</label>
+        <select
+          [value]="form().classId"
+          (change)="onFieldInput('classId', $event)"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        >
+          @for (cls of classes(); track cls.id) {
+            <option [value]="cls.id">{{ cls.name }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="block mb-1.5 text-sm text-slate-700">Hình thức</label>
+        <select
+          [value]="form().mode"
+          (change)="onFieldInput('mode', $event)"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        >
+          @for (option of modeOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (form().mode === 'online') {
+      <div>
+        <label class="block mb-1.5 text-sm text-slate-700">Link tham gia</label>
+        <input
+          type="url"
+          [value]="form().meetingLink"
+          (input)="onFieldInput('meetingLink', $event)"
+          placeholder="https://meet.google.com/..."
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        />
+      </div>
+    }
 
     @if (formError()) {
       <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">

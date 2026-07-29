@@ -4,7 +4,7 @@ Frontend cho hệ thống điểm danh **AttendX** (Angular 21 standalone + sign
 Đây là workspace `attendance-web` trong monorepo Turborepo — xem `../../.claude/CLAUDE.md` ở thư mục gốc.
 Backend đi kèm: `../api` (NestJS + PostgreSQL), tài liệu ở `../api/.claude/CLAUDE.md`.
 
-Cả 6 màn đã nối API thật: Đăng nhập, Điểm danh, Lịch sử điểm danh, Bảng điểm, Lịch học, Tài liệu.
+Cả 6 màn cũ đã nối API thật: Đăng nhập, Điểm danh, Lịch sử điểm danh, Bảng điểm, Lịch học, Tài liệu. Từ 2026-07-30 có thêm 6 tính năng mới (lớp học, điểm danh online/offline, roster, đề kiểm tra) — xem § "Kế hoạch mở rộng" phía dưới, giờ đã đổi tên thành "đã triển khai".
 
 > **Yêu cầu Node ≥ 20.19 hoặc ≥ 22.12.** `node` mặc định trên máy đang là v18 → Angular CLI từ chối chạy.
 > Chọn phiên bản khác trước khi build, ví dụ `nvm use 20.19.5`.
@@ -69,14 +69,16 @@ src/
     │   │   ├── api.service.ts        # wrapper get/post/put/delete quanh environment.apiUrl
     │   │   └── jwt.interceptor.ts    # gắn Bearer token + bắt 401 → logout, về /login
     │   ├── layout/main-layout/       # shell: sidebar, nav, thông tin user, nút đăng xuất
-    │   ├── models/                   # user, topic, attendance, point, schedule, document + requests/
-    │   ├── services/                 # attendance, points, schedules, documents (gọi ApiService)
+    │   ├── models/                   # user, topic, attendance, point, schedule, document, class, exam + requests/
+    │   ├── services/                 # attendance, points, schedules, documents, classes, exams, users (gọi ApiService)
     │   └── utils/
     │       ├── date.util.ts          # todayIso(), toHhMm()
     │       └── http-error.util.ts    # apiErrorMessage()
     │
     ├── shared/ui/
-    │   └── state-block/              # khối loading / lỗi + nút Thử lại / rỗng, dùng chung mọi màn danh sách
+    │   ├── state-block/              # khối loading / lỗi + nút Thử lại / rỗng, dùng chung mọi màn danh sách
+    │   ├── pagination/                # điều hướng trang, dùng chung màn danh sách có phân trang
+    │   └── modal/                     # overlay dùng chung cho form tạo/sửa của các màn admin
     │
     └── features/
         ├── auth/login/                       Đăng nhập (Signal Forms)
@@ -84,11 +86,15 @@ src/
         ├── auth/forgot-password/             Quên mật khẩu — nhập email, gửi liên kết đặt lại
         ├── auth/reset-password/              Đặt lại mật khẩu — đọc `?token=` từ URL
         ├── auth/change-password/             Đổi mật khẩu (khi đã đăng nhập)
-        ├── attendance/check-in/              Chọn buổi học → điểm danh
+        ├── attendance/check-in/              Chọn buổi học online → điểm danh (server tự tính present/late)
         ├── attendance/attendance-history/    Thống kê + bảng lịch sử (+ scope admin)
         ├── points/point-dashboard/           Điểm theo topic
         ├── schedules/schedule-list/          Lịch học gom nhóm theo ngày
-        └── documents/document-list/          Tài liệu, lọc theo loại + tìm kiếm
+        ├── documents/document-list/          Tài liệu, lọc theo loại + tìm kiếm
+        ├── exams/exam-list/                  Danh sách đề kiểm tra của lớp mình (học sinh)
+        ├── exams/exam-take/                  Làm bài (MC + tự luận) hoặc xem kết quả nếu đã nộp
+        └── admin/                            classes-admin, schedules-admin, documents-admin, topics-admin,
+                                               grading-admin, attendance-roster, exams-admin (đều gated adminGuard)
 ```
 
 ## Bảng route
@@ -105,8 +111,15 @@ src/
 | `/points` | Bảng điểm | `authGuard` | `PointDashboard` |
 | `/schedules` | Lịch học | `authGuard` | `ScheduleList` |
 | `/documents` | Tài liệu | `authGuard` | `DocumentList` |
+| `/exams` | Đề kiểm tra | `authGuard` | `ExamList` |
+| `/exams/:id` | Làm bài kiểm tra | `authGuard` | `ExamTake` |
+| `/admin/classes` | Quản lý lớp học | `authGuard` + `adminGuard` | `ClassesAdmin` |
+| `/admin/attendance-roster/:scheduleId` | Điểm danh theo buổi | `authGuard` + `adminGuard` | `AttendanceRoster` |
+| `/admin/exams` | Quản lý đề kiểm tra | `authGuard` + `adminGuard` | `ExamsAdmin` |
 | `''` (con của `/`) | — | | redirect → `/attendance/check-in` |
 | `**` | — | | redirect → `/` |
+
+Bảng trên chưa liệt kê hết 4 route `admin/*` cũ (`schedules-admin`, `documents-admin`, `topics-admin`, `grading-admin`) và `account/change-password` — drift có sẵn từ trước, xem `app.routes.ts` để có danh sách đầy đủ và chính xác.
 
 Thêm màn mới: đặt trong `features/<nhóm>/<màn>/`, khai báo lazy `loadComponent` trong `app.routes.ts`, và **để trong mảng `children` của route `''`** nếu cần đăng nhập + layout.
 
@@ -128,6 +141,7 @@ Thêm màn mới: đặt trong `features/<nhóm>/<màn>/`, khai báo lazy `loadC
 - Backend bật `forbidNonWhitelisted` → **gửi thừa một field bất kỳ là 400**. Request model phải khớp DTO tuyệt đối.
 - `Attendance.schedule` (trước đây là `scheduleId` string rời) giờ là quan hệ FK thật ở backend (`onDelete: SET NULL`, chỉ áp dụng cho Postgres local — chưa migrate Neon prod), trả về nested object thay vì id rời. Màn Lịch sử dùng thẳng `attendance.schedule` — không còn tự join thủ công qua `Map<scheduleId, Schedule>` nữa. Buổi học đã bị xóa vẫn giữ lịch sử điểm danh, chỉ `schedule` thành `null` → hiển thị "Buổi học không còn tồn tại".
 - `Document.id` giờ là uuid (local — vẫn int trên Neon prod cho tới khi có migration dữ liệu riêng); `DocumentsService`/`documents-admin.ts` nhận `id: string`.
+- `Schedule` (2026-07-30) có thêm `class: Class`, `mode: 'online' | 'offline'`, `meetingLink?`. `POST /attendance/check-in` **không còn nhận `status`** từ client — backend tự tính `present`/`late` theo giờ, 400 kèm message yêu cầu "lý do" khi trễ (FE bắt message này để hiện field ghi chú bắt buộc, xem `check-in.ts`).
 
 ### Endpoint đang dùng
 
@@ -138,10 +152,14 @@ Thêm màn mới: đặt trong `features/<nhóm>/<màn>/`, khai báo lazy `loadC
 | Quên mật khẩu | `POST /auth/forgot-password` |
 | Đặt lại mật khẩu | `POST /auth/reset-password` |
 | Đổi mật khẩu | `POST /auth/change-password/:id` |
-| Check-in | `GET /schedules`, `GET /attendance`, `POST /attendance/check-in` |
+| Check-in | `GET /schedules`, `GET /attendance`, `POST /attendance/check-in` (chỉ buổi online) |
 | Lịch sử | `GET /attendance/stats`, `GET /attendance`, `GET /schedules`, `GET /attendance/all` (admin) |
 | Bảng điểm | `GET /points` |
 | Lịch học | `GET /schedules` |
+| Lớp học (admin) | `GET/POST/PUT/DELETE /classes`, `POST /classes/:id/students`, `DELETE /classes/:id/students/:userId` |
+| Điểm danh theo buổi (roster, admin) | `GET /schedules/:id/roster`, `POST /attendance/manual`, `PUT /attendance/:id` |
+| Đề kiểm tra (học sinh) | `GET /exams`, `GET /exams/:id`, `POST /exams/:id/submit` |
+| Đề kiểm tra (admin) | `POST/PUT/DELETE /exams`, `POST /exams/:id/questions`, `GET /exams/:id/submissions`, `GET /exams/:id/submissions/:submissionId`, `PUT /exams/:id/submissions/:submissionId/grade` |
 | Tài liệu | `GET /documents` |
 
 Các service trong `core/services/` còn bọc sẵn `GET /points/topics`, `GET /points/all`, `GET /schedules/:id`, `GET /documents/:id` — chưa màn nào dùng.
@@ -159,7 +177,7 @@ Các service trong `core/services/` còn bọc sẵn `GET /points/topics`, `GET 
 
 ## Việc còn dang dở / vấn đề đã biết
 
-1. ~~Chưa có UI cho admin ghi dữ liệu~~ — **đã có đầy đủ**: 4 màn `features/admin/{schedules-admin,documents-admin,topics-admin,grading-admin}`, route `admin/*` (gated `adminGuard`), nav "Quản trị" trong `main-layout`. Mỗi màn có list phân trang (trừ topics — dataset nhỏ), tạo/sửa/xoá, gọi đúng service tương ứng trong `core/services/`; request model khớp DTO backend field-for-field. Màn Lịch sử vẫn có chế độ xem "Tất cả học viên" cho admin riêng.
+1. ~~Chưa có UI cho admin ghi dữ liệu~~ — **đã có đầy đủ**: 7 màn `features/admin/{schedules-admin,documents-admin,topics-admin,grading-admin,classes-admin,attendance-roster,exams-admin}`, route `admin/*` (gated `adminGuard`), nav "Quản trị" trong `main-layout`. Mỗi màn có list phân trang (trừ topics — dataset nhỏ), tạo/sửa/xoá, gọi đúng service tương ứng trong `core/services/`; request model khớp DTO backend field-for-field. Màn Lịch sử vẫn có chế độ xem "Tất cả học viên" cho admin riêng.
 2. ~~Chưa có màn đăng ký / quên mật khẩu / đổi mật khẩu~~ — **đã có cả bốn màn** (`login`, `register`, `forgot-password`, `reset-password`, `account/change-password`); backend `POST /auth/change-password/:id` cũng đã được vá (có `JwtAuthGuard` + kiểm tra chủ sở hữu, `UpdateUserDto` không còn field `role`).
 3. **Nút "Đăng nhập với Google"** trong `login.html` chỉ là UI tĩnh; backend không hỗ trợ OAuth.
 4. ~~`isLoggedIn()` không decode `exp`~~ — **đã vá**: `core/utils/jwt.util.ts` có `isJwtExpired()` (tự decode payload JWT bằng `atob`, so `exp` với `Date.now()`), `AuthService.isLoggedIn()` gọi hàm này — token hết hạn bị coi là chưa đăng nhập ngay tại `authGuard`, không cần đợi request đầu tiên trả 401.
@@ -168,35 +186,15 @@ Các service trong `core/services/` còn bọc sẵn `GET /points/topics`, `GET 
 7. Signal Forms (`@angular/forms/signals`) là API **experimental**; nâng Angular minor có thể breaking.
 8. Backend đã hỗ trợ phân trang/lọc (`PaginationQueryDto`) cho `schedules`/`documents`/`points/all`/`attendance/all`, và các màn admin tương ứng đã dùng đúng. **Chưa xác nhận** các màn không phải admin (check-in, attendance-history, point-dashboard, schedule-list, document-list) đã chuyển sang phân trang server hay vẫn tải toàn bộ rồi lọc client — cần audit riêng nếu muốn khẳng định chắc chắn.
 
-## Kế hoạch mở rộng (chưa triển khai — chỉ là bản thiết kế)
+## 6 tính năng mới — đã triển khai 2026-07-30
 
-Phần FE tương ứng với 6 tính năng đã thiết kế ở `apps/api/.claude/CLAUDE.md` § "Kế hoạch mở rộng" (chốt cùng người dùng 2026-07-27). Backend đọc trước để hiểu đầy đủ entity/endpoint dự kiến — phần dưới đây chỉ nói về những gì đổi ở FE.
+Phần FE tương ứng với 6 tính năng ở backend (xem `apps/api/.claude/CLAUDE.md` § "Lộ trình 6 tính năng"). Model/service/route mới đã liệt kê ở § "Cấu trúc thư mục", § "Bảng route", § "Endpoint đang dùng" phía trên. Vài điểm đáng nhớ khi đọc/sửa code các màn mới:
 
-### Model & route mới
-
-- `core/models/class.model.ts` — `Class { id, name, description?, createdAt, updatedAt }`.
-- `core/models/schedule.model.ts` — thêm `classId: string`, `mode: 'online' | 'offline'`, `meetingLink?: string`.
-- `core/models/attendance.model.ts` — không cần field mới (lý do đi trễ tái dùng `note` sẵn có); cân nhắc thêm `AttendanceStatus` không đổi (`present`/`absent`/`late` đã đủ).
-- `core/models/exam.model.ts` (mới) — `Exam`, `ExamQuestion`, `ExamQuestionOption`, `ExamSubmission`, `ExamAnswer` khớp shape backend. Màn học sinh làm bài **không** được nhận `isCorrect` của option (backend đã lọc), nên type ở phía học sinh nên tách riêng (`ExamQuestionForStudent` không có field đó) thay vì dùng chung type với view admin.
-- Route mới trong `app.routes.ts`, đặt trong `children` của route `''` (cần đăng nhập):
-  - `admin/classes` — `canActivate: [adminGuard]`, quản lý lớp + thêm/gỡ học sinh.
-  - `admin/exams` — `canActivate: [adminGuard]`, tạo đề + chấm bài tự luận.
-  - `exams` — danh sách đề của học sinh (không cần adminGuard, nhưng nội dung trả về đã được BE lọc theo lớp).
-  - `exams/:id` — làm bài / xem kết quả (component khác nhau tuỳ `submission` đã tồn tại hay chưa — cân nhắc 1 component với `@switch` theo trạng thái thay vì 2 route riêng).
-
-### Màn hình cần sửa
-
-- **`features/admin/schedules-admin`**: form tạo/sửa lịch học thêm dropdown chọn lớp (`classId`, load từ `ClassesService.list()`), dropdown chọn `mode` (online/offline), input `meetingLink` chỉ hiện khi `mode === 'online'` (giống cách `documents-admin` ẩn/hiện field theo `type` — theo mẫu có sẵn, không cần pattern mới).
-- **`features/attendance/check-in`**: đổi tên khái niệm sang "Tham gia lớp học" cho buổi online — hiện nút kèm `meetingLink` (mở tab mới), gọi lại đúng `POST /attendance/check-in` nhưng giờ BE tự tính `present`/`late` theo giờ thay vì FE gửi `status` cố định `present`. Khi BE trả về yêu cầu nhập lý do trễ (hoặc FE tự đoán qua so sánh giờ trước khi gọi API), cần thêm modal nhập lý do trước khi submit. Buổi `mode === 'offline'` **ẩn nút tham gia hoàn toàn** (học sinh không tự điểm danh được — admin làm qua roster, xem mục dưới).
-- **`features/attendance/attendance-history`**: không đổi nhiều — `attendance.schedule` đã có sẵn từ đợt sửa FK, chỉ cần đảm bảo status `absent` do cron tạo hiển thị đúng (đã có `ATTENDANCE_STATUS_LABEL`/`_CLASS` cho absent rồi, không cần thêm).
-- **Mới — `features/admin/attendance-roster`** (hoặc gộp vào `schedules-admin` dưới dạng "Xem điểm danh" trên từng buổi): gọi `GET /schedules/:id/roster`, hiện danh sách toàn bộ học sinh trong lớp + trạng thái (hoặc "Chưa điểm danh" nếu chưa có bản ghi và buổi chưa kết thúc/cron chưa quét), cho phép admin bấm chỉnh từng dòng → `PUT /attendance/:id` (đã có) hoặc `POST /attendance/manual` (chưa có bản ghi). Đây là màn **bắt buộc phải có** trước khi tính năng offline dùng được, vì offline không có nút tự điểm danh.
-- **Mới — `features/admin/classes-admin`**: theo đúng khuôn mẫu 4 màn admin hiện có (`schedules-admin` là mẫu gần nhất do cũng có quan hệ chọn từ danh sách khác) — list phân trang, modal tạo/sửa, và thêm phần quản lý thành viên lớp (thêm/gỡ học sinh) — có thể làm dạng modal riêng "Quản lý học sinh" mở từ mỗi dòng lớp trong bảng.
-- **Mới — `features/exams/exam-list`** (học sinh) và **`features/exams/exam-take`** (làm bài — trắc nghiệm dùng radio, tự luận dùng textarea) và **`features/exams/exam-result`** (xem điểm sau khi có `totalScore`, hoặc "Đang chờ chấm" nếu `status === 'grading'`).
-- **Mới — `features/admin/exams-admin`**: tạo đề + thêm câu hỏi (form động thêm option cho câu MC), và màn chấm bài tự luận (`GET /exams/:id/submissions?status=grading` → form nhập điểm từng câu tự luận → `PUT .../grade`).
-- **`core/layout/main-layout`**: thêm mục nav "Lớp học" (`admin/classes`), "Đề kiểm tra" (`exams` cho học sinh, `admin/exams` cho admin) vào sidebar, theo đúng cách 4 mục "Quản trị" hiện có đang `@if (isAdmin())`.
-
-### Điểm cần lưu ý khi implement
-
-- `check-in.ts` hiện giả định **mọi buổi học đều tự điểm danh được** (`selectedDone`, `pickDefault` không phân biệt online/offline) — khi thêm `mode`, phải lọc `todaySchedules`/danh sách chọn để loại buổi offline khỏi màn này (offline không xuất hiện ở đây nữa, chỉ xuất hiện ở roster admin).
-- Toàn bộ 4 màn admin hiện có đều theo khuôn: signal `loading`/`error`/`items`, `load(page)`, modal `Modal` dùng chung ở `shared/ui/modal/`, debounce tìm kiếm 350ms — **giữ đúng khuôn này** cho `classes-admin` và `exams-admin` thay vì tự nghĩ pattern mới.
-- Vì `forbidNonWhitelisted: true` ở BE, mọi request model mới (`CreateClassRequest`, `CreateExamRequest`, `SubmitExamRequest`...) phải khớp DTO backend tuyệt đối field-for-field — xem lại DTO thật trong `apps/api/src/**/dto/` (khi đã code) trước khi viết request model, đừng suy đoán.
+- **`check-in.ts`**: chỉ hiện buổi `mode === 'online'` (computed `onlineSchedules`); nút "Xác nhận điểm danh" gọi `POST /attendance/check-in` **không kèm `status`** (BE tự tính). Nếu BE trả 400 có chữ "lý do" → set `reasonRequired = true`, tô đỏ ô ghi chú, không tự mở modal riêng (chỉ giữ nguyên form để học sinh nhập rồi bấm lại). Buổi có `meetingLink` hiện thêm nút "Tham gia lớp học" mở tab mới (`window.open`), tách biệt với hành động điểm danh.
+- **`schedules-admin`**: form thêm dropdown `classId`/`mode` và field `meetingLink` chỉ hiện khi `mode === 'online'` — đây là **ví dụ đầu tiên trong repo** của kiểu ẩn/hiện field theo field khác (`@if (form().mode === 'online')`); tài liệu cũ ghi nhầm là "giống `documents-admin`" — **không đúng**, `documents-admin` luôn hiện cả 2 field không điều kiện. Mỗi dòng buổi offline có thêm nút mở `admin/attendance-roster/:scheduleId`.
+- **`features/admin/attendance-roster`** (mới): đọc `scheduleId` qua `route.snapshot.paramMap` (không dùng `ActivatedRoute` reactive), gọi `GET /schedules/:id/roster`, mỗi dòng có dropdown status + input note + nút Lưu — gọi `PUT /attendance/:id` nếu dòng đã có `attendance`, hoặc `POST /attendance/manual` nếu chưa (roster trả `attendance: null` cho học sinh chưa điểm danh).
+- **`features/admin/classes-admin`** (mới): theo khuôn 4 màn admin cũ (list phân trang + `Modal`), cộng 1 modal phụ "Quản lý học sinh" — dropdown chọn 1 user chưa thuộc lớp (lọc bằng `computed` so với `class.students`) + nút Thêm, danh sách học sinh hiện có kèm nút gỡ từng dòng.
+- **`features/exams/exam-list` + `exam-take`** (mới, học sinh): `GET /exams` trả kèm `mySubmission` (null nếu chưa nộp) để list hiện đúng trạng thái mà không cần gọi thêm request; `GET /exams/:id` cũng trả kèm `mySubmission.answers[]` khi đã nộp, nên `exam-take` chỉ cần 1 lần gọi `detail()` để quyết định hiện form làm bài hay màn kết quả (`@if (alreadySubmitted())`), không cần route/component riêng cho "xem kết quả".
+- **`features/admin/exams-admin`** (mới): không dùng route/modal riêng cho chi tiết đề — toggle giữa list và "chi tiết" (câu hỏi + chấm bài) bằng 1 signal `selectedExam` trong cùng component, tải qua `examsService.detail(id)` (admin nhận đầy đủ `isCorrect`). Form thêm câu hỏi MC có mảng `options` động (thêm/xoá dòng, radio chọn đáp án đúng). Chấm bài: chọn 1 submission trong danh sách `grading` → `GET .../submissions/:id` lấy `answers[]` lọc còn câu essay → nhập điểm từng câu → `PUT .../grade`.
+- `ExamQuestion.options` gõ kiểu `(ExamQuestionOption | ExamQuestionOptionForStudent)[]` (union theo phần tử, không phải union theo mảng) — `exams-admin.ts` có helper `isOptionCorrect()` để truy cập `isCorrect` an toàn kiểu thay vì ép kiểu trong template.
+- Toàn bộ request model mới (`CreateClassRequest`, `CreateExamRequest`, `SubmitExamRequest`...) khớp DTO backend field-for-field (`forbidNonWhitelisted: true` ở BE) — xem DTO thật trong `apps/api/src/{classes,exams,attendance,schedules}/dto/` nếu cần đối chiếu.

@@ -1,6 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { AttendanceStatus } from '../attendance.entity';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CreateAttendanceDto {
   @ApiProperty({ example: '1', description: 'ID lịch học' })
@@ -9,14 +8,10 @@ export class CreateAttendanceDto {
   scheduleId: string;
 
   @ApiPropertyOptional({
-    enum: AttendanceStatus,
-    default: AttendanceStatus.PRESENT,
+    example: 'Đi trễ do kẹt xe',
+    description:
+      'Bắt buộc nếu điểm danh trễ (sau 5 phút kể từ giờ bắt đầu) — trạng thái present/late do server tự tính theo giờ, không nhận từ client',
   })
-  @IsOptional()
-  @IsEnum(AttendanceStatus)
-  status?: AttendanceStatus;
-
-  @ApiPropertyOptional({ example: 'Đi trễ do kẹt xe' })
   @IsOptional()
   @IsString()
   note?: string;

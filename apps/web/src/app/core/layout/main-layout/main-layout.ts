@@ -5,11 +5,13 @@ import {
   LucideBookOpen,
   LucideCalendar,
   LucideClipboardCheck,
+  LucideFileQuestionMark,
   LucideGraduationCap,
   LucideHistory,
   LucideKeyRound,
   LucideLogOut,
   LucideMenu,
+  LucideUsers,
   LucideX,
 } from '@lucide/angular';
 import { AuthService } from '../../auth/auth.service';
@@ -29,6 +31,8 @@ import { AuthService } from '../../auth/auth.service';
     LucideKeyRound,
     LucideLogOut,
     LucideMenu,
+    LucideUsers,
+    LucideFileQuestionMark,
     LucideX,
   ],
   templateUrl: './main-layout.html',

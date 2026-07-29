@@ -88,23 +88,39 @@ git subtree push --prefix=apps/web git@gitlab.com:tranhuynhtanphat/attendance-fe
 
 Repo monorepo **chưa có remote** — cần tạo repo GitLab mới rồi `git remote add origin <url>`.
 
-## Lộ trình tính năng mới (chưa phát triển)
+## Lộ trình tính năng mới — 6 tính năng, đã triển khai 2026-07-30
 
-Chốt thiết kế cùng người dùng ngày 2026-07-27, **chưa viết code** — chỉ là bản kế hoạch để tham khảo khi bắt tay làm thật:
+Chốt thiết kế cùng người dùng ngày 2026-07-27, **đã viết code** ngày 2026-07-30 (backend + frontend đầy đủ, chạy thử qua Swagger/curl và build FE thành công):
 
-1. Lớp học (`Class`) — học sinh có thể thuộc **nhiều** lớp (quan hệ nhiều-nhiều).
+1. Lớp học (`Class`) — học sinh có thể thuộc **nhiều** lớp (quan hệ nhiều-nhiều, bảng `class_students`).
 2. Lịch học gắn với 1 lớp cụ thể; học sinh chỉ thấy lịch của (các) lớp mình thuộc.
 3. Lịch học có 2 loại **online**/**offline**. Online có link, học sinh tự bấm "Tham gia" — trong 5 phút đầu tính đúng giờ, sau đó tính đi trễ (bắt buộc nhập lý do), quá giờ kết thúc buổi thì từ chối điểm danh.
 4. Offline **không có nút tự điểm danh** — admin điểm danh tay qua màn danh sách lớp (roster) cho từng buổi học.
-5. Học sinh không điểm danh (cả online lẫn offline) sẽ được 1 **cron job** quét sau khi buổi học kết thúc, tự tạo bản ghi điểm danh trạng thái "vắng mặt" thật trong DB (không tính ảo lúc hiển thị).
-6. Đề kiểm tra (`Exam`) — trắc nghiệm (chấm tự động theo đáp án có sẵn) và tự luận (admin chấm tay), 1 đề có thể gắn nhiều topic và ngược lại; sau khi chấm xong tự tạo bản ghi vào bảng điểm (`points`) hiện có.
+5. Học sinh không điểm danh (cả online lẫn offline) được 1 **cron job** (`@nestjs/schedule`, mỗi 5 phút) quét sau khi buổi học kết thúc, tự tạo bản ghi điểm danh trạng thái "vắng mặt" thật trong DB.
+6. Đề kiểm tra (`Exam`) — trắc nghiệm (chấm tự động) và tự luận (admin chấm tay), 1 đề gắn nhiều topic và ngược lại; chấm xong tự tạo bản ghi vào bảng điểm (`points`).
 
-Thiết kế chi tiết (entity, endpoint, migration cần lưu ý) ở `apps/api/.claude/CLAUDE.md` § "Kế hoạch mở rộng". Phần UI/route tương ứng ở `apps/web/.claude/CLAUDE.md` § "Kế hoạch mở rộng". **Lưu ý quan trọng trước khi implement**: repo này chưa có hệ thống migration (`synchronize: true` chỉ chạy ở dev) — sự cố thực tế đã xảy ra khi deploy tính năng quên mật khẩu lên production (Neon) mà quên đồng bộ schema tay, phải vá lại bằng SQL thủ công sau khi lỗi đã xảy ra trên production. Bất kỳ entity mới/đổi nào trong 6 mục trên đều phải có kế hoạch migrate Neon rõ ràng **trước khi merge**, không lặp lại sự cố đó.
+Chi tiết entity/endpoint/màn hình ở `apps/api/.claude/CLAUDE.md` § "Chức năng đã xây dựng" và `apps/web/.claude/CLAUDE.md`. Đã dựng **hệ thống migration TypeORM thật** kèm theo (xem mục dưới) thay cho `synchronize: true` cũ.
+
+### Migration TypeORM — thay thế `synchronize: true`
+
+`apps/api` giờ dùng migration thật thay vì tự động đồng bộ schema:
+
+```bash
+cd apps/api
+bun run migration:generate -- src/migrations/TenMoTa   # sinh migration từ diff entity vs DB (tự build trước)
+bun run migration:run                                   # build + chạy migration còn thiếu
+bun run migration:revert                                # rollback migration gần nhất
+```
+
+`app.module.ts` đặt `migrationsRun: true` — app tự chạy migration còn thiếu mỗi lần khởi động (dev lẫn prod), không còn cảnh "quên đồng bộ" như sự cố quên mật khẩu trước đây. CLI (`migration:generate`/`run`/`revert`) chạy trên `dist/` đã build (xem `src/data-source.ts`) vì một số entity dùng import tuyệt đối `src/...` mà `ts-node` không tự resolve được (chỉ `tsc` mới viết lại thành relative khi build) — luôn `bun run build` trước, script đã tự làm việc này.
+
+**Migration đầu tiên** (`1785339168718-CatchUpAttendanceScheduleFkAndDocumentUuid`) là catch-up: đưa Neon prod bắt kịp 2 thay đổi đã có sẵn ở local (`Attendance.schedule` FK thật, `Document.id` uuid) — **chưa chạy trên Neon**, cần backup + review tay trước khi áp dụng (xem comment đầu file migration). **Migration thứ hai** (`1785340045100-AddClassesSchedulesExtensionsAndExams`) tạo toàn bộ bảng/cột cho 6 tính năng mới — cũng **chưa chạy trên Neon**, và có rủi ro đã biết: `ALTER TABLE schedules ADD "mode" ... NOT NULL` sẽ fail nếu Neon đã có dữ liệu `schedules` (cần backfill tay trước, xem comment trong file).
 
 ## Vấn đề đã biết
 
-1. **`bun run lint` fail** — 11 lỗi + 2 cảnh báo trong `apps/api` (`no-unsafe-*`, `no-unsafe-enum-comparison`, `OneToMany` không dùng). Đây là **tình trạng có sẵn từ trước khi gộp** (repo gốc báo 31 lỗi), không phải do monorepo. Chưa sửa vì nằm ngoài phạm vi việc setup.
+1. ~~`bun run lint` fail — 11 lỗi + 2 cảnh báo~~ — vẫn còn nguyên trạng (không phải do 6 tính năng mới; các file mới đều lint sạch). Chi tiết ở `apps/api/.claude/CLAUDE.md`.
 2. **`apps/web` chưa có script `lint`** (dự án Angular này không cài ESLint) → `turbo run lint` chỉ chạy cho api.
 3. **`apps/api/.env` không nằm trong git** (bị `.gitignore`), đã được copy tay từ repo cũ sang khi gộp. Máy khác clone về phải tự tạo từ `apps/api/.env.example`.
 4. Chưa có `packages/` dùng chung. Model của API và interface của Web đang định nghĩa trùng nhau hai nơi — ứng viên tốt nhất để tách thành `packages/shared-types` sau này.
 5. Chưa cấu hình remote cache của Turborepo (đang `Remote caching disabled`), chưa có CI.
+6. **2 migration mới (catch-up + 6 tính năng) chưa chạy trên Neon prod** — chỉ mới chạy và xác nhận đúng ở Postgres local. Xem § "Migration TypeORM" ở trên trước khi deploy.

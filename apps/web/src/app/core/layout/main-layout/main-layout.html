@@ -75,6 +75,15 @@
         <svg lucideBookOpen [size]="18"></svg>
         Tài liệu
       </a>
+      <a
+        routerLink="/exams"
+        routerLinkActive="bg-blue-50 text-blue-600"
+        (click)="closeSidebar()"
+        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
+      >
+        <svg lucideFileQuestionMark [size]="18"></svg>
+        Đề kiểm tra
+      </a>
 
       @if (isAdmin()) {
         <p class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Quản trị</p>
@@ -113,6 +122,24 @@
         >
           <svg lucideAward [size]="18"></svg>
           Chấm điểm
+        </a>
+        <a
+          routerLink="/admin/classes"
+          routerLinkActive="bg-blue-50 text-blue-600"
+          (click)="closeSidebar()"
+          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
+        >
+          <svg lucideUsers [size]="18"></svg>
+          Quản lý lớp học
+        </a>
+        <a
+          routerLink="/admin/exams"
+          routerLinkActive="bg-blue-50 text-blue-600"
+          (click)="closeSidebar()"
+          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
+        >
+          <svg lucideFileQuestionMark [size]="18"></svg>
+          Quản lý đề kiểm tra
         </a>
       }
     </nav>

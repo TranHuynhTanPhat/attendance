@@ -1,0 +1,90 @@
+<section class="space-y-6">
+  <header class="space-y-1">
+    <a
+      routerLink="/admin/schedules"
+      class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-blue-600"
+    >
+      <svg lucideArrowLeft [size]="16"></svg>
+      Quay lại lịch học
+    </a>
+    <h1 class="text-2xl font-semibold text-slate-800">
+      Điểm danh — {{ schedule()?.title ?? 'Đang tải...' }}
+    </h1>
+    @if (schedule(); as s) {
+      <p class="text-sm text-slate-500">
+        {{ s.class.name }} · {{ s.sessionDate }} · {{ toHhMm(s.startTime) }}–{{ toHhMm(s.endTime) }}
+      </p>
+    }
+  </header>
+
+  @if (loading() || error()) {
+    <app-state-block
+      [loading]="loading()"
+      [error]="error()"
+      loadingText="Đang tải danh sách..."
+      (retry)="load()"
+    />
+  } @else if (!rows().length) {
+    <app-state-block [empty]="true" emptyText="Lớp này chưa có học sinh nào." />
+  } @else {
+    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <table class="w-full min-w-160 text-left text-sm">
+        <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-medium">Học sinh</th>
+            <th scope="col" class="px-4 py-3 font-medium">Trạng thái</th>
+            <th scope="col" class="px-4 py-3 font-medium">Ghi chú</th>
+            <th scope="col" class="px-4 py-3 font-medium text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (row of rows(); track row.student.id) {
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3">
+                <p class="text-slate-800">{{ row.student.fullName }}</p>
+                <p class="text-xs text-slate-500">{{ row.student.email }}</p>
+              </td>
+              <td class="px-4 py-3">
+                <select
+                  [value]="row.draftStatus"
+                  (change)="onStatusChange(row.student.id, $event)"
+                  class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                >
+                  @for (option of statusOptions; track option) {
+                    <option [value]="option">{{ statusLabel[option] }}</option>
+                  }
+                </select>
+                @if (!row.attendance) {
+                  <span class="ml-2 text-xs text-amber-600">Chưa điểm danh</span>
+                }
+              </td>
+              <td class="px-4 py-3">
+                <input
+                  type="text"
+                  [value]="row.draftNote"
+                  (input)="onNoteInput(row.student.id, $event)"
+                  placeholder="Ghi chú (tuỳ chọn)"
+                  class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+                @if (row.rowError) {
+                  <p class="mt-1 text-xs text-red-600">{{ row.rowError }}</p>
+                }
+              </td>
+              <td class="px-4 py-3 text-right">
+                <button
+                  type="button"
+                  (click)="save(row)"
+                  [disabled]="row.saving"
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 disabled:opacity-70"
+                >
+                  <svg lucideSave [size]="14"></svg>
+                  {{ row.saving ? 'Đang lưu...' : 'Lưu' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

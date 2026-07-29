@@ -9,6 +9,9 @@ import { AttendanceModule } from './attendance/attendance.module';
 import { PointsModule } from './points/points.module';
 import { SchedulesModule } from './schedules/schedules.module';
 import { DocumentsModule } from './documents/documents.module';
+import { ClassesModule } from './classes/classes.module';
+import { ExamsModule } from './exams/exams.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -30,7 +33,8 @@ import { DocumentsModule } from './documents/documents.module';
         password: config.get<string>('DB_PASSWORD', 'postgres'),
         database: config.get<string>('DB_DATABASE', 'attendance_db'),
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        synchronize: config.get<string>('NODE_ENV') !== 'production',
+        migrations: [__dirname + '/migrations/*{.ts,.js}'],
+        migrationsRun: true,
         logging: config.get<string>('NODE_ENV') === 'development',
         autoLoadEntities: true,
         ssl:
@@ -40,6 +44,8 @@ import { DocumentsModule } from './documents/documents.module';
       }),
     }),
 
+    ScheduleModule.forRoot(),
+
     // Feature Modules
     AuthModule,
     UsersModule,
@@ -47,6 +53,8 @@ import { DocumentsModule } from './documents/documents.module';
     PointsModule,
     SchedulesModule,
     DocumentsModule,
+    ClassesModule,
+    ExamsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
