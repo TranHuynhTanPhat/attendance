@@ -1,12 +1,9 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
- * ⚠️ TRƯỚC KHI CHẠY TRÊN NEON PROD: `ALTER TABLE "schedules" ADD "mode" ... NOT NULL` (dòng dưới)
- * sẽ FAIL nếu bảng `schedules` trên Neon đã có sẵn dữ liệu, vì cột mới không có DEFAULT. Cần chạy
- * tay `ALTER TABLE schedules ADD COLUMN mode schedules_mode_enum` (nullable trước), backfill giá
- * trị cho từng buổi học hiện có (v.d. mặc định 'offline'), rồi mới `ALTER COLUMN mode SET NOT NULL`
- * — hoặc sửa file migration này thêm bước backfill trước khi chạy trên Neon. Local dev DB hiện
- * đang rỗng bảng `schedules` nên chạy thẳng không gặp vấn đề này.
+ * Cột "mode" được thêm nullable trước, backfill 'offline' cho các buổi học đã tồn tại (tạo trước khi
+ * có khái niệm online/offline nên coi như offline), rồi mới ép NOT NULL — an toàn cả khi bảng
+ * `schedules` đã có dữ liệu (Neon prod) lẫn khi đang rỗng (local dev).
  */
 export class AddClassesSchedulesExtensionsAndExams1785340045100 implements MigrationInterface {
   name = 'AddClassesSchedulesExtensionsAndExams1785340045100';
@@ -58,7 +55,13 @@ export class AddClassesSchedulesExtensionsAndExams1785340045100 implements Migra
       `CREATE TYPE "public"."schedules_mode_enum" AS ENUM('online', 'offline')`,
     );
     await queryRunner.query(
-      `ALTER TABLE "schedules" ADD "mode" "public"."schedules_mode_enum" NOT NULL`,
+      `ALTER TABLE "schedules" ADD "mode" "public"."schedules_mode_enum"`,
+    );
+    await queryRunner.query(
+      `UPDATE "schedules" SET "mode" = 'offline' WHERE "mode" IS NULL`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "schedules" ALTER COLUMN "mode" SET NOT NULL`,
     );
     await queryRunner.query(
       `ALTER TABLE "schedules" ADD "meeting_link" character varying`,

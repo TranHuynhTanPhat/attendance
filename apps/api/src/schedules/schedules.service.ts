@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Schedule } from './schedule.entity';
@@ -120,6 +124,11 @@ export class SchedulesService {
     id: string,
   ): Promise<{ student: User; attendance: Attendance | null }[]> {
     const schedule = await this.findOne(id);
+    if (!schedule.class) {
+      throw new BadRequestException(
+        'Buổi học này chưa gắn lớp, không thể xem danh sách điểm danh',
+      );
+    }
     const studentIds = await this.classesService.findStudentIds(
       schedule.class.id,
     );

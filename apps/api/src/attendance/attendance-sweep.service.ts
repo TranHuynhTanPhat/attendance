@@ -35,6 +35,13 @@ export class AttendanceSweepService {
     );
 
     for (const schedule of endedSchedules) {
+      if (!schedule.class) {
+        // Buổi học tạo trước khi có tính năng lớp học — không gắn lớp nên không có roster để tính vắng mặt.
+        await this.scheduleRepository.update(schedule.id, {
+          absentSweptAt: new Date(),
+        });
+        continue;
+      }
       await this.sweepSchedule(schedule);
     }
   }
