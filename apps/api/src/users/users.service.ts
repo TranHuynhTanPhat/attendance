@@ -6,7 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Not, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import { User } from './user.entity';
+import { User, UserRole } from './user.entity';
 import { UpdateUserDto } from 'src/auth/dto/update.dto';
 
 export interface CreateUserDto {
@@ -45,6 +45,7 @@ export class UsersService {
     const user = this.usersRepository.create({
       ...dto,
       password: hashedPassword,
+      role: UserRole.STUDENT,
     });
     return this.usersRepository.save(user);
   }
