@@ -118,6 +118,19 @@ bun run migration:revert                                # rollback migration g�
 
 > **Sự cố đã xảy ra (2026-07-30) khi deploy lên Render/Neon**: `ALTER TABLE schedules ADD "mode" ... NOT NULL` fail với lỗi `23502` vì bảng `schedules` trên Neon đã có dữ liệu (không có DEFAULT cho cột mới). Vì `migration:run` mặc định chạy tất cả migration đang chờ trong 1 transaction, migration fail đã tự rollback — Neon không bị kẹt ở trạng thái nửa vời. **Đã vá**: migration giờ thêm cột `mode` nullable trước, `UPDATE ... SET mode = 'offline' WHERE mode IS NULL` backfill cho các buổi học có sẵn, rồi mới `ALTER COLUMN mode SET NOT NULL`. Đồng thời phát hiện thêm: `schedule.class` có thể `null` với các buổi học tạo trước khi có tính năng lớp học (cột `class_id` chỉ nullable, không backfill được vì không biết gán lớp nào) — cron quét vắng mặt (`attendance-sweep.service.ts`) và endpoint roster (`GET /schedules/:id/roster`) đã được thêm guard bỏ qua/báo lỗi rõ ràng thay vì crash khi gặp buổi học không có lớp.
 
+## Kế hoạch mở rộng đợt 2 — chốt thiết kế 2026-07-30, CHƯA viết code
+
+Chốt cùng người dùng ngày 2026-07-30 (sau khi 6 tính năng đợt 1 đã deploy), gồm 6 hạng mục tiếp theo. Chi tiết kỹ thuật đầy đủ ở `apps/api/.claude/CLAUDE.md` § "Kế hoạch mở rộng đợt 2" và `apps/web/.claude/CLAUDE.md` § "Kế hoạch mở rộng đợt 2".
+
+1. Đề kiểm tra hỗ trợ **nhiều lượt làm bài** (`maxAttempts` do giáo viên đặt khi tạo đề) — hết lượt hoặc quá `closeAt` sẽ khóa; chỉ admin mới "mở lại" được (cấp thêm đúng 1 lượt, không xoá lịch sử nộp bài cũ); lượt được cấp thêm bỏ qua check `openAt`/`closeAt`. UI đánh dấu rõ đã làm/còn lượt.
+2. Mọi input bắt buộc phải có `<label>` hoặc `placeholder` rõ nghĩa — vá nợ cũ ở phần tạo câu hỏi trong `exams-admin.html` (hiện chỉ có placeholder).
+3. Filter/search/pagination cho **toàn bộ** màn danh sách — bổ sung cho `exams-admin`, `topics-admin` (hiện tải hết không phân trang) và màn `users-admin` mới (mục 4).
+4. Admin (giáo viên) tạo được tài khoản cho học sinh — `POST /users` mới, hệ thống tự sinh mật khẩu ngẫu nhiên, trả về 1 lần trong response (không gửi email).
+5. Câu hỏi đề kiểm tra nhập được bằng file CSV/JSON/Excel (thư viện `xlsx`) — **chỉ dùng để thêm câu hỏi vào 1 đề đã tạo sẵn**, không tạo đề mới từ file.
+6. Trang chi tiết lớp học (`/admin/classes/:id`, 3 tab: Học sinh/Lịch học/Điểm) — thay modal "Quản lý học sinh" hiện tại; cần thêm filter `classId` cho `GET /schedules` và `GET /points/all` ở backend (hiện chưa lọc được theo lớp).
+
+Quyết định đã chốt: reopen cấp thêm 1 lượt (không reset); mật khẩu học sinh do hệ thống tự sinh; trang chi tiết lớp dùng tab thay vì modal; import chỉ thêm câu hỏi vào đề có sẵn, không tạo đề mới.
+
 ## Vấn đề đã biết
 
 1. ~~`bun run lint` fail — 11 lỗi + 2 cảnh báo~~ — vẫn còn nguyên trạng (không phải do 6 tính năng mới; các file mới đều lint sạch). Chi tiết ở `apps/api/.claude/CLAUDE.md`.

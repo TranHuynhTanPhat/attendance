@@ -279,6 +279,19 @@ Những điểm dưới đây là sai lệch có thật trong code hiện tại 
 10. ~~Chưa có test cho feature nào~~ — **đã có test cho auth**: `auth.service.spec.ts` (login/register/change-password/forgot-password/reset-password) + `auth.controller.spec.ts` (uỷ quyền đúng, kiểm tra quyền sở hữu ở `change-password/:id`). Các module khác (attendance/points/schedules/documents/users) **vẫn chưa có test**.
 11. **Token quên mật khẩu không có cơ chế dọn dẹp** (không có cron/job xoá `resetPasswordTokenHash` hết hạn) — cột chỉ được xoá khi user thực sự dùng token để đặt lại mật khẩu; token hết hạn vẫn nằm lại trong DB (vô hại vì đã hết hạn, nhưng là rác).
 
+## Kế hoạch mở rộng đợt 2 — chốt thiết kế 2026-07-30, CHƯA viết code
+
+Chốt thiết kế cùng người dùng ngày 2026-07-30 (sau khi 6 tính năng đợt 1 ở dưới đã deploy). Kế hoạch chi tiết đầy đủ nằm ở file plan `~/.claude/plans/encapsulated-doodling-pnueli.md` — mục dưới đây là tóm tắt để tra cứu nhanh, cập nhật thành "đã triển khai" sau khi code xong.
+
+1. **Lượt làm bài kiểm tra + khóa/mở lại**: `Exam` thêm `maxAttempts: number` (default 1); `ExamSubmission` thêm `attemptNumber`; bảng mới `exam_attempt_grants` (`exam_id, student_id, extraAttempts`) để admin "reopen" cấp thêm lượt cho 1 học sinh mà không đụng học sinh khác. `submit()` bỏ check 409 "đã nộp" cũ, thay bằng so `attemptsUsed` với `allowedAttempts = maxAttempts + extraAttempts`; chỉ áp `openAt`/`closeAt` cho các lượt "thường" (không áp cho lượt được cấp thêm qua reopen). Endpoint mới: `POST /exams/:id/students/:studentId/reopen`, `GET /exams/:id/attempts` (admin, tổng hợp trạng thái lượt của từng học sinh trong lớp).
+2. **Label input**: vá `exams-admin.html` phần tạo câu hỏi (order/content/points/option — hiện chỉ có placeholder).
+3. **Pagination toàn bộ danh sách**: `GET /exams` và `GET /points/topics` chuyển sang nhận `PaginationQueryDto`/trả `PaginatedResult<T>` (hiện trả mảng thô không phân trang); `GET /users` cũng thêm `PaginationQueryDto` + `search` theo `fullName`/`email` (hiện `findAll()` không nhận tham số nào).
+4. **Admin tạo tài khoản học sinh**: `POST /users` mới (admin), DTO chỉ nhận `fullName/email/phone?` — không nhận password/role. Service sinh mật khẩu ngẫu nhiên, tái dùng `UsersService.create()` đã có, trả `{ user, temporaryPassword }` một lần duy nhất (không lưu plaintext, không log).
+5. **Import câu hỏi từ file**: dependency mới `xlsx` (SheetJS), endpoint `POST /exams/:id/questions/import` (`FileInterceptor`, lần đầu api có upload file nhị phân) — parse CSV/XLSX qua `XLSX.read` + `sheet_to_json`, JSON qua `JSON.parse`, map về chung 1 shape rồi gọi lại `addQuestion` có sẵn cho từng câu.
+6. **Lọc theo lớp cho lịch học/điểm**: `GET /schedules?classId=` và `GET /points/all?classId=` — thêm tham số optional, không đổi hành vi mặc định khi không truyền. Phục vụ trang chi tiết lớp bên FE (3 tab Học sinh/Lịch học/Điểm).
+
+Migration mới (nối tiếp, không sửa 2 migration cũ): `exams.max_attempts`, `exam_submissions.attempt_number`, bảng `exam_attempt_grants`.
+
 ## Lộ trình 6 tính năng — đã triển khai 2026-07-30
 
 Từng là bản thiết kế chốt cùng người dùng ngày 2026-07-27; đã viết code đầy đủ (backend + frontend) ngày 2026-07-30. Toàn bộ entity/endpoint đã lên ở § "Mô hình dữ liệu" và § "Chức năng đã xây dựng" (mục 3, 5, 6, 7) phía trên — không lặp lại ở đây. Vài quyết định v1 giữ nguyên như thiết kế ban đầu, đáng nhớ khi đọc code:

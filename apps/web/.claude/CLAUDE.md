@@ -186,6 +186,18 @@ Các service trong `core/services/` còn bọc sẵn `GET /points/topics`, `GET 
 7. Signal Forms (`@angular/forms/signals`) là API **experimental**; nâng Angular minor có thể breaking.
 8. Backend đã hỗ trợ phân trang/lọc (`PaginationQueryDto`) cho `schedules`/`documents`/`points/all`/`attendance/all`, và các màn admin tương ứng đã dùng đúng. **Chưa xác nhận** các màn không phải admin (check-in, attendance-history, point-dashboard, schedule-list, document-list) đã chuyển sang phân trang server hay vẫn tải toàn bộ rồi lọc client — cần audit riêng nếu muốn khẳng định chắc chắn.
 
+## Kế hoạch mở rộng đợt 2 — chốt thiết kế 2026-07-30, CHƯA viết code
+
+Phần FE tương ứng với backend ở `apps/api/.claude/CLAUDE.md` § "Kế hoạch mở rộng đợt 2". Kế hoạch chi tiết đầy đủ ở file plan `~/.claude/plans/encapsulated-doodling-pnueli.md`. Tóm tắt các màn sẽ thêm/sửa:
+
+1. **`exam-list`/`exam-take`**: thay field `mySubmission` đơn lẻ bằng `attemptsUsed`/`allowedAttempts`/`canAttempt`/`latestSubmission` — cho phép hiện nút "Làm lại" khi còn lượt thay vì chỉ gate theo "đã nộp hay chưa" như hiện tại.
+2. **`exams-admin`**: thêm field `maxAttempts` (có label) vào form tạo đề; thêm panel liệt kê lượt làm bài từng học sinh + nút "Mở lại" (gọi `POST /exams/:id/students/:studentId/reopen`); thêm khối "Nhập câu hỏi từ file" (`<input type="file">` + `FormData`); thêm `Pagination` cho danh sách đề (hiện tải hết một lần).
+3. **`topics-admin`**: thêm `Pagination` + ô tìm kiếm (hiện tải hết một lần).
+4. **`users-admin`** (màn mới): danh sách user phân trang/search + modal "Tạo tài khoản học sinh" (form `fullName/email/phone?`, có label) → hiện mật khẩu tạm 1 lần kèm nút sao chép. Route `admin/users`.
+5. **`class-detail`** (màn mới, route `/admin/classes/:id`): 3 tab Học sinh/Lịch học/Điểm — tab Học sinh chuyển nguyên logic modal "Quản lý học sinh" hiện có trong `classes-admin` sang đây; tab Lịch học/Điểm gọi `schedulesService.list({classId})`/`pointsService.findAll({classId})` (cần backend thêm filter `classId`, xem CLAUDE.md api). `classes-admin` đổi nút "Học sinh" từ mở modal thành điều hướng sang route mới.
+
+Quyết định đã chốt: reopen cấp thêm 1 lượt; mật khẩu học sinh tự sinh; trang chi tiết lớp dùng tab; import chỉ thêm câu hỏi vào đề có sẵn — chi tiết xem root CLAUDE.md § "Kế hoạch mở rộng đợt 2".
+
 ## 6 tính năng mới — đã triển khai 2026-07-30
 
 Phần FE tương ứng với 6 tính năng ở backend (xem `apps/api/.claude/CLAUDE.md` § "Lộ trình 6 tính năng"). Model/service/route mới đã liệt kê ở § "Cấu trúc thư mục", § "Bảng route", § "Endpoint đang dùng" phía trên. Vài điểm đáng nhớ khi đọc/sửa code các màn mới:
