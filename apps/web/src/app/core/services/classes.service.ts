@@ -5,7 +5,7 @@ import { Class } from '../models/class.model';
 import { Paginated, PaginationParams } from '../models/paginated.model';
 import { CreateClassRequest } from '../models/requests/create-class.request';
 import { ManageClassStudentsRequest } from '../models/requests/manage-class-students.request';
-import { toPaginationParams } from '../utils/pagination.util';
+import { fetchAllPages, toPaginationParams } from '../utils/pagination.util';
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +16,11 @@ export class ClassesService {
   /** GET /classes — user: lớp mình thuộc; admin: tất cả. */
   public list(params?: PaginationParams): Observable<Paginated<Class>> {
     return this.apiService.get<Paginated<Class>>('classes', toPaginationParams(params));
+  }
+
+  /** Mọi lớp (tải hết các trang) — đổ ô chọn lớp ở các form. */
+  public listAll(): Observable<Class[]> {
+    return fetchAllPages((page) => this.list(page));
   }
 
   /** GET /classes/:id */
@@ -33,9 +38,15 @@ export class ClassesService {
     return this.apiService.put<Class>(`classes/${id}`, dto);
   }
 
-  /** DELETE /classes/:id — [Admin] */
-  public remove(id: string): Observable<{ message: string }> {
-    return this.apiService.delete<{ message: string }>(`classes/${id}`);
+  /**
+   * DELETE /classes/:id — [Admin]. Còn buổi học/đề kiểm tra thì backend trả 409 kèm `dependents` trừ khi `force`
+   * (khi đó xoá luôn buổi học, đề và bài nộp của lớp).
+   */
+  public remove(id: string, force = false): Observable<{ message: string }> {
+    return this.apiService.delete<{ message: string }>(
+      `classes/${id}`,
+      toPaginationParams({ force: force ? 'true' : undefined }),
+    );
   }
 
   /** POST /classes/:id/students — [Admin] */

@@ -11,7 +11,9 @@
     "clean": "rm -rf dist .angular",
     "format": "prettier --write \"src/**/*.{ts,html,css}\"",
     "content:strokes": "node scripts/copy-hanzi-data.mjs",
-    "lint": "eslint \"src/**/*.ts\" --fix",
+    "content:review": "node scripts/export-content-review.mjs",
+    "tone:calibrate": "node scripts/tone-calibration.mjs",
+    "lint": "eslint \"src/**/*.{ts,html}\" --fix",
     "test": "ng test --watch=false",
     "test:watch": "ng test",
     "serve:ssr:attendance-web": "node dist/attendance-web/server/server.mjs"
@@ -31,6 +33,7 @@
     "@lucide/angular": "^1.7.0",
     "express": "^5.1.0",
     "hanzi-writer": "^3.7.3",
+    "read-excel-file": "^9.3.10",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

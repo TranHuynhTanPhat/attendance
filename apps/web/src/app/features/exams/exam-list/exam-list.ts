@@ -1,55 +1,79 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { LucideChevronRight, LucideFileQuestionMark } from '@lucide/angular';
+import { LucideChevronRight, LucideFileQuestionMark, LucideSearch } from '@lucide/angular';
 import { ExamsService } from '../../../core/services/exams.service';
 import { Exam } from '../../../core/models/exam.model';
+import { Badge, BadgeTone } from '../../../shared/ui/badge/badge';
+import { Pagination } from '../../../shared/ui/pagination/pagination';
 import { StateBlock } from '../../../shared/ui/state-block/state-block';
-import { apiErrorMessage } from '../../../core/utils/http-error.util';
+import { pagedList } from '../../../core/utils/paged-list';
+
+interface ExamStatus {
+  label: string;
+  tone: BadgeTone;
+}
 
 @Component({
   selector: 'app-exam-list',
-  imports: [StateBlock, RouterLink, LucideFileQuestionMark, LucideChevronRight],
+  imports: [
+    DatePipe,
+    RouterLink,
+    Badge,
+    Pagination,
+    StateBlock,
+    LucideFileQuestionMark,
+    LucideChevronRight,
+    LucideSearch,
+  ],
   templateUrl: './exam-list.html',
-  styleUrl: './exam-list.css',
 })
 export class ExamList {
   private readonly examsService = inject(ExamsService);
 
-  readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
-  readonly exams = signal<Exam[]>([]);
+  readonly list = pagedList<Exam>({
+    fetch: (params) => this.examsService.list(params),
+    errorText: 'Không tải được danh sách đề kiểm tra.',
+  });
 
   constructor() {
-    this.load();
+    this.list.load(1);
   }
 
-  load(): void {
-    this.loading.set(true);
-    this.error.set(null);
-
-    this.examsService.list().subscribe({
-      next: (exams) => {
-        this.exams.set(exams);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.error.set(apiErrorMessage(err, 'Không tải được danh sách đề kiểm tra.'));
-        this.loading.set(false);
-      },
-    });
+  onKeywordInput(event: Event): void {
+    this.list.setKeyword((event.target as HTMLInputElement).value);
   }
 
-  statusLabel(exam: Exam): string {
-    const submission = exam.mySubmission;
-    if (!submission) return 'Chưa làm';
-    if (submission.status === 'graded') return `Đã chấm — ${submission.totalScore} điểm`;
-    return 'Đang chờ chấm';
+  /** Nhãn chính theo trạng thái làm bài do server tính (availability). */
+  statusOf(exam: Exam): ExamStatus {
+    const used = exam.attemptsUsed ?? 0;
+    const allowed = exam.attemptsAllowed ?? exam.maxAttempts ?? 1;
+    switch (exam.availability) {
+      case 'not_open':
+        return { label: 'Chưa mở', tone: 'neutral' };
+      case 'closed':
+        return { label: 'Đã đóng', tone: 'danger' };
+      case 'no_attempts_left':
+        return { label: 'Hết lượt', tone: 'warn' };
+      default:
+        return used === 0
+          ? { label: 'Chưa làm', tone: 'neutral' }
+          : { label: `Còn ${Math.max(0, allowed - used)} lượt`, tone: 'info' };
+    }
   }
 
-  statusClass(exam: Exam): string {
-    const submission = exam.mySubmission;
-    if (!submission) return 'border-slate-200 bg-slate-50 text-slate-600';
-    if (submission.status === 'graded') return 'border-emerald-200 bg-emerald-50 text-emerald-700';
-    return 'border-amber-200 bg-amber-50 text-amber-700';
+  /** Dòng phụ: số lượt đã làm, điểm cao nhất, đang chờ chấm. */
+  details(exam: Exam): string[] {
+    const used = exam.attemptsUsed ?? 0;
+    const allowed = exam.attemptsAllowed ?? exam.maxAttempts ?? 1;
+    const lines: string[] = [];
+    if (used > 0 || allowed > 1) lines.push(`Đã làm ${used}/${allowed} lượt`);
+    if (exam.bestScore !== null && exam.bestScore !== undefined) {
+      lines.push(`Điểm cao nhất: ${exam.bestScore}`);
+    }
+    if (exam.mySubmission && exam.mySubmission.status !== 'graded') {
+      lines.push('Đang chờ chấm');
+    }
+    return lines;
   }
 }

@@ -11,6 +11,7 @@ import { SchedulesModule } from './schedules/schedules.module';
 import { DocumentsModule } from './documents/documents.module';
 import { ClassesModule } from './classes/classes.module';
 import { ExamsModule } from './exams/exams.module';
+import { LearningModule } from './learning/learning.module';
 import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
@@ -55,6 +56,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     DocumentsModule,
     ClassesModule,
     ExamsModule,
+    LearningModule,
   ],
   controllers: [AppController],
   providers: [AppService],

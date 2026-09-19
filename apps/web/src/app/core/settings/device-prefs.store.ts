@@ -11,12 +11,19 @@ export interface DevicePrefs {
   theme: ThemePref;
   hanziSize: HanziSize;
   lang: Lang;
+  /** Đồng bộ tiến độ học với tài khoản trên máy này (mặc định BẬT). Theo thiết bị: máy dùng chung có thể tắt. */
+  syncEnabled: boolean;
 }
 
 /** Khớp với script khởi động trong index.html. */
 export const DEVICE_PREFS_KEY = 'learn:v1:device';
 
-const defaults = (): DevicePrefs => ({ theme: 'system', hanziSize: 'md', lang: 'vi' });
+const defaults = (): DevicePrefs => ({
+  theme: 'system',
+  hanziSize: 'md',
+  lang: 'vi',
+  syncEnabled: true,
+});
 
 @Injectable({ providedIn: 'root' })
 export class DevicePrefsStore {
@@ -33,6 +40,7 @@ export class DevicePrefsStore {
   readonly theme = computed(() => this.state().theme);
   readonly hanziSize = computed(() => this.state().hanziSize);
   readonly lang = computed(() => this.state().lang);
+  readonly syncEnabled = computed(() => this.state().syncEnabled !== false);
   /** Theme thực sự áp dụng (đã giải quyết 'system'). */
   readonly resolvedTheme = computed<'light' | 'dark'>(() => {
     const theme = this.theme();
@@ -77,5 +85,9 @@ export class DevicePrefsStore {
 
   setLang(lang: Lang): void {
     this.state.update((s) => ({ ...s, lang }));
+  }
+
+  setSyncEnabled(syncEnabled: boolean): void {
+    this.state.update((s) => ({ ...s, syncEnabled }));
   }
 }

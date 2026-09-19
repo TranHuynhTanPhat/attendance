@@ -20,6 +20,7 @@ import { IndexedDbOfflineStore, OfflineStore } from './core/offline/offline-stor
 import { offlineContentInterceptor } from './core/offline/offline-content.interceptor';
 import { ContentService } from './core/content/content.service';
 import { StaticContentService } from './core/content/static-content.service';
+import { provideLearningSync } from './core/learning/sync/provide-learning-sync';
 
 // Để DatePipe hiển thị thứ/ngày bằng tiếng Việt.
 registerLocaleData(localeVi);
@@ -27,6 +28,8 @@ registerLocaleData(localeVi);
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // Đồng bộ tiến độ học với tài khoản: chạy nền, mã chỉ được nạp khi đã đăng nhập.
+    provideLearningSync(),
     // 'computed': nút Back của trình duyệt bị guard (vd đang thi) chặn thì URL được khôi phục đúng, không lệch lịch sử.
     provideRouter(routes, withRouterConfig({ canceledNavigationResolution: 'computed' })),
     provideClientHydration(withEventReplay()),

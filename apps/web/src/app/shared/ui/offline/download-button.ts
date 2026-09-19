@@ -35,7 +35,7 @@ const ICON_TONE: Record<PackStatus | 'failed', string> = {
 };
 
 /**
- * Nút tải nội dung để học ngoại tuyến: một bài (`lessonId`) hoặc cả cấp (`lessonIds`).
+ * Nút tải nội dung để học ngoại tuyến: một bài (`lessonId`), cả cấp (`lessonIds`) hoặc một đề thi thử (`mockId`).
  * Trạng thái: chưa tải · đang tải (bấm để huỷ) · đã tải (bấm để xoá, có xác nhận) · có bản mới (bấm để cập nhật) · lỗi.
  * `icon` cho hàng danh sách (nút tròn); `full` cho tiêu đề trang (nhãn chữ + dung lượng).
  * Không hiện khi trình duyệt không cho lưu ngoại tuyến. Không bấm tải được khi đang offline.
@@ -122,6 +122,8 @@ export class DownloadButton {
   readonly lessonId = input('');
   /** Cả cấp (nhiều bài); ưu tiên hơn `lessonId` khi có. */
   readonly lessonIds = input<readonly string[]>([]);
+  /** Một đề thi thử; ưu tiên hơn cả `lessonId`/`lessonIds` khi có. */
+  readonly mockId = input('');
   readonly variant = input<'icon' | 'full'>('icon');
   /** Tên bài, đọc kèm nhãn cho trình đọc màn hình. */
   readonly subject = input('');
@@ -129,15 +131,21 @@ export class DownloadButton {
   private readonly ids = computed(() =>
     this.lessonIds().length > 0 ? this.lessonIds() : [this.lessonId()],
   );
-  protected readonly isLevel = computed(() => this.lessonIds().length > 1);
+  private readonly isMock = computed(() => this.mockId() !== '');
+  protected readonly isLevel = computed(() => !this.isMock() && this.lessonIds().length > 1);
   private readonly lessons = computed(() => this.ids().map((id) => ({ id })));
 
-  protected readonly status = computed<PackStatus>(() => this.manager.levelStatus(this.lessons()));
-  private readonly failure = computed(
-    () =>
-      this.ids()
-        .map((id) => this.manager.failureOf(id))
-        .find((f) => f !== null) ?? null,
+  protected readonly status = computed<PackStatus>(() =>
+    this.isMock()
+      ? this.manager.statusOfMock(this.mockId())
+      : this.manager.levelStatus(this.lessons()),
+  );
+  private readonly failure = computed(() =>
+    this.isMock()
+      ? this.manager.failureOfMock(this.mockId())
+      : (this.ids()
+          .map((id) => this.manager.failureOf(id))
+          .find((f) => f !== null) ?? null),
   );
   /** Trạng thái để vẽ: lỗi (khi không đang tải) thắng trạng thái "chưa tải". */
   protected readonly shown = computed<PackStatus | 'failed'>(() =>
@@ -146,7 +154,9 @@ export class DownloadButton {
       : this.status(),
   );
   protected readonly bytes = computed(() =>
-    this.ids().reduce((sum, id) => sum + this.manager.bytesOf(id), 0),
+    this.isMock()
+      ? this.manager.bytesOfMock(this.mockId())
+      : this.ids().reduce((sum, id) => sum + this.manager.bytesOf(id), 0),
   );
   protected readonly blocked = computed(
     () => !this.online.online() && (this.status() === 'none' || this.status() === 'outdated'),
@@ -162,12 +172,13 @@ export class DownloadButton {
     let text: string;
     switch (this.shown()) {
       case 'downloading': {
+        const progress = this.isMock()
+          ? this.manager.progressOfMock(this.mockId())
+          : this.manager.progressOf(this.ids()[0]);
         const done = level
           ? this.ids().filter((id) => this.manager.statusOf(id) === 'ready').length
-          : (this.manager.progressOf(this.ids()[0])?.done ?? 0);
-        const total = level
-          ? this.ids().length
-          : (this.manager.progressOf(this.ids()[0])?.total ?? 0);
+          : (progress?.done ?? 0);
+        const total = level ? this.ids().length : (progress?.total ?? 0);
         // Chưa biết tổng (đang lấy danh sách file / xếp hàng): hiện nhãn hành động thay vì "0/0".
         text =
           total === 0
@@ -198,24 +209,36 @@ export class DownloadButton {
   protected async press(): Promise<void> {
     if (this.blocked()) return;
     const level = this.isLevel();
+    const mock = this.isMock();
     switch (this.status()) {
       case 'downloading':
-        this.manager.cancelLevel(this.lessons());
+        if (mock) this.manager.cancelMock(this.mockId());
+        else this.manager.cancelLevel(this.lessons());
         return;
       case 'ready': {
         const accepted = await this.confirm.ask({
           title: this.i18n.t('offline.dl.removeTitle'),
-          message: this.i18n.t(level ? 'offline.level.removeMessage' : 'offline.dl.removeMessage'),
+          message: this.i18n.t(
+            mock
+              ? 'offline.mock.removeMessage'
+              : level
+                ? 'offline.level.removeMessage'
+                : 'offline.dl.removeMessage',
+          ),
           confirmLabel: this.i18n.t('offline.dl.remove.confirm'),
           tone: 'danger',
         });
-        if (accepted) for (const id of this.ids()) await this.manager.remove(id);
+        if (!accepted) return;
+        if (mock) await this.manager.removeMock(this.mockId());
+        else for (const id of this.ids()) await this.manager.remove(id);
         return;
       }
       default:
-        await (level
-          ? this.manager.downloadLevel(this.lessons())
-          : this.manager.download(this.ids()[0]));
+        if (mock) await this.manager.downloadMock(this.mockId());
+        else
+          await (level
+            ? this.manager.downloadLevel(this.lessons())
+            : this.manager.download(this.ids()[0]));
     }
   }
 }

@@ -2,7 +2,7 @@
   <header class="flex flex-wrap items-center justify-between gap-4">
     <div>
       <h1 class="text-2xl font-semibold text-slate-800">Quản lý lớp học</h1>
-      <p class="mt-1 text-sm text-slate-500">Tổng cộng {{ total() }} lớp.</p>
+      <p class="mt-1 text-sm text-slate-500">Tổng cộng {{ list.total() }} lớp.</p>
     </div>
     <button
       type="button"
@@ -20,22 +20,26 @@
     </span>
     <input
       type="search"
-      [value]="keyword()"
+      aria-label="Tìm lớp theo tên"
+      [value]="list.keyword()"
       (input)="onKeywordInput($event)"
       placeholder="Tìm theo tên lớp..."
       class="w-full rounded-lg border border-slate-200 bg-surface py-2.5 pl-10 pr-4 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600"
     />
   </div>
 
-  @if (loading() || error()) {
+  @if (list.loading() || list.error()) {
     <app-state-block
-      [loading]="loading()"
-      [error]="error()"
+      [loading]="list.loading()"
+      [error]="list.error()"
       loadingText="Đang tải lớp học..."
-      (retry)="load()"
+      (retry)="list.reload()"
     />
-  } @else if (!items().length) {
-    <app-state-block [empty]="true" emptyText="Chưa có lớp học nào." />
+  } @else if (!list.items().length) {
+    <app-state-block
+      [empty]="true"
+      [emptyText]="list.keyword() ? 'Không có lớp phù hợp.' : 'Chưa có lớp học nào.'"
+    />
   } @else {
     <div class="overflow-x-auto rounded-xl border border-slate-200 bg-surface">
       <table class="w-full min-w-140 text-left text-sm">
@@ -47,20 +51,23 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
-          @for (cls of items(); track cls.id) {
+          @for (cls of list.items(); track cls.id) {
             <tr class="hover:bg-slate-50">
-              <td class="px-4 py-3 text-slate-800">{{ cls.name }}</td>
+              <td class="px-4 py-3 text-slate-800">
+                <a [routerLink]="['/admin/classes', cls.id]" class="hover:text-blue-600 hover:underline">{{
+                  cls.name
+                }}</a>
+              </td>
               <td class="px-4 py-3 text-slate-600">{{ cls.description || '—' }}</td>
               <td class="px-4 py-3">
                 <div class="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    (click)="openStudents(cls)"
+                  <a
+                    [routerLink]="['/admin/classes', cls.id]"
                     class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-blue-600"
-                    aria-label="Quản lý học sinh"
+                    aria-label="Xem chi tiết lớp"
                   >
                     <svg lucideUsers [size]="16"></svg>
-                  </button>
+                  </a>
                   <button
                     type="button"
                     (click)="openEdit(cls)"
@@ -84,7 +91,11 @@
         </tbody>
       </table>
     </div>
-    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="load($event)" />
+    <app-pagination
+      [page]="list.page()"
+      [totalPages]="list.totalPages()"
+      (pageChange)="list.load($event)"
+    />
   }
 </section>
 
@@ -95,8 +106,9 @@
 >
   <form (submit)="$event.preventDefault(); submit()" class="space-y-4">
     <div>
-      <label class="block mb-1.5 text-sm text-slate-700">Tên lớp</label>
+      <label for="class-name" class="block mb-1.5 text-sm text-slate-700">Tên lớp</label>
       <input
+        id="class-name"
         type="text"
         [value]="form().name"
         (input)="onFieldInput('name', $event)"
@@ -105,8 +117,9 @@
     </div>
 
     <div>
-      <label class="block mb-1.5 text-sm text-slate-700">Mô tả</label>
+      <label for="class-description" class="block mb-1.5 text-sm text-slate-700">Mô tả</label>
       <input
+        id="class-description"
         type="text"
         [value]="form().description"
         (input)="onFieldInput('description', $event)"
@@ -141,61 +154,4 @@
       </button>
     </div>
   </form>
-</app-modal>
-
-<app-modal
-  [open]="studentsModalOpen()"
-  [title]="'Học sinh của lớp ' + (studentsModalClass()?.name ?? '')"
-  (closed)="closeStudentsModal()"
->
-  @if (studentsModalClass(); as cls) {
-    <div class="space-y-4">
-      <div class="flex gap-2">
-        <select
-          [value]="addStudentId()"
-          (change)="onAddStudentSelect($event)"
-          class="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-        >
-          <option value="">Chọn học sinh để thêm...</option>
-          @for (user of availableUsers(); track user.id) {
-            <option [value]="user.id">{{ user.fullName }} ({{ user.email }})</option>
-          }
-        </select>
-        <button
-          type="button"
-          (click)="addStudent()"
-          [disabled]="!addStudentId() || addingStudent()"
-          class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-70"
-        >
-          Thêm
-        </button>
-      </div>
-
-      @if (studentsError()) {
-        <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
-          {{ studentsError() }}
-        </div>
-      }
-
-      @if (!cls.students?.length) {
-        <p class="py-6 text-center text-sm text-slate-500">Lớp chưa có học sinh nào.</p>
-      } @else {
-        <ul class="divide-y divide-slate-100 rounded-lg border border-slate-200">
-          @for (student of cls.students; track student.id) {
-            <li class="flex items-center justify-between px-3 py-2.5 text-sm">
-              <span class="text-slate-800">{{ student.fullName }} <span class="text-slate-400">· {{ student.email }}</span></span>
-              <button
-                type="button"
-                (click)="removeStudent(student.id)"
-                class="rounded-lg p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600"
-                aria-label="Gỡ khỏi lớp"
-              >
-                <svg lucideTrash2 [size]="14"></svg>
-              </button>
-            </li>
-          }
-        </ul>
-      }
-    </div>
-  }
 </app-modal>

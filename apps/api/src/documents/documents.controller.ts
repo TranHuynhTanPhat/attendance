@@ -20,12 +20,13 @@ import {
 } from '@nestjs/swagger';
 import { DocumentsService } from './documents.service';
 import { CreateDocumentDto } from './dto/create-document.dto';
+import { UpdateDocumentDto } from './dto/update-document.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { User, UserRole } from '../users/user.entity';
-import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { DocumentsQueryDto } from './dto/documents-query.dto';
 
 @ApiTags('Documents')
 @ApiBearerAuth()
@@ -36,8 +37,10 @@ export class DocumentsController {
   constructor(private readonly documentsService: DocumentsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Danh sách tài liệu' })
-  findAll(@Query() query: PaginationQueryDto) {
+  @ApiOperation({
+    summary: 'Danh sách tài liệu (phân trang, tìm theo tên, lọc loại)',
+  })
+  findAll(@Query() query: DocumentsQueryDto) {
     return this.documentsService.findAll(query);
   }
 
@@ -62,7 +65,7 @@ export class DocumentsController {
   @ApiResponse({ status: 404, description: 'Không tìm thấy tài liệu' })
   update(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: Partial<CreateDocumentDto>,
+    @Body() dto: UpdateDocumentDto,
   ) {
     return this.documentsService.update(id, dto);
   }

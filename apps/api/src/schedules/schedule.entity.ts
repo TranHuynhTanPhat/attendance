@@ -8,8 +8,8 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
-import { User } from 'src/users/user.entity';
-import { Topic } from 'src/points/topic.entity';
+import { User } from '../users/user.entity';
+import { Topic } from '../points/topic.entity';
 import { Class } from '../classes/class.entity';
 
 export enum ScheduleMode {

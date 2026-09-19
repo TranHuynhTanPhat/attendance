@@ -1,26 +1,32 @@
 import { Component, inject, signal } from '@angular/core';
-import { LucidePencil, LucidePlus, LucideTrash2 } from '@lucide/angular';
+import { LucidePencil, LucidePlus, LucideSearch, LucideTrash2 } from '@lucide/angular';
 import { PointsService } from '../../../core/services/points.service';
 import { Topic } from '../../../core/models/topic.model';
 import { CreateTopicRequest } from '../../../core/models/requests/create-topic.request';
 import { StateBlock } from '../../../shared/ui/state-block/state-block';
+import { Pagination } from '../../../shared/ui/pagination/pagination';
 import { Modal } from '../../../shared/ui/modal/modal';
+import { ConfirmService } from '../../../shared/ui/confirm-dialog/confirm.service';
+import { deleteWithCascadeConfirm } from '../../../shared/ui/confirm-dialog/cascade-delete';
 import { apiErrorMessage } from '../../../core/utils/http-error.util';
+import { pagedList } from '../../../core/utils/paged-list';
 
 const EMPTY_FORM: CreateTopicRequest = { name: '', description: '' };
 
 @Component({
   selector: 'app-topics-admin',
-  imports: [StateBlock, Modal, LucidePlus, LucidePencil, LucideTrash2],
+  imports: [StateBlock, Pagination, Modal, LucidePlus, LucidePencil, LucideTrash2, LucideSearch],
   templateUrl: './topics-admin.html',
   styleUrl: './topics-admin.css',
 })
 export class TopicsAdmin {
   private readonly pointsService = inject(PointsService);
+  private readonly confirm = inject(ConfirmService);
 
-  readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
-  readonly topics = signal<Topic[]>([]);
+  readonly list = pagedList<Topic>({
+    fetch: (params) => this.pointsService.topics(params),
+    errorText: 'Không tải được danh sách topic.',
+  });
 
   readonly modalOpen = signal(false);
   readonly editingId = signal<string | null>(null);
@@ -29,23 +35,7 @@ export class TopicsAdmin {
   readonly submitting = signal(false);
 
   constructor() {
-    this.load();
-  }
-
-  load(): void {
-    this.loading.set(true);
-    this.error.set(null);
-
-    this.pointsService.topics().subscribe({
-      next: (topics) => {
-        this.topics.set(topics);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.error.set(apiErrorMessage(err, 'Không tải được danh sách topic.'));
-        this.loading.set(false);
-      },
-    });
+    this.list.load(1);
   }
 
   openCreate(): void {
@@ -69,6 +59,10 @@ export class TopicsAdmin {
   onFieldInput(field: keyof CreateTopicRequest, event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.form.update((f) => ({ ...f, [field]: value }));
+  }
+
+  onKeywordInput(event: Event): void {
+    this.list.setKeyword((event.target as HTMLInputElement).value);
   }
 
   submit(): void {
@@ -95,7 +89,7 @@ export class TopicsAdmin {
       next: () => {
         this.submitting.set(false);
         this.modalOpen.set(false);
-        this.load();
+        this.list.reload();
       },
       error: (err) => {
         this.submitting.set(false);
@@ -104,15 +98,20 @@ export class TopicsAdmin {
     });
   }
 
-  remove(topic: Topic): void {
-    const confirmed = confirm(
-      `Xóa topic "${topic.name}"? Toàn bộ lịch học và điểm số đang gắn với topic này cũng sẽ bị xóa theo.`,
-    );
-    if (!confirmed) return;
-
-    this.pointsService.removeTopic(topic.id).subscribe({
-      next: () => this.load(),
-      error: (err) => this.error.set(apiErrorMessage(err, 'Xóa topic thất bại.')),
-    });
+  async remove(topic: Topic): Promise<void> {
+    try {
+      const deleted = await deleteWithCascadeConfirm({
+        confirm: this.confirm,
+        title: `Xóa topic "${topic.name}"?`,
+        message: 'Thao tác này không thể hoàn tác.',
+        remove: (force) => this.pointsService.removeTopic(topic.id, force),
+        describeDependents: (d) =>
+          `Topic "${topic.name}" đang có ${d['schedules'] ?? 0} buổi học và ${d['points'] ?? 0} điểm số ` +
+          `gắn với nó — tất cả sẽ bị xóa theo, và topic sẽ bị gỡ khỏi ${d['exams'] ?? 0} đề kiểm tra.`,
+      });
+      if (deleted) this.list.reload();
+    } catch (err) {
+      this.list.error.set(apiErrorMessage(err, 'Xóa topic thất bại.'));
+    }
   }
 }

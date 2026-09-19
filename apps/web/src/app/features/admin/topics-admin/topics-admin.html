@@ -2,7 +2,7 @@
   <header class="flex flex-wrap items-center justify-between gap-4">
     <div>
       <h1 class="text-2xl font-semibold text-slate-800">Quản lý topic</h1>
-      <p class="mt-1 text-sm text-slate-500">Tổng cộng {{ topics().length }} topic.</p>
+      <p class="mt-1 text-sm text-slate-500">Tổng cộng {{ list.total() }} topic.</p>
     </div>
     <button
       type="button"
@@ -14,15 +14,32 @@
     </button>
   </header>
 
-  @if (loading() || error()) {
-    <app-state-block
-      [loading]="loading()"
-      [error]="error()"
-      loadingText="Đang tải danh sách topic..."
-      (retry)="load()"
+  <div class="relative max-w-md">
+    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+      <svg lucideSearch [size]="18"></svg>
+    </span>
+    <input
+      type="search"
+      aria-label="Tìm topic theo tên"
+      [value]="list.keyword()"
+      (input)="onKeywordInput($event)"
+      placeholder="Tìm theo tên topic..."
+      class="w-full rounded-lg border border-slate-200 bg-surface py-2.5 pl-10 pr-4 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600"
     />
-  } @else if (!topics().length) {
-    <app-state-block [empty]="true" emptyText="Chưa có topic nào." />
+  </div>
+
+  @if (list.loading() || list.error()) {
+    <app-state-block
+      [loading]="list.loading()"
+      [error]="list.error()"
+      loadingText="Đang tải danh sách topic..."
+      (retry)="list.reload()"
+    />
+  } @else if (!list.items().length) {
+    <app-state-block
+      [empty]="true"
+      [emptyText]="list.keyword() ? 'Không có topic phù hợp.' : 'Chưa có topic nào.'"
+    />
   } @else {
     <div class="overflow-x-auto rounded-xl border border-slate-200 bg-surface">
       <table class="w-full min-w-120 text-left text-sm">
@@ -34,7 +51,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
-          @for (topic of topics(); track topic.id) {
+          @for (topic of list.items(); track topic.id) {
             <tr class="hover:bg-slate-50">
               <td class="px-4 py-3 text-slate-800">{{ topic.name }}</td>
               <td class="px-4 py-3 text-slate-600">{{ topic.description || '—' }}</td>
@@ -63,6 +80,11 @@
         </tbody>
       </table>
     </div>
+    <app-pagination
+      [page]="list.page()"
+      [totalPages]="list.totalPages()"
+      (pageChange)="list.load($event)"
+    />
   }
 </section>
 
@@ -73,8 +95,9 @@
 >
   <form (submit)="$event.preventDefault(); submit()" class="space-y-4">
     <div>
-      <label class="block mb-1.5 text-sm text-slate-700">Tên topic</label>
+      <label for="topic-name" class="block mb-1.5 text-sm text-slate-700">Tên topic</label>
       <input
+        id="topic-name"
         type="text"
         [value]="form().name"
         (input)="onFieldInput('name', $event)"
@@ -83,8 +106,9 @@
     </div>
 
     <div>
-      <label class="block mb-1.5 text-sm text-slate-700">Mô tả</label>
+      <label for="topic-description" class="block mb-1.5 text-sm text-slate-700">Mô tả</label>
       <input
+        id="topic-description"
         type="text"
         [value]="form().description"
         (input)="onFieldInput('description', $event)"

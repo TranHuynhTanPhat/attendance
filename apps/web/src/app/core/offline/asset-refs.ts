@@ -1,5 +1,6 @@
 import { ContentIndex, Lesson, LessonSummary, Word } from '../models/learning/content.model';
 import { HskBand } from '../models/learning/hsk.model';
+import { MockTest, MockTestSummary } from '../models/learning/mock-test.model';
 
 /** Phạm vi một lần tải: một bài, hoặc mọi bài còn thiếu/cũ của một cấp. */
 export type OfflineScope = { kind: 'lesson'; lessonId: string } | { kind: 'level'; band: HskBand };
@@ -73,5 +74,17 @@ export function lessonAssetRefs(
   // Âm thanh KHÔNG optional: gói báo "sẵn sàng" mà thiếu tiếng thì sai ý nghĩa; URL hỏng phải làm lần tải thất bại
   // để người soạn nội dung biết và người học bấm thử lại.
   for (const url of collectAudioUrls([lesson, words])) refs.push({ url });
+  return refs;
+}
+
+/**
+ * Danh sách file để làm trọn một đề thi thử khi không có mạng: mục lục (màn danh sách đề đọc từ đó), file đề, và âm
+ * thanh thật của các câu nghe (nếu có `url`). Câu hỏi nằm ngay trong file đề nên KHÔNG cần file từ vựng hay nét chữ.
+ * Đề mẫu dùng TTS của trình duyệt nên thường không có file âm thanh.
+ */
+export function mockAssetRefs(summary: MockTestSummary, test: MockTest): AssetRef[] {
+  const refs: AssetRef[] = [{ url: contentPath('index.json') }, { url: contentPath(summary.file) }];
+  // Âm thanh KHÔNG optional: đề báo "sẵn sàng" mà thiếu tiếng thì thí sinh mất câu nghe giữa giờ thi.
+  for (const url of collectAudioUrls(test)) refs.push({ url });
   return refs;
 }

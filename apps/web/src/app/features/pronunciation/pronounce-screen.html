@@ -119,6 +119,20 @@
         }
 
         <p class="text-xs text-fg-subtle">{{ i18n.t('pron.disclaimer') }}</p>
+
+        @if (calibration) {
+          @let rec = recorder.recording();
+          @let w = word();
+          @if (rec && w) {
+            <app-calibration-panel
+              [word]="w"
+              [targets]="targets()"
+              [frames]="rec.frames"
+              [durationMs]="rec.durationMs"
+              [analysis]="analysis()"
+            />
+          }
+        }
       </section>
 
       <div class="flex flex-wrap items-center justify-center gap-2">

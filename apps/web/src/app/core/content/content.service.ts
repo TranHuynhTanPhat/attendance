@@ -22,4 +22,6 @@ export abstract class ContentService {
   abstract mockTest(id: string): Observable<MockTest>;
   /** Mọi file cần có để học trọn một bài khi không có mạng (mục lục, từ vựng, bài, nét chữ, âm thanh thật). */
   abstract lessonAssets(lessonId: string): Observable<AssetRef[]>;
+  /** Mọi file cần có để làm trọn một đề thi thử khi không có mạng (mục lục, file đề, âm thanh thật). */
+  abstract mockTestAssets(testId: string): Observable<AssetRef[]>;
 }

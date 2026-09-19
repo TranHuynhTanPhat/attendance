@@ -5,6 +5,8 @@ import { ExamQuestion } from './exam-question.entity';
 import { ExamQuestionOption } from './exam-question-option.entity';
 import { ExamSubmission } from './exam-submission.entity';
 import { ExamAnswer } from './exam-answer.entity';
+import { ExamAttemptGrant } from './exam-attempt-grant.entity';
+import { User } from '../users/user.entity';
 import { Topic } from '../points/topic.entity';
 import { Point } from '../points/point.entity';
 import { ExamsService } from './exams.service';
@@ -19,6 +21,8 @@ import { ClassesModule } from '../classes/classes.module';
       ExamQuestionOption,
       ExamSubmission,
       ExamAnswer,
+      ExamAttemptGrant,
+      User,
       Topic,
       Point,
     ]),

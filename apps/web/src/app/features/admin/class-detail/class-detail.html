@@ -1,0 +1,207 @@
+<section class="space-y-6">
+  <a
+    routerLink="/admin/classes"
+    class="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-brand-text"
+  >
+    <svg lucideArrowLeft [size]="16"></svg>
+    Quay lại danh sách lớp
+  </a>
+
+  @if (loading() || error()) {
+    <app-state-block
+      [loading]="loading()"
+      [error]="error()"
+      loadingText="Đang tải thông tin lớp học..."
+      (retry)="load()"
+    />
+  } @else if (cls(); as c) {
+    <header>
+      <h1 class="text-2xl font-semibold text-fg">{{ c.name }}</h1>
+      @if (c.description) {
+        <p class="mt-1 text-sm text-fg-muted">{{ c.description }}</p>
+      }
+      <p class="mt-1 text-sm text-fg-subtle">{{ students().length }} học sinh</p>
+    </header>
+
+    <app-segmented
+      ariaLabel="Nội dung lớp học"
+      [options]="tabOptions"
+      [value]="tab()"
+      (valueChange)="setTab($event)"
+    />
+
+    @switch (tab()) {
+      @case ('students') {
+        <app-card class="space-y-4">
+          <div class="max-w-md">
+            <app-user-picker
+              label="Thêm học sinh vào lớp"
+              role="student"
+              placeholder="Tìm học sinh theo tên hoặc email..."
+              [excludeIds]="studentIds()"
+              [disabled]="addingStudent()"
+              (picked)="addStudent($event)"
+            />
+            <p class="mt-1.5 text-xs text-fg-muted">
+              Chưa có tài khoản?
+              <a routerLink="/admin/users" class="text-brand-text hover:underline"
+                >Tạo tài khoản học sinh</a
+              >
+            </p>
+          </div>
+
+          @if (studentError()) {
+            <div
+              class="rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger"
+              role="alert"
+            >
+              {{ studentError() }}
+            </div>
+          }
+
+          @if (students().length > STUDENT_SEARCH_MIN) {
+            <input
+              type="search"
+              aria-label="Lọc học sinh trong lớp"
+              [value]="studentKeyword()"
+              (input)="onStudentSearch($event)"
+              placeholder="Lọc trong lớp..."
+              class="w-full max-w-md rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-brand"
+            />
+          }
+
+          @if (!students().length) {
+            <app-state-block [empty]="true" emptyText="Lớp chưa có học sinh nào." />
+          } @else if (!filteredStudents().length) {
+            <app-state-block [empty]="true" emptyText="Không có học sinh phù hợp." />
+          } @else {
+            <ul class="divide-y divide-line rounded-lg border border-line">
+              @for (student of studentRows(); track student.id) {
+                <li class="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
+                  <span class="min-w-0">
+                    <span class="block truncate text-fg">{{ student.fullName }}</span>
+                    <span class="block truncate text-xs text-fg-muted">{{ student.email }}</span>
+                  </span>
+                  <button
+                    type="button"
+                    (click)="removeStudent(student)"
+                    class="rounded-lg p-2 text-fg-muted hover:bg-danger-soft hover:text-danger"
+                    [attr.aria-label]="'Gỡ ' + student.fullName + ' khỏi lớp'"
+                  >
+                    <svg lucideTrash2 [size]="16"></svg>
+                  </button>
+                </li>
+              }
+            </ul>
+            <app-pagination
+              [page]="studentPage()"
+              [totalPages]="studentTotalPages()"
+              (pageChange)="studentPage.set($event)"
+            />
+          }
+        </app-card>
+      }
+
+      @case ('schedules') {
+        @if (schedules.loading() || schedules.error()) {
+          <app-state-block
+            [loading]="schedules.loading()"
+            [error]="schedules.error()"
+            loadingText="Đang tải lịch học..."
+            (retry)="schedules.reload()"
+          />
+        } @else if (!schedules.items().length) {
+          <app-state-block [empty]="true" emptyText="Lớp chưa có buổi học nào." />
+        } @else {
+          <div class="overflow-x-auto rounded-xl border border-line bg-surface">
+            <table class="w-full min-w-160 text-left text-sm">
+              <thead class="border-b border-line text-xs uppercase text-fg-muted">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-medium">Ngày</th>
+                  <th scope="col" class="px-4 py-3 font-medium">Giờ</th>
+                  <th scope="col" class="px-4 py-3 font-medium">Buổi học</th>
+                  <th scope="col" class="px-4 py-3 font-medium">Hình thức</th>
+                  <th scope="col" class="px-4 py-3 font-medium text-right">Điểm danh</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line">
+                @for (schedule of schedules.items(); track schedule.id) {
+                  <tr class="hover:bg-surface-muted">
+                    <td class="px-4 py-3 text-fg">{{ schedule.sessionDate | date: 'dd/MM/yyyy' }}</td>
+                    <td class="px-4 py-3 text-fg-muted">{{ timeRange(schedule) }}</td>
+                    <td class="px-4 py-3 text-fg">
+                      {{ schedule.title }}
+                      <span class="block text-xs text-fg-muted">{{ schedule.topic.name }}</span>
+                    </td>
+                    <td class="px-4 py-3">
+                      <app-badge [tone]="schedule.mode === 'online' ? 'info' : 'neutral'">{{
+                        schedule.mode === 'online' ? 'Online' : 'Offline'
+                      }}</app-badge>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                      <a
+                        [routerLink]="['/admin/attendance-roster', schedule.id]"
+                        class="inline-flex items-center gap-1.5 rounded-lg p-2 text-fg-muted hover:bg-surface-muted hover:text-brand-text"
+                        [attr.aria-label]="'Điểm danh buổi ' + schedule.title"
+                      >
+                        <svg lucideClipboardCheck [size]="16"></svg>
+                      </a>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <app-pagination
+            [page]="schedules.page()"
+            [totalPages]="schedules.totalPages()"
+            (pageChange)="schedules.load($event)"
+          />
+        }
+      }
+
+      @case ('points') {
+        @if (points.loading() || points.error()) {
+          <app-state-block
+            [loading]="points.loading()"
+            [error]="points.error()"
+            loadingText="Đang tải điểm số..."
+            (retry)="points.reload()"
+          />
+        } @else if (!points.items().length) {
+          <app-state-block [empty]="true" emptyText="Học sinh của lớp chưa có điểm số nào." />
+        } @else {
+          <div class="overflow-x-auto rounded-xl border border-line bg-surface">
+            <table class="w-full min-w-160 text-left text-sm">
+              <thead class="border-b border-line text-xs uppercase text-fg-muted">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-medium">Học viên</th>
+                  <th scope="col" class="px-4 py-3 font-medium">Topic</th>
+                  <th scope="col" class="px-4 py-3 font-medium">Điểm</th>
+                  <th scope="col" class="px-4 py-3 font-medium">Ghi chú</th>
+                  <th scope="col" class="px-4 py-3 font-medium">Ngày</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line">
+                @for (point of points.items(); track point.id) {
+                  <tr class="hover:bg-surface-muted">
+                    <td class="px-4 py-3 text-fg">{{ point.user.fullName }}</td>
+                    <td class="px-4 py-3 text-fg-muted">{{ point.topic.name }}</td>
+                    <td class="px-4 py-3 font-semibold text-fg">{{ point.score }}</td>
+                    <td class="px-4 py-3 text-fg-muted">{{ point.note || '—' }}</td>
+                    <td class="px-4 py-3 text-fg-muted">{{ point.createdAt | date: 'dd/MM/yyyy' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <app-pagination
+            [page]="points.page()"
+            [totalPages]="points.totalPages()"
+            (pageChange)="points.load($event)"
+          />
+        }
+      }
+    }
+  }
+</section>

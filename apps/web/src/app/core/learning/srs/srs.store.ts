@@ -8,7 +8,7 @@ import { DeckCounts, buildQueue, deckCounts } from './srs-queue';
 import { DEFAULT_SRS_CONFIG, Rating, SessionScope, SrsCard } from './srs.model';
 import { isLeech, newCard, schedule } from './srs.scheduler';
 
-interface SrsState {
+export interface SrsState {
   /** wordId → thẻ. */
   cards: Record<string, SrsCard>;
 }

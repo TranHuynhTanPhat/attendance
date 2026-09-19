@@ -2,6 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { LucidePause, LucidePlay } from '@lucide/angular';
 import { AudioService } from '../../../core/audio/audio.service';
 import {
+  DIALOGUE_SPEEDS,
   DialogueToggles,
   LearnerSettingsStore,
 } from '../../../core/settings/learner-settings.store';
@@ -15,12 +16,10 @@ import { BlockFooter } from '../shared/block-footer';
 import { LessonHeader } from '../shared/lesson-header';
 import { LessonScreen } from '../shared/lesson-screen';
 
-const SPEEDS = [0.75, 1, 1.25] as const;
-
 /**
  * Màn Hội thoại: bong bóng chat trái/phải, 3 công tắc độc lập (Hán / pinyin / nghĩa) để một hội thoại
  * phục vụ cả luyện nghe, luyện đọc và tra nghĩa. Bấm câu → phát + highlight; có "phát tất cả",
- * tốc độ 0.75×/1×/1.25× và thanh tua theo chỉ số câu.
+ * tốc độ 0.75×/1×/1.25× (được nhớ trong cài đặt) và thanh tua theo chỉ số câu.
  */
 @Component({
   selector: 'app-dialogue',
@@ -50,8 +49,8 @@ export class Dialogue extends LessonScreen<'dialogue'> {
     () => new Map((this.block()?.speakers ?? []).map((s) => [s.id, s])),
   );
 
-  protected readonly speed = signal<number>(1);
-  protected readonly speedOptions: SegmentedOption<number>[] = SPEEDS.map((s) => ({
+  protected readonly speed = this.learner.dialogueSpeed;
+  protected readonly speedOptions: SegmentedOption<number>[] = DIALOGUE_SPEEDS.map((s) => ({
     value: s,
     label: `${s}×`,
   }));
@@ -96,7 +95,7 @@ export class Dialogue extends LessonScreen<'dialogue'> {
   }
 
   protected setSpeed(speed: number): void {
-    this.speed.set(speed);
+    this.learner.setDialogueSpeed(speed);
     // Tốc độ áp dụng từ dòng kế tiếp; đang "phát tất cả" thì chạy lại từ dòng hiện tại cho rõ ràng.
     if (this.playingAll()) this.startFrom(Math.max(0, this.activeLine()));
   }

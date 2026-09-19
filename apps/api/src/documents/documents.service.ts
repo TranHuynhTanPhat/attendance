@@ -3,8 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, Repository } from 'typeorm';
 import { Document } from './document.entity';
 import { CreateDocumentDto } from './dto/create-document.dto';
+import { UpdateDocumentDto } from './dto/update-document.dto';
 import { User } from '../users/user.entity';
-import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { DocumentsQueryDto } from './dto/documents-query.dto';
 import { PaginatedResult } from '../common/dto/paginated-result';
 
 @Injectable()
@@ -19,9 +20,12 @@ export class DocumentsService {
     return this.documentRepository.save(doc);
   }
 
-  async findAll(query: PaginationQueryDto): Promise<PaginatedResult<Document>> {
-    const { page, limit, search } = query;
-    const where = search ? { title: ILike(`%${search}%`) } : undefined;
+  async findAll(query: DocumentsQueryDto): Promise<PaginatedResult<Document>> {
+    const { page, limit, search, type } = query;
+    const where = {
+      ...(search ? { title: ILike(`%${search}%`) } : {}),
+      ...(type ? { type } : {}),
+    };
     const [items, total] = await this.documentRepository.findAndCount({
       where,
       order: { createdAt: 'DESC' },
@@ -37,7 +41,7 @@ export class DocumentsService {
     return doc;
   }
 
-  async update(id: string, dto: Partial<CreateDocumentDto>): Promise<Document> {
+  async update(id: string, dto: UpdateDocumentDto): Promise<Document> {
     const doc = await this.findOne(id);
     Object.assign(doc, dto);
     return this.documentRepository.save(doc);

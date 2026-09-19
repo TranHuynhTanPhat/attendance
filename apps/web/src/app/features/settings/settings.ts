@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { I18nKey } from '../../core/i18n/dict.vi';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { HSK_BANDS, HskBand, Lang } from '../../core/models/learning/hsk.model';
 import { DevicePrefsStore, HanziSize, ThemePref } from '../../core/settings/device-prefs.store';
@@ -9,6 +10,7 @@ import {
   LearnerSettingsStore,
 } from '../../core/settings/learner-settings.store';
 import { BackupError, LearnerBackupService } from '../../core/learning/backup.service';
+import { LearningSyncService, SyncStatus } from '../../core/learning/sync/learning-sync.service';
 import { DownloadManager } from '../../core/offline/download-manager';
 import { formatBytes } from '../../core/utils/format-bytes.util';
 import { todayIso } from '../../core/utils/date.util';
@@ -16,10 +18,19 @@ import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
 import { ConfirmService } from '../../shared/ui/confirm-dialog/confirm.service';
 import { Segmented, SegmentedOption } from '../../shared/ui/segmented/segmented';
+import { ToggleChip } from '../../shared/ui/toggle-chip/toggle-chip';
+
+const SYNC_STATUS_KEY: Record<SyncStatus, I18nKey> = {
+  off: 'sync.status.off',
+  idle: 'sync.status.idle',
+  syncing: 'sync.status.syncing',
+  offline: 'sync.status.offline',
+  error: 'sync.status.error',
+};
 
 @Component({
   selector: 'app-settings',
-  imports: [Card, Segmented, RouterLink, Button],
+  imports: [Card, Segmented, RouterLink, Button, ToggleChip],
   templateUrl: './settings.html',
 })
 export class Settings {
@@ -29,6 +40,22 @@ export class Settings {
   private readonly backup = inject(LearnerBackupService);
   private readonly confirm = inject(ConfirmService);
   protected readonly downloads = inject(DownloadManager);
+  protected readonly sync = inject(LearningSyncService);
+
+  protected readonly syncStatusText = computed(() =>
+    this.i18n.t(SYNC_STATUS_KEY[this.sync.status()]),
+  );
+  /** Giờ đồng bộ gần nhất theo ngôn ngữ giao diện; null nếu phiên này chưa đồng bộ lần nào. */
+  protected readonly lastSynced = computed(() => {
+    const at = this.sync.lastSyncedAt();
+    return at === null
+      ? null
+      : new Intl.DateTimeFormat(this.i18n.locale(), {
+          dateStyle: 'short',
+          timeStyle: 'short',
+        }).format(at);
+  });
+  protected readonly syncBusy = computed(() => this.sync.status() === 'syncing');
 
   /** Dung lượng trình duyệt cho origin này (nếu biết); đọc lại sau mỗi lần thay đổi gói tải. */
   protected readonly storage = signal<{ used: string; quota: string } | null>(null);
@@ -62,6 +89,15 @@ export class Settings {
     value: b,
     label: String(b),
   }));
+
+  protected setSync(enabled: boolean): void {
+    this.prefs.setSyncEnabled(enabled);
+  }
+
+  protected syncNow(): void {
+    if (this.syncBusy()) return;
+    void this.sync.syncNow('manual');
+  }
 
   protected setDaily(n: number): void {
     this.learner.update({ dailyNew: n });

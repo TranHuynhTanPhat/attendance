@@ -44,6 +44,7 @@ export const vi = {
   'nav.admin.documents': 'Quản lý tài liệu',
   'nav.admin.topics': 'Quản lý topic',
   'nav.admin.grading': 'Chấm điểm',
+  'nav.admin.users': 'Quản lý người dùng',
   'nav.admin.classes': 'Quản lý lớp học',
   'nav.admin.exams': 'Quản lý đề kiểm tra',
 
@@ -385,9 +386,22 @@ export const vi = {
   'mock.result.missing': 'Không tìm thấy kết quả bài thi này.',
   'mock.result.yourAnswer': 'Bạn chọn: {answer}',
   'mock.result.blank': 'Bỏ trống',
+  'sync.title': 'Đồng bộ tiến độ',
+  'sync.hint':
+    'Lưu tiến độ, thẻ ôn tập và cài đặt học vào tài khoản để học trên nhiều thiết bị. Khi hai thiết bị cùng học, dữ liệu được gộp — không bên nào bị mất tiến độ.',
+  'sync.toggle': 'Đồng bộ với tài khoản',
+  'sync.now': 'Đồng bộ ngay',
+  'sync.status.off': 'Đang tắt — tiến độ chỉ nằm trên thiết bị này.',
+  'sync.status.idle': 'Đã đồng bộ',
+  'sync.status.syncing': 'Đang đồng bộ…',
+  'sync.status.offline': 'Đang offline — sẽ tự đồng bộ khi có mạng.',
+  'sync.status.error': 'Chưa đồng bộ được.',
+  'sync.last': 'lần cuối {time}',
+  'sync.importNote':
+    'Tiến độ nhập từ file sẽ được GỘP với bản trên tài khoản ở lần đồng bộ kế tiếp (không ghi đè).',
   'settings.data': 'Dữ liệu học',
   'settings.data.hint':
-    'Tiến độ học chỉ được lưu trên thiết bị này. Xuất ra file để sao lưu hoặc chuyển sang thiết bị khác.',
+    'Tiến độ được lưu trên thiết bị này (và trên tài khoản nếu bật đồng bộ ở trên). Xuất ra file để sao lưu riêng.',
   'settings.export': 'Xuất tiến độ',
   'settings.import': 'Nhập tiến độ',
   'settings.import.confirmTitle': 'Nhập tiến độ từ file?',
@@ -474,6 +488,8 @@ export const vi = {
   'offline.dl.failed.storage': 'Thiết bị hết dung lượng lưu trữ. Hãy giải phóng bớt rồi thử lại.',
   'offline.dl.failed.invalid': 'Nội dung bài bị lỗi hoặc không tìm thấy. Hãy thử lại sau.',
   'offline.dl.removeTitle': 'Xoá bản tải về?',
+  'offline.mock.removeMessage':
+    'Đề thi này sẽ không làm được khi không có mạng cho tới khi bạn tải lại. Kết quả các lần thi trước không bị mất.',
   'offline.dl.removeMessage':
     'Bài này sẽ không học được khi không có mạng cho tới khi bạn tải lại. Tiến độ học của bạn không bị mất.',
   'offline.dl.remove.confirm': 'Xoá',
@@ -487,8 +503,8 @@ export const vi = {
   'offline.settings.title': 'Học ngoại tuyến',
   'offline.settings.desc':
     'Bài đã tải về vẫn học được khi không có mạng; tiến độ luôn được lưu trên máy này.',
-  'offline.settings.summary': 'Đã tải {n} bài · {size}',
-  'offline.settings.none': 'Chưa tải bài nào. Mở một bài học hoặc Lộ trình để tải.',
+  'offline.settings.summary': 'Đã tải {n} mục · {size}',
+  'offline.settings.none': 'Chưa tải gì. Mở một bài học, Lộ trình hoặc Thi thử để tải.',
   'offline.settings.removeAll': 'Xoá tất cả bản tải về',
   'offline.settings.removeAllMessage':
     'Mọi bài đã tải sẽ bị xoá khỏi máy này. Tiến độ học của bạn không bị mất.',

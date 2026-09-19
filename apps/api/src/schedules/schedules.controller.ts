@@ -17,12 +17,13 @@ import {
 } from '@nestjs/swagger';
 import { SchedulesService } from './schedules.service';
 import { CreateScheduleDto } from './dto/create-schedule.dto';
+import { UpdateScheduleDto } from './dto/update-schedule.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { User, UserRole } from '../users/user.entity';
-import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { SchedulesQueryDto } from './dto/schedules-query.dto';
 
 @ApiTags('Schedules')
 @ApiBearerAuth()
@@ -35,7 +36,7 @@ export class SchedulesController {
   @ApiOperation({
     summary: 'Xem danh sách lịch học (user: lớp mình thuộc; admin: tất cả)',
   })
-  findAll(@Query() query: PaginationQueryDto, @CurrentUser() user: User) {
+  findAll(@Query() query: SchedulesQueryDto, @CurrentUser() user: User) {
     return this.schedulesService.findAll(query, user);
   }
 
@@ -58,7 +59,7 @@ export class SchedulesController {
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: '[Admin] Cập nhật lịch học' })
   @ApiResponse({ status: 404, description: 'Không tìm thấy lịch học' })
-  update(@Param('id') id: string, @Body() dto: Partial<CreateScheduleDto>) {
+  update(@Param('id') id: string, @Body() dto: UpdateScheduleDto) {
     return this.schedulesService.update(id, dto);
   }
 

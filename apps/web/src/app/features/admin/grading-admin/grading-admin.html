@@ -2,7 +2,7 @@
   <header class="flex flex-wrap items-center justify-between gap-4">
     <div>
       <h1 class="text-2xl font-semibold text-slate-800">Chấm điểm</h1>
-      <p class="mt-1 text-sm text-slate-500">Tổng cộng {{ total() }} lượt chấm điểm.</p>
+      <p class="mt-1 text-sm text-slate-500">Tổng cộng {{ list.total() }} lượt chấm điểm.</p>
     </div>
     <button
       type="button"
@@ -14,15 +14,48 @@
     </button>
   </header>
 
-  @if (loading() || error()) {
+  <div class="flex flex-wrap items-center gap-3">
+    <div class="relative w-full max-w-md">
+      <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+        <svg lucideSearch [size]="18"></svg>
+      </span>
+      <input
+        type="search"
+        aria-label="Tìm điểm số theo học viên hoặc topic"
+        [value]="list.keyword()"
+        (input)="onKeywordInput($event)"
+        placeholder="Tìm theo tên/email học viên hoặc topic..."
+        class="w-full rounded-lg border border-slate-200 bg-surface py-2.5 pl-10 pr-4 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-600"
+      />
+    </div>
+    <select
+      aria-label="Lọc theo lớp"
+      (change)="onClassFilter($event)"
+      class="rounded-lg border border-slate-200 bg-surface px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+    >
+      <option value="">Tất cả các lớp</option>
+      @for (cls of classes(); track cls.id) {
+        <option [value]="cls.id">{{ cls.name }}</option>
+      }
+    </select>
+  </div>
+
+  @if (list.loading() || list.error()) {
     <app-state-block
-      [loading]="loading()"
-      [error]="error()"
+      [loading]="list.loading()"
+      [error]="list.error()"
       loadingText="Đang tải danh sách điểm số..."
-      (retry)="load()"
+      (retry)="list.reload()"
     />
-  } @else if (!items().length) {
-    <app-state-block [empty]="true" emptyText="Chưa có điểm số nào." />
+  } @else if (!list.items().length) {
+    <app-state-block
+      [empty]="true"
+      [emptyText]="
+        list.keyword() || list.filters().classId
+          ? 'Không có điểm số phù hợp.'
+          : 'Chưa có điểm số nào.'
+      "
+    />
   } @else {
     <div class="overflow-x-auto rounded-xl border border-slate-200 bg-surface">
       <table class="w-full min-w-160 text-left text-sm">
@@ -37,7 +70,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
-          @for (point of items(); track point.id) {
+          @for (point of list.items(); track point.id) {
             <tr class="hover:bg-slate-50">
               <td class="px-4 py-3 text-slate-800">{{ point.user.fullName }}</td>
               <td class="px-4 py-3 text-slate-600">{{ point.topic.name }}</td>
@@ -69,7 +102,11 @@
         </tbody>
       </table>
     </div>
-    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="load($event)" />
+    <app-pagination
+      [page]="list.page()"
+      [totalPages]="list.totalPages()"
+      (pageChange)="list.load($event)"
+    />
   }
 </section>
 
@@ -80,21 +117,40 @@
 >
   <form (submit)="$event.preventDefault(); submit()" class="space-y-4">
     <div>
-      <label class="block mb-1.5 text-sm text-slate-700">Học viên</label>
-      <select
-        [value]="form().userId"
-        (change)="onUserChange($event)"
-        class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-      >
-        @for (user of users(); track user.id) {
-          <option [value]="user.id">{{ user.fullName }}</option>
-        }
-      </select>
+      @if (selectedUser(); as user) {
+        <p class="mb-1.5 text-sm text-slate-700">Học viên</p>
+        <div
+          class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm"
+        >
+          <span class="min-w-0">
+            <span class="block truncate text-slate-800">{{ user.fullName }}</span>
+            <span class="block truncate text-xs text-slate-500">{{ user.email }}</span>
+          </span>
+          @if (!editingId()) {
+            <button
+              type="button"
+              (click)="clearUser()"
+              class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+              aria-label="Chọn học viên khác"
+            >
+              <svg lucideX [size]="16"></svg>
+            </button>
+          }
+        </div>
+      } @else {
+        <app-user-picker
+          label="Học viên"
+          role="student"
+          placeholder="Tìm học viên theo tên hoặc email..."
+          (picked)="onUserPicked($event)"
+        />
+      }
     </div>
 
     <div>
-      <label class="block mb-1.5 text-sm text-slate-700">Topic</label>
+      <label for="point-topic" class="block mb-1.5 text-sm text-slate-700">Topic</label>
       <select
+        id="point-topic"
         [value]="form().topicId"
         (change)="onTopicChange($event)"
         class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -106,8 +162,9 @@
     </div>
 
     <div>
-      <label class="block mb-1.5 text-sm text-slate-700">Điểm (0–100)</label>
+      <label for="point-score" class="block mb-1.5 text-sm text-slate-700">Điểm (0–100)</label>
       <input
+        id="point-score"
         type="number"
         min="0"
         max="100"
@@ -119,8 +176,9 @@
     </div>
 
     <div>
-      <label class="block mb-1.5 text-sm text-slate-700">Ghi chú</label>
+      <label for="point-note" class="block mb-1.5 text-sm text-slate-700">Ghi chú</label>
       <input
+        id="point-note"
         type="text"
         [value]="form().note"
         (input)="onNoteInput($event)"

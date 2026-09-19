@@ -8,8 +8,12 @@ import { In, Repository } from 'typeorm';
 import { Class } from './class.entity';
 import { User, UserRole } from '../users/user.entity';
 import { CreateClassDto } from './dto/create-class.dto';
+import { UpdateClassDto } from './dto/update-class.dto';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 import { PaginatedResult } from '../common/dto/paginated-result';
+import { Schedule } from '../schedules/schedule.entity';
+import { Exam } from '../exams/exam.entity';
+import { ExamSubmission } from '../exams/exam-submission.entity';
 
 @Injectable()
 export class ClassesService {
@@ -67,7 +71,7 @@ export class ClassesService {
     return cls;
   }
 
-  async update(id: string, dto: Partial<CreateClassDto>): Promise<Class> {
+  async update(id: string, dto: UpdateClassDto): Promise<Class> {
     const cls = await this.findOne(id);
     if (dto.name && dto.name !== cls.name) {
       const existing = await this.classRepository.findOne({
@@ -79,8 +83,40 @@ export class ClassesService {
     return this.classRepository.save(cls);
   }
 
-  async remove(id: string): Promise<{ message: string }> {
+  /** Số bản ghi sẽ bị xoá theo (CASCADE) khi xoá lớp. */
+  async countClassDependents(id: string) {
+    const em = this.classRepository.manager;
+    const [schedules, exams, submissions] = await Promise.all([
+      em.count(Schedule, { where: { class: { id } } }),
+      em.count(Exam, { where: { class: { id } } }),
+      em
+        .createQueryBuilder(ExamSubmission, 's')
+        .innerJoin('s.exam', 'e')
+        .where('e.class_id = :id', { id })
+        .getCount(),
+    ]);
+    return { schedules, exams, submissions };
+  }
+
+  /**
+   * Xoá lớp kéo theo mọi buổi học, đề kiểm tra và bài nộp của lớp. Còn dữ liệu phụ thuộc mà chưa `force` thì trả
+   * 409 kèm số lượng để giao diện xin xác nhận.
+   */
+  async remove(id: string, force = false): Promise<{ message: string }> {
     const cls = await this.findOne(id);
+    if (!force) {
+      const dependents = await this.countClassDependents(id);
+      if (dependents.schedules + dependents.exams > 0) {
+        throw new ConflictException({
+          statusCode: 409,
+          error: 'Conflict',
+          message:
+            `Xóa lớp sẽ xóa luôn ${dependents.schedules} buổi học, ${dependents.exams} đề kiểm tra ` +
+            `và ${dependents.submissions} bài nộp. Gửi lại với force=true để xác nhận.`,
+          dependents,
+        });
+      }
+    }
     await this.classRepository.remove(cls);
     return { message: 'Xóa lớp học thành công' };
   }

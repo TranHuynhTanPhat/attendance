@@ -22,8 +22,8 @@ export class ApiService {
     return this.http.put<T>(this.url(path), body);
   }
 
-  public delete<T>(path: string): Observable<T> {
-    return this.http.delete<T>(this.url(path));
+  public delete<T>(path: string, params: HttpParams = new HttpParams()): Observable<T> {
+    return this.http.delete<T>(this.url(path), { params });
   }
 
   /** baseUrl đã có sẵn dấu '/' ở cuối nên bỏ dấu '/' đầu của path để không thành '//'. */

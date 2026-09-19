@@ -7,6 +7,8 @@ import {
   Body,
   Param,
   Query,
+  DefaultValuePipe,
+  ParseBoolPipe,
   UseGuards,
   ClassSerializerInterceptor,
   UseInterceptors,
@@ -14,11 +16,13 @@ import {
 import {
   ApiTags,
   ApiOperation,
+  ApiQuery,
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { ClassesService } from './classes.service';
 import { CreateClassDto } from './dto/create-class.dto';
+import { UpdateClassDto } from './dto/update-class.dto';
 import { ManageStudentsDto } from './dto/manage-students.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -63,17 +67,27 @@ export class ClassesController {
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: '[Admin] Cập nhật lớp học' })
   @ApiResponse({ status: 404, description: 'Không tìm thấy lớp học' })
-  update(@Param('id') id: string, @Body() dto: Partial<CreateClassDto>) {
+  update(@Param('id') id: string, @Body() dto: UpdateClassDto) {
     return this.classesService.update(id, dto);
   }
 
   @Delete(':id')
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: '[Admin] Xóa lớp học' })
+  @ApiQuery({
+    name: 'force',
+    required: false,
+    description:
+      'true = xóa luôn buổi học/đề kiểm tra/bài nộp của lớp. Không có thì trả 409 kèm số lượng dữ liệu sẽ mất',
+  })
   @ApiResponse({ status: 200, description: 'Xóa thành công' })
   @ApiResponse({ status: 404, description: 'Không tìm thấy lớp học' })
-  remove(@Param('id') id: string) {
-    return this.classesService.remove(id);
+  @ApiResponse({ status: 409, description: 'Lớp còn dữ liệu liên quan' })
+  remove(
+    @Param('id') id: string,
+    @Query('force', new DefaultValuePipe(false), ParseBoolPipe) force: boolean,
+  ) {
+    return this.classesService.remove(id, force);
   }
 
   @Post(':id/students')

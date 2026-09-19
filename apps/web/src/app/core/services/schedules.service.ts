@@ -20,7 +20,7 @@ export class SchedulesService {
   private readonly apiService = inject(ApiService);
 
   /** GET /schedules — sắp xếp theo ngày rồi giờ bắt đầu, hỗ trợ phân trang + tìm kiếm. */
-  public list(params?: PaginationParams): Observable<Paginated<Schedule>> {
+  public list(params?: PaginationParams & { classId?: string }): Observable<Paginated<Schedule>> {
     return this.apiService.get<Paginated<Schedule>>('schedules', toPaginationParams(params));
   }
 

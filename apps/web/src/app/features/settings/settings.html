@@ -112,6 +112,37 @@
   </app-card>
 
   <app-card padding="lg">
+    <h2 class="text-base font-semibold text-fg">{{ i18n.t('sync.title') }}</h2>
+    <p class="mt-1 text-sm text-fg-muted">{{ i18n.t('sync.hint') }}</p>
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      <app-toggle-chip
+        [label]="i18n.t('sync.toggle')"
+        [pressed]="prefs.syncEnabled()"
+        (pressedChange)="setSync($event)"
+      />
+      @if (prefs.syncEnabled()) {
+        <button appButton variant="secondary" size="sm" type="button" [attr.aria-disabled]="syncBusy() ? 'true' : null" (click)="syncNow()">
+          {{ i18n.t('sync.now') }}
+        </button>
+      }
+    </div>
+    <p
+      class="mt-3 text-sm"
+      [class.text-danger]="sync.status() === 'error'"
+      [class.text-fg-muted]="sync.status() !== 'error'"
+      role="status"
+    >
+      {{ syncStatusText() }}
+      @if (lastSynced(); as when) {
+        · {{ i18n.t('sync.last', { time: when }) }}
+      }
+    </p>
+    @if (sync.error(); as message) {
+      <p class="mt-1 text-sm text-danger" role="alert">{{ message }}</p>
+    }
+  </app-card>
+
+  <app-card padding="lg">
     <h2 class="text-base font-semibold text-fg">{{ i18n.t('settings.data') }}</h2>
     <p class="mt-1 text-sm text-fg-muted">{{ i18n.t('settings.data.hint') }}</p>
     <div class="mt-4 flex flex-wrap gap-3">
@@ -121,6 +152,9 @@
         <input type="file" accept="application/json,.json" class="sr-only" (change)="importData($event)" />
       </label>
     </div>
+    @if (prefs.syncEnabled()) {
+      <p class="mt-3 text-xs text-fg-subtle">{{ i18n.t('sync.importNote') }}</p>
+    }
     @if (dataMessage(); as msg) {
       <p
         class="mt-3 rounded-lg border px-3 py-2 text-sm"

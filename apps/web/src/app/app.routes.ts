@@ -195,11 +195,25 @@ export const routes: Routes = [
               import('./features/admin/grading-admin/grading-admin').then((c) => c.GradingAdmin),
           },
           {
+            path: 'admin/users',
+            title: 'Quản lý người dùng',
+            canActivate: [adminGuard],
+            loadComponent: () =>
+              import('./features/admin/users-admin/users-admin').then((c) => c.UsersAdmin),
+          },
+          {
             path: 'admin/classes',
             title: 'Quản lý lớp học',
             canActivate: [adminGuard],
             loadComponent: () =>
               import('./features/admin/classes-admin/classes-admin').then((c) => c.ClassesAdmin),
+          },
+          {
+            path: 'admin/classes/:id',
+            title: 'Chi tiết lớp học',
+            canActivate: [adminGuard],
+            loadComponent: () =>
+              import('./features/admin/class-detail/class-detail').then((c) => c.ClassDetail),
           },
           {
             path: 'admin/attendance-roster/:scheduleId',
@@ -216,6 +230,15 @@ export const routes: Routes = [
             canActivate: [adminGuard],
             loadComponent: () =>
               import('./features/admin/exams-admin/exams-admin').then((c) => c.ExamsAdmin),
+          },
+          {
+            path: 'admin/exams/:id',
+            title: 'Chi tiết đề kiểm tra',
+            canActivate: [adminGuard],
+            loadComponent: () =>
+              import('./features/admin/exam-detail/exam-detail-admin').then(
+                (c) => c.ExamDetailAdmin,
+              ),
           },
 
           // Vào link gốc → trang chủ học tập

@@ -59,13 +59,20 @@ export class AttendanceSweepService {
     const missingIds = studentIds.filter((id) => !attendedIds.has(id));
 
     if (missingIds.length > 0) {
-      await this.attendanceRepository.insert(
-        missingIds.map((userId) => ({
-          user: { id: userId },
-          schedule: { id: schedule.id },
-          status: AttendanceStatus.ABSENT,
-        })),
-      );
+      // `orIgnore()` = ON CONFLICT DO NOTHING: nếu học sinh vừa tự điểm danh xen giữa lúc quét thì giữ bản ghi
+      // của họ thay vì làm cả đợt quét thất bại vì vi phạm UNIQUE (user, schedule).
+      await this.attendanceRepository
+        .createQueryBuilder()
+        .insert()
+        .values(
+          missingIds.map((userId) => ({
+            user: { id: userId },
+            schedule: { id: schedule.id },
+            status: AttendanceStatus.ABSENT,
+          })),
+        )
+        .orIgnore()
+        .execute();
     }
 
     await this.scheduleRepository.update(schedule.id, {

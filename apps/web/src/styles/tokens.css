@@ -12,8 +12,9 @@
   --surface: #ffffff;
   --surface-muted: #f1f5f9;
   --fg: #1e293b;
-  --fg-muted: #64748b;
-  --fg-subtle: #94a3b8;
+  /* Chữ phụ: đạt AA (≥ 4.5:1) trên white / page / surface-muted — kiểm bằng axe (xem docs/kiem-thu-thiet-bi-that.md). */
+  --fg-muted: #475569;
+  --fg-subtle: #5b6b82;
   --line: #e2e8f0;
   --line-strong: #cbd5e1;
 
@@ -44,7 +45,7 @@
   --tone-2: #c2410c;
   --tone-3: #7c3aed;
   --tone-4: #be185d;
-  --tone-5: #64748b;
+  --tone-5: #5b6b82;
 
   /* Vai trò ngữ pháp: chữ/gạch chân (strong) + nền (soft). Luôn đi kèm nhãn chữ, không chỉ dựa màu. */
   --role-subject: #2563eb;

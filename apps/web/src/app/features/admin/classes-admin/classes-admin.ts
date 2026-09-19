@@ -1,17 +1,16 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { LucidePencil, LucidePlus, LucideSearch, LucideTrash2, LucideUsers } from '@lucide/angular';
 import { ClassesService } from '../../../core/services/classes.service';
-import { UsersService } from '../../../core/services/users.service';
 import { Class } from '../../../core/models/class.model';
-import { User } from '../../../core/models/user.model';
 import { CreateClassRequest } from '../../../core/models/requests/create-class.request';
 import { StateBlock } from '../../../shared/ui/state-block/state-block';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
 import { Modal } from '../../../shared/ui/modal/modal';
+import { ConfirmService } from '../../../shared/ui/confirm-dialog/confirm.service';
+import { deleteWithCascadeConfirm } from '../../../shared/ui/confirm-dialog/cascade-delete';
 import { apiErrorMessage } from '../../../core/utils/http-error.util';
-
-const PAGE_SIZE = 10;
-const SEARCH_DEBOUNCE_MS = 350;
+import { pagedList } from '../../../core/utils/paged-list';
 
 const EMPTY_FORM: CreateClassRequest = {
   name: '',
@@ -21,6 +20,7 @@ const EMPTY_FORM: CreateClassRequest = {
 @Component({
   selector: 'app-classes-admin',
   imports: [
+    RouterLink,
     StateBlock,
     Pagination,
     Modal,
@@ -35,19 +35,12 @@ const EMPTY_FORM: CreateClassRequest = {
 })
 export class ClassesAdmin {
   private readonly classesService = inject(ClassesService);
-  private readonly usersService = inject(UsersService);
-  private searchTimer?: ReturnType<typeof setTimeout>;
+  private readonly confirm = inject(ConfirmService);
 
-  readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
-  readonly items = signal<Class[]>([]);
-  readonly total = signal(0);
-  readonly page = signal(1);
-  readonly keyword = signal('');
-
-  readonly users = signal<User[]>([]);
-
-  readonly totalPages = computed(() => Math.max(1, Math.ceil(this.total() / PAGE_SIZE)));
+  readonly list = pagedList<Class>({
+    fetch: (params) => this.classesService.list(params),
+    errorText: 'Không tải được danh sách lớp học.',
+  });
 
   readonly modalOpen = signal(false);
   readonly editingId = signal<string | null>(null);
@@ -55,49 +48,12 @@ export class ClassesAdmin {
   readonly formError = signal<string | null>(null);
   readonly submitting = signal(false);
 
-  readonly studentsModalOpen = signal(false);
-  readonly studentsModalClass = signal<Class | null>(null);
-  readonly studentsError = signal<string | null>(null);
-  readonly addStudentId = signal('');
-  readonly addingStudent = signal(false);
-
-  /** Người dùng chưa thuộc lớp đang mở modal quản lý — dùng cho dropdown "Thêm học sinh". */
-  readonly availableUsers = computed(() => {
-    const cls = this.studentsModalClass();
-    if (!cls) return [];
-    const memberIds = new Set((cls.students ?? []).map((s) => s.id));
-    return this.users().filter((u) => !memberIds.has(u.id));
-  });
-
   constructor() {
-    this.usersService.list().subscribe((users) => this.users.set(users));
-    this.load(1);
-  }
-
-  load(page: number = this.page()): void {
-    this.page.set(page);
-    this.loading.set(true);
-    this.error.set(null);
-
-    this.classesService
-      .list({ page, limit: PAGE_SIZE, search: this.keyword().trim() || undefined })
-      .subscribe({
-        next: (result) => {
-          this.items.set(result.items);
-          this.total.set(result.total);
-          this.loading.set(false);
-        },
-        error: (err) => {
-          this.error.set(apiErrorMessage(err, 'Không tải được danh sách lớp học.'));
-          this.loading.set(false);
-        },
-      });
+    this.list.load(1);
   }
 
   onKeywordInput(event: Event): void {
-    this.keyword.set((event.target as HTMLInputElement).value);
-    clearTimeout(this.searchTimer);
-    this.searchTimer = setTimeout(() => this.load(1), SEARCH_DEBOUNCE_MS);
+    this.list.setKeyword((event.target as HTMLInputElement).value);
   }
 
   openCreate(): void {
@@ -147,7 +103,7 @@ export class ClassesAdmin {
       next: () => {
         this.submitting.set(false);
         this.modalOpen.set(false);
-        this.load(this.page());
+        this.list.reload();
       },
       error: (err) => {
         this.submitting.set(false);
@@ -156,69 +112,21 @@ export class ClassesAdmin {
     });
   }
 
-  remove(cls: Class): void {
-    if (!confirm(`Xóa lớp "${cls.name}"?`)) return;
-
-    this.classesService.remove(cls.id).subscribe({
-      next: () => {
-        const nextPage =
-          this.items().length === 1 && this.page() > 1 ? this.page() - 1 : this.page();
-        this.load(nextPage);
-      },
-      error: (err) => this.error.set(apiErrorMessage(err, 'Xóa lớp học thất bại.')),
-    });
-  }
-
-  openStudents(cls: Class): void {
-    this.studentsError.set(null);
-    this.addStudentId.set('');
-    this.studentsModalOpen.set(true);
-    this.classesService.detail(cls.id).subscribe({
-      next: (full) => this.studentsModalClass.set(full),
-      error: (err) =>
-        this.studentsError.set(apiErrorMessage(err, 'Không tải được danh sách học sinh.')),
-    });
-  }
-
-  closeStudentsModal(): void {
-    this.studentsModalOpen.set(false);
-    this.studentsModalClass.set(null);
-  }
-
-  onAddStudentSelect(event: Event): void {
-    this.addStudentId.set((event.target as HTMLSelectElement).value);
-  }
-
-  addStudent(): void {
-    const cls = this.studentsModalClass();
-    const userId = this.addStudentId();
-    if (!cls || !userId) return;
-
-    this.addingStudent.set(true);
-    this.classesService.addStudents(cls.id, { userIds: [userId] }).subscribe({
-      next: (updated) => {
-        this.studentsModalClass.set(updated);
-        this.addStudentId.set('');
-        this.addingStudent.set(false);
-        this.load(this.page());
-      },
-      error: (err) => {
-        this.addingStudent.set(false);
-        this.studentsError.set(apiErrorMessage(err, 'Thêm học sinh thất bại.'));
-      },
-    });
-  }
-
-  removeStudent(userId: string): void {
-    const cls = this.studentsModalClass();
-    if (!cls) return;
-
-    this.classesService.removeStudent(cls.id, userId).subscribe({
-      next: (updated) => {
-        this.studentsModalClass.set(updated);
-        this.load(this.page());
-      },
-      error: (err) => this.studentsError.set(apiErrorMessage(err, 'Gỡ học sinh thất bại.')),
-    });
+  async remove(cls: Class): Promise<void> {
+    try {
+      const deleted = await deleteWithCascadeConfirm({
+        confirm: this.confirm,
+        title: `Xóa lớp "${cls.name}"?`,
+        message: 'Thao tác này không thể hoàn tác.',
+        remove: (force) => this.classesService.remove(cls.id, force),
+        describeDependents: (d) =>
+          `Lớp "${cls.name}" đang có ${d['schedules'] ?? 0} buổi học và ${d['exams'] ?? 0} đề kiểm tra ` +
+          `(cùng ${d['submissions'] ?? 0} bài nộp của học sinh) — tất cả sẽ bị xóa theo. ` +
+          `Bản ghi điểm danh cũ được giữ lại nhưng không còn gắn với buổi học.`,
+      });
+      if (deleted) this.list.reload();
+    } catch (err) {
+      this.list.error.set(apiErrorMessage(err, 'Xóa lớp học thất bại.'));
+    }
   }
 }

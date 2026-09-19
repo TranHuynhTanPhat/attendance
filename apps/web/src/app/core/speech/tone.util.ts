@@ -154,7 +154,7 @@ export interface ContourScore {
  * Trần điểm khi cách đọc giống một thanh KHÁC hơn thanh cần đọc. Không có trần này thì đọc thanh 2 thay cho thanh 1
  * vẫn được ~56 (hai đường cong chỉ cách nhau ~1,7 nửa cung RMS) — người học thấy "gần một nửa" dù sai hẳn thanh.
  */
-const WRONG_TONE_CAP = 40;
+export const WRONG_TONE_CAP = 40;
 
 /**
  * Chấm một âm tiết: đổi Hz → nửa cung (so với trung vị chính âm tiết đó), lấy mẫu 12 điểm, trừ trung bình rồi

@@ -61,6 +61,14 @@ export class Exam {
   @Column({ name: 'close_at', type: 'timestamptz', nullable: true })
   closeAt: Date | null;
 
+  @ApiProperty({
+    example: 1,
+    description:
+      'Số lượt làm bài tối đa mỗi học sinh (admin có thể mở thêm lượt cho từng học sinh)',
+  })
+  @Column({ name: 'max_attempts', type: 'int', default: 1 })
+  maxAttempts: number;
+
   @ApiProperty()
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

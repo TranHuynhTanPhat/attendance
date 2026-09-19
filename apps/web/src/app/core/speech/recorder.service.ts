@@ -27,7 +27,7 @@ export interface Recording {
 export const LIVE_BARS = 40;
 const FFT_SIZE = 2048;
 /** Dưới mức này coi là im lặng, không dò cao độ (tiếng ồn nền của phòng thường < 0.005). */
-const MIN_RMS = 0.005;
+export const MIN_RMS = 0.005;
 /** RMS được đổi sang 0–1 cho vạch báo mức âm: 0.15 ≈ giọng nói to rõ. */
 const LEVEL_FULL_SCALE = 0.15;
 /** Thêm một vạch mỗi ngần này khung hình (~20 vạch/giây ở 60Hz → cửa sổ ~2 giây). */

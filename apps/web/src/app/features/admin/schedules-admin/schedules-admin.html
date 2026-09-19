@@ -121,8 +121,8 @@
 >
   <form (submit)="$event.preventDefault(); submit()" class="space-y-4">
     <div>
-      <label class="block mb-1.5 text-sm text-slate-700">Tiêu đề</label>
-      <input
+      <label for="schedule-tieu-de" class="block mb-1.5 text-sm text-slate-700">Tiêu đề</label>
+      <input id="schedule-tieu-de"
         type="text"
         [value]="form().title"
         (input)="onFieldInput('title', $event)"
@@ -131,8 +131,8 @@
     </div>
 
     <div>
-      <label class="block mb-1.5 text-sm text-slate-700">Mô tả</label>
-      <input
+      <label for="schedule-mo-ta" class="block mb-1.5 text-sm text-slate-700">Mô tả</label>
+      <input id="schedule-mo-ta"
         type="text"
         [value]="form().description"
         (input)="onFieldInput('description', $event)"
@@ -142,8 +142,8 @@
 
     <div class="grid grid-cols-3 gap-3">
       <div>
-        <label class="block mb-1.5 text-sm text-slate-700">Ngày học</label>
-        <input
+        <label for="schedule-ngay-hoc" class="block mb-1.5 text-sm text-slate-700">Ngày học</label>
+        <input id="schedule-ngay-hoc"
           type="date"
           [value]="form().sessionDate"
           (input)="onFieldInput('sessionDate', $event)"
@@ -151,8 +151,8 @@
         />
       </div>
       <div>
-        <label class="block mb-1.5 text-sm text-slate-700">Giờ bắt đầu</label>
-        <input
+        <label for="schedule-gio-bat-dau" class="block mb-1.5 text-sm text-slate-700">Giờ bắt đầu</label>
+        <input id="schedule-gio-bat-dau"
           type="time"
           [value]="form().startTime"
           (input)="onFieldInput('startTime', $event)"
@@ -160,8 +160,8 @@
         />
       </div>
       <div>
-        <label class="block mb-1.5 text-sm text-slate-700">Giờ kết thúc</label>
-        <input
+        <label for="schedule-gio-ket-thuc" class="block mb-1.5 text-sm text-slate-700">Giờ kết thúc</label>
+        <input id="schedule-gio-ket-thuc"
           type="time"
           [value]="form().endTime"
           (input)="onFieldInput('endTime', $event)"
@@ -171,8 +171,8 @@
     </div>
 
     <div>
-      <label class="block mb-1.5 text-sm text-slate-700">Phòng học</label>
-      <input
+      <label for="schedule-phong-hoc" class="block mb-1.5 text-sm text-slate-700">Phòng học</label>
+      <input id="schedule-phong-hoc"
         type="text"
         [value]="form().location"
         (input)="onFieldInput('location', $event)"
@@ -182,8 +182,8 @@
 
     <div class="grid grid-cols-2 gap-3">
       <div>
-        <label class="block mb-1.5 text-sm text-slate-700">Topic</label>
-        <select
+        <label for="schedule-topic" class="block mb-1.5 text-sm text-slate-700">Topic</label>
+        <select id="schedule-topic"
           [value]="form().topicId"
           (change)="onFieldInput('topicId', $event)"
           class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -194,8 +194,8 @@
         </select>
       </div>
       <div>
-        <label class="block mb-1.5 text-sm text-slate-700">Giảng viên</label>
-        <select
+        <label for="schedule-giang-vien" class="block mb-1.5 text-sm text-slate-700">Giảng viên</label>
+        <select id="schedule-giang-vien"
           [value]="form().instructorID"
           (change)="onFieldInput('instructorID', $event)"
           class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -209,8 +209,8 @@
 
     <div class="grid grid-cols-2 gap-3">
       <div>
-        <label class="block mb-1.5 text-sm text-slate-700">Lớp học</label>
-        <select
+        <label for="schedule-lop-hoc" class="block mb-1.5 text-sm text-slate-700">Lớp học</label>
+        <select id="schedule-lop-hoc"
           [value]="form().classId"
           (change)="onFieldInput('classId', $event)"
           class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -221,8 +221,8 @@
         </select>
       </div>
       <div>
-        <label class="block mb-1.5 text-sm text-slate-700">Hình thức</label>
-        <select
+        <label for="schedule-hinh-thuc" class="block mb-1.5 text-sm text-slate-700">Hình thức</label>
+        <select id="schedule-hinh-thuc"
           [value]="form().mode"
           (change)="onFieldInput('mode', $event)"
           class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -236,8 +236,8 @@
 
     @if (form().mode === 'online') {
       <div>
-        <label class="block mb-1.5 text-sm text-slate-700">Link tham gia</label>
-        <input
+        <label for="schedule-link-tham-gia" class="block mb-1.5 text-sm text-slate-700">Link tham gia</label>
+        <input id="schedule-link-tham-gia"
           type="url"
           [value]="form().meetingLink"
           (input)="onFieldInput('meetingLink', $event)"

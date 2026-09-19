@@ -3,4 +3,7 @@
 <!-- Hộp thoại xác nhận nạp lười: kéo Modal + CDK + Lucide vào bundle initial sẽ tốn ~165kB. -->
 @defer (when confirm.pending()) {
   <app-confirm-host />
+} @error {
+  <!-- Không nạp được hộp thoại đẹp (offline khi chunk chưa cache / bản triển khai mới): dùng hộp thoại của trình duyệt. -->
+  <app-confirm-fallback />
 }

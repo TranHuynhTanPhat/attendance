@@ -90,7 +90,7 @@ describe('stores theo tài khoản (UserScopedStore)', () => {
   });
 
   it('gộp mặc định vào dữ liệu cũ: trường mới thêm ở bản sau vẫn có giá trị', () => {
-    // Dữ liệu do bản app cũ ghi: thiếu hẳn trường `dialogue` và `offlineScope`.
+    // Dữ liệu do bản app cũ ghi: thiếu hẳn trường `dialogue`, `dialogueSpeed` và `listenSpeed`.
     localStorage.setItem(
       'learn:v1:u:u1:settings',
       JSON.stringify({ v: 1, d: { onboarded: true, band: 3, dailyNew: 20 } }),

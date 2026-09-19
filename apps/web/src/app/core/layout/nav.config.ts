@@ -12,6 +12,7 @@ import {
   LucideLayers,
   LucideRoute,
   LucideTimer,
+  LucideUserPlus,
   LucideUsers,
 } from '@lucide/angular';
 import { I18nKey } from '../i18n/dict.vi';
@@ -63,6 +64,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { path: '/admin/documents', label: 'nav.admin.documents', icon: LucideBookOpen },
       { path: '/admin/topics', label: 'nav.admin.topics', icon: LucideGraduationCap },
       { path: '/admin/grading', label: 'nav.admin.grading', icon: LucideAward },
+      { path: '/admin/users', label: 'nav.admin.users', icon: LucideUserPlus },
       { path: '/admin/classes', label: 'nav.admin.classes', icon: LucideUsers },
       { path: '/admin/exams', label: 'nav.admin.exams', icon: LucideFileQuestionMark },
     ],

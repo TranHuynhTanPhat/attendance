@@ -17,8 +17,14 @@ const html = () =>
 
 class FakeContent {
   refs: Record<string, AssetRef[]> = {};
+  mockRefs: Record<string, AssetRef[]> = {};
   lessonAssets(id: string): Observable<AssetRef[]> {
     return id in this.refs ? of(this.refs[id]) : throwError(() => new ContentError('không có bài'));
+  }
+  mockTestAssets(id: string): Observable<AssetRef[]> {
+    return id in this.mockRefs
+      ? of(this.mockRefs[id])
+      : throwError(() => new ContentError('không có đề'));
   }
 }
 
@@ -398,5 +404,92 @@ describe('DownloadManager', () => {
     await manager.download('l1');
     expect(manager.persisted()).toBe(true);
     Object.defineProperty(navigator, 'storage', { value: undefined, configurable: true });
+  });
+
+  describe('đề thi thử (gói mock:{id})', () => {
+    it('tải đề: none → ready, ghi bản kê `mock:{id}`; trạng thái độc lập với bài học cùng id', async () => {
+      content.mockRefs['t1'] = [{ url: INDEX }, { url: '/content/mock/t1.json' }];
+      const manager = await create();
+      expect(manager.statusOfMock('t1')).toBe('none');
+      expect(manager.statusOf('t1')).toBe('none');
+
+      await manager.downloadMock('t1');
+
+      expect(manager.statusOfMock('t1')).toBe('ready');
+      expect(manager.statusOf('t1')).toBe('none'); // không lẫn với bài học có id trùng
+      expect(fetched).toEqual([`${INDEX}?v=1`, '/content/mock/t1.json?v=1']);
+      expect(store.packs.get('mock:t1')?.urls).toEqual([INDEX, '/content/mock/t1.json']);
+      expect(manager.bytesOfMock('t1')).toBeGreaterThan(0);
+      expect(manager.progressOfMock('t1')).toBeNull();
+    });
+
+    it('lỗi mạng → failure "network" cho ĐỀ (không ghi nhầm vào bài học); đề không tồn tại → "invalid"', async () => {
+      content.mockRefs['t1'] = [{ url: '/content/mock/t1.json' }];
+      responder = () => Promise.reject(new TypeError('Failed to fetch'));
+      const manager = await create();
+      await manager.downloadMock('t1');
+      expect(manager.failureOfMock('t1')).toBe('network');
+      expect(manager.failureOf('t1')).toBeNull();
+      expect(manager.statusOfMock('t1')).toBe('none');
+
+      await manager.downloadMock('khong-co');
+      expect(manager.failureOfMock('khong-co')).toBe('invalid');
+    });
+
+    it('xoá đề: bỏ bản kê + file riêng của đề, GIỮ file còn bài học dùng chung (index.json)', async () => {
+      content.refs['l1'] = [{ url: INDEX }, { url: '/content/hsk1/l1.json' }];
+      content.mockRefs['t1'] = [{ url: INDEX }, { url: '/content/mock/t1.json' }];
+      const manager = await create();
+      await manager.download('l1');
+      await manager.downloadMock('t1');
+      expect(store.assets.has('/content/mock/t1.json')).toBe(true);
+
+      await manager.removeMock('t1');
+
+      expect(manager.statusOfMock('t1')).toBe('none');
+      expect(store.assets.has('/content/mock/t1.json')).toBe(false);
+      expect(store.assets.has(INDEX)).toBe(true); // bài học vẫn cần
+      expect(manager.statusOf('l1')).toBe('ready');
+    });
+
+    it('huỷ giữa chừng: không báo lỗi, dọn sạch, đề về "none"', async () => {
+      content.mockRefs['t1'] = [{ url: '/content/mock/a.json' }, { url: '/content/mock/b.json' }];
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => (release = resolve));
+      responder = async (url, init) => {
+        if (url.includes('b.json')) {
+          await gate;
+          init.signal?.throwIfAborted();
+        }
+        return json({ url });
+      };
+      const manager = await create();
+      const job = manager.downloadMock('t1');
+      await vi.waitFor(() => expect(fetched.length).toBe(2));
+      manager.cancelMock('t1');
+      release();
+      await job;
+      expect(manager.statusOfMock('t1')).toBe('none');
+      expect(manager.failureOfMock('t1')).toBeNull();
+      expect(store.assets.size).toBe(0);
+    });
+
+    it('đề tải ở phiên bản nội dung cũ → "outdated" (dùng chung cơ chế với bài học)', async () => {
+      await store.putPack({
+        id: 'mock:t1',
+        version: '0',
+        urls: ['/content/mock/t1.json'],
+        bytes: 10,
+        downloadedAt: 1,
+      });
+      await store.putAsset({
+        url: '/content/mock/t1.json',
+        contentType: 'application/json',
+        data: new ArrayBuffer(10),
+        version: '0',
+      });
+      const manager = await create();
+      expect(manager.statusOfMock('t1')).toBe('outdated');
+    });
   });
 });

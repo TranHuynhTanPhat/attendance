@@ -7,6 +7,8 @@ import {
   Body,
   Param,
   Query,
+  DefaultValuePipe,
+  ParseBoolPipe,
   UseGuards,
   ClassSerializerInterceptor,
   UseInterceptors,
@@ -14,18 +16,22 @@ import {
 import {
   ApiTags,
   ApiOperation,
+  ApiQuery,
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { PointsService } from './points.service';
 import { CreatePointDto } from './dto/create-point.dto';
+import { UpdatePointDto } from './dto/update-point.dto';
 import { CreateTopicDto } from './dto/create-topic.dto';
+import { UpdateTopicDto } from './dto/update-topic.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { User, UserRole } from '../users/user.entity';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { PointsQueryDto } from './dto/points-query.dto';
 
 @ApiTags('Points')
 @ApiBearerAuth()
@@ -38,9 +44,9 @@ export class PointsController {
   // ─── Topics ───────────────────────────────────────────────────────────────
 
   @Get('topics')
-  @ApiOperation({ summary: 'Danh sách tất cả topics' })
-  findAllTopics() {
-    return this.pointsService.findAllTopics();
+  @ApiOperation({ summary: 'Danh sách topics (phân trang, tìm theo tên)' })
+  findAllTopics(@Query() query: PaginationQueryDto) {
+    return this.pointsService.findAllTopics(query);
   }
 
   @Post('topics')
@@ -57,17 +63,27 @@ export class PointsController {
   @ApiOperation({ summary: '[Admin] Cập nhật topic' })
   @ApiResponse({ status: 404, description: 'Không tìm thấy topic' })
   @ApiResponse({ status: 409, description: 'Tên topic đã tồn tại' })
-  updateTopic(@Param('id') id: string, @Body() dto: Partial<CreateTopicDto>) {
+  updateTopic(@Param('id') id: string, @Body() dto: UpdateTopicDto) {
     return this.pointsService.updateTopic(id, dto);
   }
 
   @Delete('topics/:id')
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: '[Admin] Xóa topic' })
+  @ApiQuery({
+    name: 'force',
+    required: false,
+    description:
+      'true = xóa luôn buổi học/điểm số gắn với topic. Không có thì trả 409 kèm số lượng dữ liệu sẽ mất',
+  })
   @ApiResponse({ status: 200, description: 'Xóa thành công' })
   @ApiResponse({ status: 404, description: 'Không tìm thấy topic' })
-  removeTopic(@Param('id') id: string) {
-    return this.pointsService.removeTopic(id);
+  @ApiResponse({ status: 409, description: 'Topic còn dữ liệu liên quan' })
+  removeTopic(
+    @Param('id') id: string,
+    @Query('force', new DefaultValuePipe(false), ParseBoolPipe) force: boolean,
+  ) {
+    return this.pointsService.removeTopic(id, force);
   }
 
   // ─── Points ───────────────────────────────────────────────────────────────
@@ -80,8 +96,11 @@ export class PointsController {
 
   @Get('all')
   @Roles(UserRole.ADMIN)
-  @ApiOperation({ summary: '[Admin] Xem tất cả điểm của mọi user' })
-  findAll(@Query() query: PaginationQueryDto) {
+  @ApiOperation({
+    summary:
+      '[Admin] Xem điểm của mọi user (phân trang, tìm theo tên/email/topic, lọc theo lớp)',
+  })
+  findAll(@Query() query: PointsQueryDto) {
     return this.pointsService.findAll(query);
   }
 
@@ -98,7 +117,7 @@ export class PointsController {
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: '[Admin] Cập nhật điểm số' })
   @ApiResponse({ status: 404, description: 'Không tìm thấy điểm số' })
-  updatePoint(@Param('id') id: string, @Body() dto: Partial<CreatePointDto>) {
+  updatePoint(@Param('id') id: string, @Body() dto: UpdatePointDto) {
     return this.pointsService.updatePoint(id, dto);
   }
 

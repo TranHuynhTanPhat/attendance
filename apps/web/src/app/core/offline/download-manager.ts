@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { firstValueFrom } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
 import { ContentService } from '../content/content.service';
 import { CONTENT_VERSION } from '../content/content.version';
 import { ContentError } from '../content/content.validator';
@@ -24,6 +24,7 @@ class InvalidAssetError extends Error {}
 class NetworkDownError extends Error {}
 
 const packId = (lessonId: string) => `lesson:${lessonId}`;
+const mockPackId = (testId: string) => `mock:${testId}`;
 const without = <T>(record: Record<string, T>, key: string): Record<string, T> =>
   Object.fromEntries(Object.entries(record).filter(([k]) => k !== key));
 const withVersion = (url: string) => (isContentUrl(url) ? `${url}?v=${CONTENT_VERSION}` : url);
@@ -46,7 +47,8 @@ function classify(error: unknown): DownloadFailure {
 }
 
 /**
- * Quản lý gói ngoại tuyến theo BÀI. Mỗi gói = các file cần để học trọn bài không mạng (xem `lessonAssetRefs`),
+ * Quản lý gói ngoại tuyến theo BÀI (`lesson:{id}`) và theo ĐỀ THI THỬ (`mock:{id}`). Mỗi gói = các file cần để học trọn
+ * bài / làm trọn đề không mạng (xem `lessonAssetRefs`, `mockAssetRefs`),
  * lưu vào `OfflineStore` cùng một bản kê (`PackMeta`) — bản kê mới là nguồn sự thật cho trạng thái "đã tải".
  * Trạng thái: none · downloading · ready · outdated (nội dung đã đổi phiên bản kể từ lúc tải).
  * Đọc nội dung ngoại tuyến do `offlineContentInterceptor` lo; âm thanh do `audioSrc`.
@@ -93,11 +95,7 @@ export class DownloadManager {
   }
 
   statusOf(lessonId: string): PackStatus {
-    const id = packId(lessonId);
-    if (this.running()[id]) return 'downloading';
-    const pack = this.packs()[id];
-    if (!pack) return 'none';
-    return pack.version === CONTENT_VERSION ? 'ready' : 'outdated';
+    return this.statusById(packId(lessonId));
   }
 
   progressOf(lessonId: string): DownloadProgress | null {
@@ -110,6 +108,30 @@ export class DownloadManager {
 
   bytesOf(lessonId: string): number {
     return this.packs()[packId(lessonId)]?.bytes ?? 0;
+  }
+
+  // ── Đề thi thử: cùng cơ chế, gói `mock:{id}` ──
+  statusOfMock(testId: string): PackStatus {
+    return this.statusById(mockPackId(testId));
+  }
+
+  progressOfMock(testId: string): DownloadProgress | null {
+    return this.running()[mockPackId(testId)] ?? null;
+  }
+
+  failureOfMock(testId: string): DownloadFailure | null {
+    return this.failures()[mockPackId(testId)] ?? null;
+  }
+
+  bytesOfMock(testId: string): number {
+    return this.packs()[mockPackId(testId)]?.bytes ?? 0;
+  }
+
+  private statusById(id: string): PackStatus {
+    if (this.running()[id]) return 'downloading';
+    const pack = this.packs()[id];
+    if (!pack) return 'none';
+    return pack.version === CONTENT_VERSION ? 'ready' : 'outdated';
   }
 
   /** Trạng thái gộp của một cấp: đủ bài → ready; có bài đang tải → downloading; có bài cũ → outdated; còn lại none. */
@@ -127,23 +149,35 @@ export class DownloadManager {
    * hàng là no-op; huỷ bằng `cancel` (cả khi còn đang chờ).
    */
   download(lessonId: string): Promise<void> {
-    const id = packId(lessonId);
+    return this.enqueue(packId(lessonId), () => this.content.lessonAssets(lessonId));
+  }
+
+  /** Tải (hoặc cập nhật) một đề thi thử để làm được khi không có mạng. Cùng hàng đợi/cơ chế với `download`. */
+  downloadMock(testId: string): Promise<void> {
+    return this.enqueue(mockPackId(testId), () => this.content.mockTestAssets(testId));
+  }
+
+  private enqueue(id: string, assets: () => Observable<AssetRef[]>): Promise<void> {
     if (this.running()[id] || !this.isBrowser) return Promise.resolve();
     const controller = new AbortController();
     this.controllers.set(id, controller);
     this.setRunning(id, { done: 0, total: 0, bytes: 0 });
     this.setFailure(id, null);
-    const job = this.tail.then(() => this.run(lessonId, id, controller));
+    const job = this.tail.then(() => this.run(id, assets, controller));
     this.tail = job;
     return job;
   }
 
   /** Chạy một lần tải; KHÔNG bao giờ ném lỗi (lỗi được ghi vào `failures`) nên hàng đợi không bị kẹt. */
-  private async run(lessonId: string, id: string, controller: AbortController): Promise<void> {
+  private async run(
+    id: string,
+    assets: () => Observable<AssetRef[]>,
+    controller: AbortController,
+  ): Promise<void> {
     const added: string[] = [];
     try {
       controller.signal.throwIfAborted();
-      const refs = await firstValueFrom(this.content.lessonAssets(lessonId));
+      const refs = await firstValueFrom(assets());
       this.setRunning(id, { done: 0, total: refs.length, bytes: 0 });
       void this.requestPersistence();
 
@@ -180,6 +214,10 @@ export class DownloadManager {
     this.controllers.get(packId(lessonId))?.abort();
   }
 
+  cancelMock(testId: string): void {
+    this.controllers.get(mockPackId(testId))?.abort();
+  }
+
   /** Tải lần lượt mọi bài chưa sẵn sàng của một cấp; dừng ở bài đầu tiên lỗi hoặc bị huỷ. */
   async downloadLevel(lessons: readonly Pick<LessonSummary, 'id'>[]): Promise<void> {
     for (const lesson of lessons) {
@@ -194,7 +232,14 @@ export class DownloadManager {
   }
 
   async remove(lessonId: string): Promise<void> {
-    const id = packId(lessonId);
+    await this.removeById(packId(lessonId));
+  }
+
+  async removeMock(testId: string): Promise<void> {
+    await this.removeById(mockPackId(testId));
+  }
+
+  private async removeById(id: string): Promise<void> {
     const pack = this.packs()[id];
     if (!pack) return;
     await this.store.deletePack(id);

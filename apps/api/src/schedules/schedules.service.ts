@@ -5,14 +5,15 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import { Schedule } from './schedule.entity';
+import { Schedule, ScheduleMode } from './schedule.entity';
 import { CreateScheduleDto } from './dto/create-schedule.dto';
-import { Topic } from 'src/points/topic.entity';
+import { UpdateScheduleDto } from './dto/update-schedule.dto';
+import { Topic } from '../points/topic.entity';
 import { Class } from '../classes/class.entity';
 import { User, UserRole } from '../users/user.entity';
 import { Attendance } from '../attendance/attendance.entity';
 import { ClassesService } from '../classes/classes.service';
-import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { SchedulesQueryDto } from './dto/schedules-query.dto';
 import { PaginatedResult } from '../common/dto/paginated-result';
 
 @Injectable()
@@ -58,10 +59,10 @@ export class SchedulesService {
   }
 
   async findAll(
-    query: PaginationQueryDto,
+    query: SchedulesQueryDto,
     currentUser: User,
   ): Promise<PaginatedResult<Schedule>> {
-    const { page, limit, search } = query;
+    const { page, limit, search, classId } = query;
     const qb = this.scheduleRepository
       .createQueryBuilder('s')
       .leftJoinAndSelect('s.instructor', 'instructor')
@@ -77,6 +78,7 @@ export class SchedulesService {
         search: `%${search}%`,
       });
     }
+    if (classId) qb.andWhere('s.class_id = :classId', { classId });
     if (currentUser.role !== UserRole.ADMIN) {
       qb.innerJoin(
         'class_students',
@@ -96,11 +98,15 @@ export class SchedulesService {
     return schedule;
   }
 
-  async update(id: string, dto: Partial<CreateScheduleDto>): Promise<Schedule> {
+  async update(id: string, dto: UpdateScheduleDto): Promise<Schedule> {
     const { instructorID, topicId, classId, ...rest } = dto;
     const schedule = await this.findOne(id);
 
     Object.assign(schedule, rest);
+    // Cập nhật một phần: `@ValidateIf` của DTO không thấy được `mode` đang lưu, nên kiểm tra bất biến ở đây.
+    if (schedule.mode === ScheduleMode.ONLINE && !schedule.meetingLink) {
+      throw new BadRequestException('Buổi học online phải có link tham gia');
+    }
     if (instructorID) schedule.instructor = { id: instructorID } as User;
     if (topicId) {
       await this.findTopicById(topicId);

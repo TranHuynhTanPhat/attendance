@@ -3,9 +3,12 @@ import {
   ArrayNotEmpty,
   IsArray,
   IsDateString,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
+  Max,
+  Min,
 } from 'class-validator';
 
 export class CreateExamDto {
@@ -33,13 +36,32 @@ export class CreateExamDto {
   @IsString({ each: true })
   topicIds: string[];
 
-  @ApiPropertyOptional({ example: '2026-08-01T08:00:00.000Z' })
+  @ApiPropertyOptional({
+    example: 1,
+    default: 1,
+    description: 'Số lượt làm bài tối đa mỗi học sinh',
+  })
   @IsOptional()
-  @IsDateString()
-  openAt?: string;
+  @IsInt()
+  @Min(1)
+  @Max(10)
+  maxAttempts?: number;
 
-  @ApiPropertyOptional({ example: '2026-08-01T09:00:00.000Z' })
+  @ApiPropertyOptional({
+    example: '2026-08-01T08:00:00.000Z',
+    nullable: true,
+    description: 'null = không giới hạn (dùng khi sửa để xoá giới hạn)',
+  })
   @IsOptional()
   @IsDateString()
-  closeAt?: string;
+  openAt?: string | null;
+
+  @ApiPropertyOptional({
+    example: '2026-08-01T09:00:00.000Z',
+    nullable: true,
+    description: 'null = không giới hạn (dùng khi sửa để xoá giới hạn)',
+  })
+  @IsOptional()
+  @IsDateString()
+  closeAt?: string | null;
 }

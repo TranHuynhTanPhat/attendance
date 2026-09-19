@@ -1,0 +1,74 @@
+<section class="space-y-6">
+  <a
+    routerLink="/admin/exams"
+    class="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-brand-text"
+  >
+    <svg lucideArrowLeft [size]="16"></svg>
+    Quay lại danh sách đề
+  </a>
+
+  @if (loading() || error()) {
+    <app-state-block
+      [loading]="loading()"
+      [error]="error()"
+      loadingText="Đang tải chi tiết đề..."
+      (retry)="load()"
+    />
+  } @else if (exam(); as e) {
+    <header class="flex flex-wrap items-start justify-between gap-4">
+      <div class="min-w-0">
+        <h1 class="text-2xl font-semibold text-fg">{{ e.title }}</h1>
+        <p class="mt-1 text-sm text-fg-muted">
+          {{ e.class.name }}
+          @if (e.description) {
+            · {{ e.description }}
+          }
+        </p>
+        <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+          <app-badge tone="brand">{{ e.maxAttempts }} lượt làm bài</app-badge>
+          @if (e.openAt) {
+            <app-badge>Mở: {{ e.openAt | date: 'HH:mm dd/MM/yyyy' }}</app-badge>
+          }
+          @if (e.closeAt) {
+            <app-badge>Đóng: {{ e.closeAt | date: 'HH:mm dd/MM/yyyy' }}</app-badge>
+          }
+          @if (!e.openAt && !e.closeAt) {
+            <app-badge>Không giới hạn thời gian</app-badge>
+          }
+        </div>
+      </div>
+      <button appButton type="button" variant="secondary" (click)="openEdit()">
+        <svg lucidePencil [size]="16"></svg>
+        Sửa đề
+      </button>
+    </header>
+
+    <app-segmented
+      ariaLabel="Nội dung đề kiểm tra"
+      [options]="tabOptions"
+      [value]="tab()"
+      (valueChange)="tab.set($event)"
+    />
+
+    @switch (tab()) {
+      @case ('questions') {
+        <app-exam-questions-panel [exam]="e" (changed)="refresh()" />
+      }
+      @case ('attempts') {
+        <app-exam-attempts-panel [examId]="e.id" />
+      }
+      @case ('grading') {
+        <app-exam-grading-panel [examId]="e.id" />
+      }
+    }
+
+    <app-exam-form-modal
+      [open]="formOpen()"
+      [exam]="e"
+      [classes]="classes()"
+      [topics]="topics()"
+      (closed)="formOpen.set(false)"
+      (saved)="onSaved()"
+    />
+  }
+</section>

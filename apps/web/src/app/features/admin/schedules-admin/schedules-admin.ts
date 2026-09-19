@@ -88,9 +88,10 @@ export class SchedulesAdmin {
   readonly submitting = signal(false);
 
   constructor() {
-    this.pointsService.topics().subscribe((topics) => this.topics.set(topics));
-    this.usersService.list().subscribe((users) => this.users.set(users));
-    this.classesService.list({ limit: 100 }).subscribe((result) => this.classes.set(result.items));
+    this.pointsService.allTopics().subscribe((topics) => this.topics.set(topics));
+    // Người hướng dẫn là giáo viên (admin) — không cần tải cả danh sách học sinh vào ô chọn.
+    this.usersService.listAll('admin').subscribe((users) => this.users.set(users));
+    this.classesService.listAll().subscribe((classes) => this.classes.set(classes));
     this.load(1);
   }
 

@@ -6,7 +6,7 @@ import { Topic } from '../models/topic.model';
 import { Paginated, PaginationParams } from '../models/paginated.model';
 import { CreatePointRequest } from '../models/requests/create-point.request';
 import { CreateTopicRequest } from '../models/requests/create-topic.request';
-import { toPaginationParams } from '../utils/pagination.util';
+import { fetchAllPages, toPaginationParams } from '../utils/pagination.util';
 
 @Injectable({
   providedIn: 'root',
@@ -19,9 +19,14 @@ export class PointsService {
     return this.apiService.get<TopicPointGroup[]>('points');
   }
 
-  /** GET /points/topics */
-  public topics(): Observable<Topic[]> {
-    return this.apiService.get<Topic[]>('points/topics');
+  /** GET /points/topics — phân trang + tìm theo tên. */
+  public topics(params?: PaginationParams): Observable<Paginated<Topic>> {
+    return this.apiService.get<Paginated<Topic>>('points/topics', toPaginationParams(params));
+  }
+
+  /** Mọi topic (tải hết các trang) — dùng đổ ô chọn topic ở các form. */
+  public allTopics(): Observable<Topic[]> {
+    return fetchAllPages((page) => this.topics(page));
   }
 
   /** POST /points/topics — [Admin] */
@@ -34,13 +39,19 @@ export class PointsService {
     return this.apiService.put<Topic>(`points/topics/${id}`, dto);
   }
 
-  /** DELETE /points/topics/:id — [Admin]. Xóa topic sẽ xóa theo tầng lịch học/điểm số gắn với nó. */
-  public removeTopic(id: string): Observable<{ message: string }> {
-    return this.apiService.delete<{ message: string }>(`points/topics/${id}`);
+  /**
+   * DELETE /points/topics/:id — [Admin]. Còn buổi học/điểm số/đề gắn với topic thì backend trả 409 kèm `dependents`
+   * trừ khi `force` (khi đó xoá theo tầng lịch học/điểm số).
+   */
+  public removeTopic(id: string, force = false): Observable<{ message: string }> {
+    return this.apiService.delete<{ message: string }>(
+      `points/topics/${id}`,
+      toPaginationParams({ force: force ? 'true' : undefined }),
+    );
   }
 
-  /** GET /points/all — chỉ admin, hỗ trợ phân trang. */
-  public findAll(params?: PaginationParams): Observable<Paginated<Point>> {
+  /** GET /points/all — chỉ admin: phân trang, tìm theo tên/email/topic, lọc theo lớp. */
+  public findAll(params?: PaginationParams & { classId?: string }): Observable<Paginated<Point>> {
     return this.apiService.get<Paginated<Point>>('points/all', toPaginationParams(params));
   }
 

@@ -5,6 +5,7 @@ import {
   CreateDateColumn,
   ManyToOne,
   JoinColumn,
+  Unique,
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { Exam } from './exam.entity';
@@ -16,6 +17,12 @@ export enum ExamSubmissionStatus {
   GRADED = 'graded',
 }
 
+/** Một học sinh có thể có nhiều lượt cho một đề; mỗi lượt có số thứ tự riêng, không trùng. */
+@Unique('UQ_exam_submissions_exam_student_attempt', [
+  'exam',
+  'student',
+  'attemptNumber',
+])
 @Entity('exam_submissions')
 export class ExamSubmission {
   @ApiProperty()
@@ -31,6 +38,10 @@ export class ExamSubmission {
   @ManyToOne(() => User, { eager: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'student_id' })
   student: User;
+
+  @ApiProperty({ example: 1, description: 'Lượt làm thứ mấy (bắt đầu từ 1)' })
+  @Column({ name: 'attempt_number', type: 'int', default: 1 })
+  attemptNumber: number;
 
   @ApiProperty()
   @CreateDateColumn({ name: 'submitted_at' })

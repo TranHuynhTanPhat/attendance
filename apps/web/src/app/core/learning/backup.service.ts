@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { LearnerSettingsStore } from '../settings/learner-settings.store';
 import { ProgressStore } from './progress.store';
 import { SrsStore } from './srs/srs.store';
+import { LearningSnapshot } from './learning-snapshot';
 
 const FORMAT = 'attendx-learning-backup';
 const VERSION = 1;
@@ -33,18 +34,40 @@ export class LearnerBackupService {
   private readonly srs = inject(SrsStore);
   private readonly settings = inject(LearnerSettingsStore);
 
-  export(now: Date = new Date()): string {
-    const file: BackupFile = {
+  /** Chắc chắn ba store đang giữ dữ liệu của ĐÚNG tài khoản hiện tại (effect nạp lại của chúng có thể chưa chạy). */
+  ensureUser(): void {
+    this.settings.ensureUser();
+    this.progress.ensureUser();
+    this.srs.ensureUser();
+  }
+
+  /** Dữ liệu học hiện tại của tài khoản đang đăng nhập (đọc từ ba store). */
+  snapshot(): LearningSnapshot {
+    return {
+      settings: this.settings.snapshot(),
+      progress: this.progress.snapshot(),
+      srs: this.srs.snapshot(),
+    };
+  }
+
+  /** Thay TOÀN BỘ dữ liệu học bằng `snapshot` (trường còn thiếu được bù mặc định). */
+  apply(snapshot: LearningSnapshot): void {
+    this.settings.restore(snapshot.settings);
+    this.progress.restore(snapshot.progress);
+    this.srs.restore(snapshot.srs);
+  }
+
+  buildFile(snapshot: LearningSnapshot, now: Date = new Date()): BackupFile {
+    return {
       format: FORMAT,
       version: VERSION,
       exportedAt: now.toISOString(),
-      data: {
-        settings: this.settings.snapshot(),
-        progress: this.progress.snapshot(),
-        srs: this.srs.snapshot(),
-      },
+      data: { ...snapshot },
     };
-    return JSON.stringify(file, null, 2);
+  }
+
+  export(now: Date = new Date()): string {
+    return JSON.stringify(this.buildFile(this.snapshot(), now), null, 2);
   }
 
   /** Kiểm tra và giải mã file sao lưu; ném `BackupError` nếu không hợp lệ. Không ghi gì. */
@@ -73,9 +96,6 @@ export class LearnerBackupService {
 
   /** Nhập toàn bộ (thay thế dữ liệu hiện tại). Chỉ ghi sau khi mọi phần đã được kiểm tra hợp lệ. */
   import(text: string): void {
-    const { data } = this.parse(text);
-    this.settings.restore(data.settings as never);
-    this.progress.restore(data.progress as never);
-    this.srs.restore(data.srs as never);
+    this.apply(this.parse(text).data as unknown as LearningSnapshot);
   }
 }

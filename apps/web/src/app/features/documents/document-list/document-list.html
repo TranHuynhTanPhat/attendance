@@ -58,11 +58,11 @@
       loadingText="Đang tải tài liệu..."
       (retry)="load()"
     />
-  } @else if (!filtered().length) {
+  } @else if (!items().length) {
     <app-state-block [empty]="true" emptyText="Không có tài liệu nào khớp bộ lọc." />
   } @else {
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      @for (doc of filtered(); track doc.id) {
+      @for (doc of items(); track doc.id) {
         <a
           [href]="doc.url"
           target="_blank"
@@ -110,7 +110,7 @@
             }
           </div>
 
-          <p class="mt-3 text-xs text-slate-400">
+          <p class="mt-3 text-xs text-fg-subtle">
             Cập nhật {{ doc.updatedAt | date: 'dd/MM/yyyy' }}
             @if (doc.createdBy) {
               · {{ doc.createdBy.fullName }}

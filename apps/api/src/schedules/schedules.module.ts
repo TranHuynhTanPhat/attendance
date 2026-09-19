@@ -3,7 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Schedule } from './schedule.entity';
 import { SchedulesService } from './schedules.service';
 import { SchedulesController } from './schedules.controller';
-import { Topic } from 'src/points/topic.entity';
+import { Topic } from '../points/topic.entity';
 import { Class } from '../classes/class.entity';
 import { User } from '../users/user.entity';
 import { Attendance } from '../attendance/attendance.entity';

@@ -48,16 +48,10 @@ export class DocumentList {
   readonly total = signal(0);
   readonly page = signal(1);
   readonly keyword = signal('');
-  /** null = không lọc theo loại. Chỉ lọc trong trang hiện tại vì backend chưa hỗ trợ lọc theo type. */
+  /** null = không lọc theo loại. Lọc ở server nên tổng số/phân trang luôn đúng với bộ lọc. */
   readonly activeType = signal<DocumentType | null>(null);
 
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.total() / PAGE_SIZE)));
-
-  readonly filtered = computed(() => {
-    const type = this.activeType();
-    if (!type) return this.items();
-    return this.items().filter((doc) => doc.type === type);
-  });
 
   constructor() {
     this.load(1);
@@ -69,7 +63,12 @@ export class DocumentList {
     this.error.set(null);
 
     this.documentsService
-      .list({ page, limit: PAGE_SIZE, search: this.keyword().trim() || undefined })
+      .list({
+        page,
+        limit: PAGE_SIZE,
+        search: this.keyword().trim() || undefined,
+        type: this.activeType() ?? undefined,
+      })
       .subscribe({
         next: (result) => {
           this.items.set(result.items);
@@ -91,5 +90,6 @@ export class DocumentList {
 
   filterByType(type: DocumentType | null): void {
     this.activeType.set(type);
+    this.load(1);
   }
 }

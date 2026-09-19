@@ -1,79 +1,80 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { LucidePencil, LucidePlus, LucideTrash2 } from '@lucide/angular';
+import { LucidePencil, LucidePlus, LucideSearch, LucideTrash2, LucideX } from '@lucide/angular';
 import { PointsService } from '../../../core/services/points.service';
-import { UsersService } from '../../../core/services/users.service';
+import { ClassesService } from '../../../core/services/classes.service';
 import { Point } from '../../../core/models/point.model';
 import { Topic } from '../../../core/models/topic.model';
+import { Class } from '../../../core/models/class.model';
 import { User } from '../../../core/models/user.model';
 import { CreatePointRequest } from '../../../core/models/requests/create-point.request';
 import { StateBlock } from '../../../shared/ui/state-block/state-block';
 import { Pagination } from '../../../shared/ui/pagination/pagination';
 import { Modal } from '../../../shared/ui/modal/modal';
+import { UserPicker } from '../../../shared/ui/user-picker/user-picker';
+import { ConfirmService } from '../../../shared/ui/confirm-dialog/confirm.service';
 import { apiErrorMessage } from '../../../core/utils/http-error.util';
-
-const PAGE_SIZE = 10;
+import { pagedList } from '../../../core/utils/paged-list';
 
 const EMPTY_FORM: CreatePointRequest = { userId: '', topicId: '', score: 0, note: '' };
 
 @Component({
   selector: 'app-grading-admin',
-  imports: [DatePipe, StateBlock, Pagination, Modal, LucidePlus, LucidePencil, LucideTrash2],
+  imports: [
+    DatePipe,
+    StateBlock,
+    Pagination,
+    Modal,
+    UserPicker,
+    LucidePlus,
+    LucidePencil,
+    LucideTrash2,
+    LucideSearch,
+    LucideX,
+  ],
   templateUrl: './grading-admin.html',
   styleUrl: './grading-admin.css',
 })
 export class GradingAdmin {
   private readonly pointsService = inject(PointsService);
-  private readonly usersService = inject(UsersService);
+  private readonly classesService = inject(ClassesService);
+  private readonly confirm = inject(ConfirmService);
 
-  readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
-  readonly items = signal<Point[]>([]);
-  readonly total = signal(0);
-  readonly page = signal(1);
+  readonly list = pagedList<Point, { classId?: string }>({
+    fetch: (params) => this.pointsService.findAll(params),
+    errorText: 'Không tải được danh sách điểm số.',
+  });
 
   readonly topics = signal<Topic[]>([]);
-  readonly users = signal<User[]>([]);
-
-  readonly totalPages = computed(() => Math.max(1, Math.ceil(this.total() / PAGE_SIZE)));
+  readonly classes = signal<Class[]>([]);
 
   readonly modalOpen = signal(false);
   readonly editingId = signal<string | null>(null);
   readonly form = signal<CreatePointRequest>({ ...EMPTY_FORM });
+  /** Học viên đang được chọn cho form (hiện tên thay vì chỉ giữ id). */
+  readonly selectedUser = signal<Pick<User, 'id' | 'fullName' | 'email'> | null>(null);
   readonly formError = signal<string | null>(null);
   readonly submitting = signal(false);
 
   constructor() {
-    this.pointsService.topics().subscribe((topics) => this.topics.set(topics));
-    this.usersService.list().subscribe((users) => this.users.set(users));
-    this.load(1);
+    this.pointsService.allTopics().subscribe((topics) => this.topics.set(topics));
+    this.classesService.listAll().subscribe((classes) => this.classes.set(classes));
+    this.list.load(1);
   }
 
-  load(page: number = this.page()): void {
-    this.page.set(page);
-    this.loading.set(true);
-    this.error.set(null);
+  onKeywordInput(event: Event): void {
+    this.list.setKeyword((event.target as HTMLInputElement).value);
+  }
 
-    this.pointsService.findAll({ page, limit: PAGE_SIZE }).subscribe({
-      next: (result) => {
-        this.items.set(result.items);
-        this.total.set(result.total);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.error.set(apiErrorMessage(err, 'Không tải được danh sách điểm số.'));
-        this.loading.set(false);
-      },
-    });
+  onClassFilter(event: Event): void {
+    const classId = (event.target as HTMLSelectElement).value;
+    this.list.setFilters({ classId: classId || undefined });
   }
 
   openCreate(): void {
     this.editingId.set(null);
-    this.form.set({
-      ...EMPTY_FORM,
-      userId: this.users()[0]?.id ?? '',
-      topicId: this.topics()[0]?.id ?? '',
-    });
+    this.form.set({ ...EMPTY_FORM, topicId: this.topics()[0]?.id ?? '' });
+    this.selectedUser.set(null);
     this.formError.set(null);
     this.modalOpen.set(true);
   }
@@ -86,6 +87,7 @@ export class GradingAdmin {
       score: Number(point.score),
       note: point.note ?? '',
     });
+    this.selectedUser.set(point.user);
     this.formError.set(null);
     this.modalOpen.set(true);
   }
@@ -94,9 +96,14 @@ export class GradingAdmin {
     this.modalOpen.set(false);
   }
 
-  onUserChange(event: Event): void {
-    const userId = (event.target as HTMLSelectElement).value;
-    this.form.update((f) => ({ ...f, userId }));
+  onUserPicked(user: User): void {
+    this.selectedUser.set(user);
+    this.form.update((f) => ({ ...f, userId: user.id }));
+  }
+
+  clearUser(): void {
+    this.selectedUser.set(null);
+    this.form.update((f) => ({ ...f, userId: '' }));
   }
 
   onTopicChange(event: Event): void {
@@ -139,7 +146,7 @@ export class GradingAdmin {
       next: () => {
         this.submitting.set(false);
         this.modalOpen.set(false);
-        this.load(this.page());
+        this.list.reload();
       },
       error: (err) => {
         this.submitting.set(false);
@@ -148,16 +155,18 @@ export class GradingAdmin {
     });
   }
 
-  remove(point: Point): void {
-    if (!confirm(`Xóa điểm số của "${point.user.fullName}" ở topic "${point.topic.name}"?`)) return;
+  async remove(point: Point): Promise<void> {
+    const accepted = await this.confirm.ask({
+      title: 'Xóa điểm số?',
+      message: `Xóa điểm số của "${point.user.fullName}" ở topic "${point.topic.name}".`,
+      confirmLabel: 'Xóa',
+      tone: 'danger',
+    });
+    if (!accepted) return;
 
     this.pointsService.removePoint(point.id).subscribe({
-      next: () => {
-        const nextPage =
-          this.items().length === 1 && this.page() > 1 ? this.page() - 1 : this.page();
-        this.load(nextPage);
-      },
-      error: (err) => this.error.set(apiErrorMessage(err, 'Xóa điểm số thất bại.')),
+      next: () => this.list.reload(),
+      error: (err) => this.list.error.set(apiErrorMessage(err, 'Xóa điểm số thất bại.')),
     });
   }
 }

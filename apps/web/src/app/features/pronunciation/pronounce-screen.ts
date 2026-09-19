@@ -37,6 +37,7 @@ import { TonePinyin } from '../../shared/ui/learning/tone-pinyin';
 import { ProgressBar, ProgressTone } from '../../shared/ui/progress-bar/progress-bar';
 import { StateBlock } from '../../shared/ui/state-block/state-block';
 import { contentErrorMessage } from '../learn/shared/lesson-screen';
+import { CalibrationPanel } from './calibration-panel';
 import { RecordButton } from './record-button';
 import { ToneContourChart } from './tone-contour-chart';
 import { WaveCompare } from './wave-compare';
@@ -115,6 +116,7 @@ const VERDICT_CLASS: Record<Verdict, string> = {
     RecordButton,
     ToneContourChart,
     WaveCompare,
+    CalibrationPanel,
     LucideChevronRight,
     LucideCircleAlert,
     LucideCircleCheck,
@@ -135,7 +137,10 @@ export class PronounceScreen {
   private readonly audio = inject(AudioService);
   protected readonly i18n = inject(I18nService);
   protected readonly recorder = inject(RecorderService);
-  protected readonly lessonId = inject(ActivatedRoute).snapshot.paramMap.get('lessonId') ?? '';
+  private readonly route = inject(ActivatedRoute);
+  protected readonly lessonId = this.route.snapshot.paramMap.get('lessonId') ?? '';
+  /** `?debug=1`: hiện bảng hiệu chỉnh cho người soạn (số liệu thô + tải tệp thu). Người học bình thường không thấy. */
+  protected readonly calibration = this.route.snapshot.queryParamMap.get('debug') === '1';
 
   protected readonly verdictClass = VERDICT_CLASS;
   protected readonly loading = signal(true);
@@ -173,12 +178,12 @@ export class PronounceScreen {
     this.i18n.t('pron.seconds', { n: (this.recorder.elapsedMs() / 1000).toFixed(1) }),
   );
 
-  private readonly targets = computed(() => {
+  protected readonly targets = computed(() => {
     const word = this.word();
     if (!word) return [];
     return applySandhi(syllablesOf(word.pinyin).map((text) => ({ text, tone: toneOf(text) })));
   });
-  private readonly analysis = computed<Analysis | null>(() => {
+  protected readonly analysis = computed<Analysis | null>(() => {
     const recording = this.recorder.recording();
     const targets = this.targets();
     return recording && targets.length > 0 ? analyzeUtterance(recording.frames, targets) : null;

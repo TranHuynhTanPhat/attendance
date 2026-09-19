@@ -4,10 +4,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Not, Repository } from 'typeorm';
+import { LessThan, Not, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { User, UserRole } from './user.entity';
-import { UpdateUserDto } from 'src/auth/dto/update.dto';
+import { UpdateUserDto } from '../auth/dto/update.dto';
+import { CreateStudentDto } from './dto/create-student.dto';
+import { UsersQueryDto } from './dto/users-query.dto';
+import { generateTemporaryPassword } from './temporary-password';
+import { PaginatedResult } from '../common/dto/paginated-result';
 
 export interface CreateUserDto {
   fullName: string;
@@ -48,6 +52,18 @@ export class UsersService {
       role: UserRole.STUDENT,
     });
     return this.usersRepository.save(user);
+  }
+
+  /**
+   * Admin tạo tài khoản học sinh. Mật khẩu do hệ thống sinh và trả về đúng MỘT lần trong response — không lưu bản
+   * rõ, không ghi log, không gửi email (quyết định sản phẩm đã chốt).
+   */
+  async createStudent(
+    dto: CreateStudentDto,
+  ): Promise<{ user: User; temporaryPassword: string }> {
+    const temporaryPassword = generateTemporaryPassword();
+    const user = await this.create({ ...dto, password: temporaryPassword });
+    return { user, temporaryPassword };
   }
 
   async update({
@@ -129,13 +145,36 @@ export class UsersService {
     });
   }
 
+  /** Xoá token quên mật khẩu đã hết hạn (chỉ còn là rác trong DB). Trả về số dòng đã dọn. */
+  async clearExpiredResetTokens(now: Date = new Date()): Promise<number> {
+    const result = await this.usersRepository.update(
+      { resetPasswordExpiresAt: LessThan(now) },
+      { resetPasswordTokenHash: null, resetPasswordExpiresAt: null },
+    );
+    return result.affected ?? 0;
+  }
+
   async findById(id: string): Promise<User> {
     const user = await this.usersRepository.findOne({ where: { id } });
     if (!user) throw new NotFoundException('Không tìm thấy người dùng');
     return user;
   }
 
-  async findAll(): Promise<User[]> {
-    return this.usersRepository.find();
+  async findAll(query: UsersQueryDto): Promise<PaginatedResult<User>> {
+    const { page, limit, search, role } = query;
+    const qb = this.usersRepository
+      .createQueryBuilder('u')
+      .orderBy('u.fullName', 'ASC')
+      .addOrderBy('u.id', 'ASC')
+      .skip((page - 1) * limit)
+      .take(limit);
+    if (role) qb.andWhere('u.role = :role', { role });
+    if (search) {
+      qb.andWhere('(u.fullName ILIKE :search OR u.email ILIKE :search)', {
+        search: `%${search}%`,
+      });
+    }
+    const [items, total] = await qb.getManyAndCount();
+    return { items, total, page, limit };
   }
 }

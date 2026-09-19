@@ -1,16 +1,29 @@
 import { NestFactory, Reflector } from '@nestjs/core';
-import { ValidationPipe, ClassSerializerInterceptor } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import {
+  ValidationPipe,
+  ClassSerializerInterceptor,
+  Logger,
+} from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Mặc định Express chỉ nhận JSON ≤ 100 kB — không đủ cho tiến độ học (PUT /learning/state, tối đa 1 MB sau khi kiểm tra).
+  app.useBodyParser('json', { limit: '2mb' });
 
   // Global prefix
   app.setGlobalPrefix('api/v1');
 
   // CORS — CORS_ORIGIN là danh sách origin cách nhau bởi dấu phẩy; để trống thì giữ hành vi cũ (mở '*')
   const corsOrigin = process.env.CORS_ORIGIN;
+  if (!corsOrigin && process.env.NODE_ENV === 'production') {
+    new Logger('Bootstrap').warn(
+      "CORS_ORIGIN chưa được đặt: API đang mở CORS cho MỌI origin ('*'). Nên đặt danh sách origin của frontend.",
+    );
+  }
   app.enableCors({
     origin: corsOrigin
       ? corsOrigin.split(',').map((origin) => origin.trim())
@@ -44,7 +57,13 @@ async function bootstrap() {
     .addTag('Attendance', 'Điểm danh')
     .addTag('Points', 'Điểm số theo topic')
     .addTag('Schedules', 'Lịch học')
+    .addTag('Classes', 'Lớp học và học sinh của lớp')
+    .addTag(
+      'Exams',
+      'Đề kiểm tra: nhiều lượt làm bài, chấm điểm, nhập câu hỏi hàng loạt',
+    )
     .addTag('Documents', 'Tài liệu học tập')
+    .addTag('Learning', 'Đồng bộ tiến độ học tiếng Trung giữa các thiết bị')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

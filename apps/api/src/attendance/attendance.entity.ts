@@ -5,6 +5,7 @@ import {
   CreateDateColumn,
   ManyToOne,
   JoinColumn,
+  Unique,
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { User } from '../users/user.entity';
@@ -16,6 +17,11 @@ export enum AttendanceStatus {
   LATE = 'late',
 }
 
+/**
+ * Một học sinh chỉ có một bản ghi cho một buổi học. Chống trùng ở DB (không chỉ ở service) vì `checkIn` và cron
+ * quét vắng mặt có thể chạy đồng thời. `schedule_id` NULL (buổi học đã bị xoá) không bị coi là trùng nhau.
+ */
+@Unique('UQ_attendances_user_schedule', ['user', 'schedule'])
 @Entity('attendances')
 export class Attendance {
   @ApiProperty()

@@ -1,4 +1,11 @@
-import { addDaysToKey, dayKey, todayIso, toHhMm } from './date.util';
+import {
+  addDaysToKey,
+  dayKey,
+  fromDatetimeLocal,
+  toDatetimeLocal,
+  todayIso,
+  toHhMm,
+} from './date.util';
 
 describe('date.util', () => {
   it('dayKey theo giờ ĐỊA PHƯƠNG, không lệch sang ngày UTC', () => {
@@ -23,5 +30,22 @@ describe('date.util', () => {
   it('toHhMm cắt giây', () => {
     expect(toHhMm('08:00:00')).toBe('08:00');
     expect(toHhMm(null)).toBe('');
+  });
+});
+
+describe('datetime-local', () => {
+  it('khứ hồi: ISO → ô nhập → ISO giữ nguyên tới phút (theo giờ địa phương)', () => {
+    const iso = new Date(2026, 8, 19, 14, 30).toISOString();
+    const local = toDatetimeLocal(iso);
+    expect(local).toBe('2026-09-19T14:30');
+    expect(fromDatetimeLocal(local)).toBe(iso);
+  });
+
+  it('rỗng/không hợp lệ → chuỗi rỗng hoặc null, không ném lỗi', () => {
+    expect(toDatetimeLocal(null)).toBe('');
+    expect(toDatetimeLocal(undefined)).toBe('');
+    expect(toDatetimeLocal('không phải ngày')).toBe('');
+    expect(fromDatetimeLocal('')).toBeNull();
+    expect(fromDatetimeLocal('xxx')).toBeNull();
   });
 });

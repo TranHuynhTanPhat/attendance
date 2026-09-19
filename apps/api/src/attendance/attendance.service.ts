@@ -16,6 +16,7 @@ import { Schedule, ScheduleMode } from '../schedules/schedule.entity';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 import { PaginatedResult } from '../common/dto/paginated-result';
 import { combineDateTime } from './attendance-time.util';
+import { isUniqueViolation } from '../common/utils/pg-error.util';
 
 const LATE_GRACE_MINUTES = 5;
 
@@ -80,7 +81,17 @@ export class AttendanceService {
       status,
       note: dto.note,
     });
-    return this.attendanceRepository.save(attendance);
+    try {
+      return await this.attendanceRepository.save(attendance);
+    } catch (error) {
+      // Hai request đồng thời cùng qua được kiểm tra `existing` — UNIQUE ở DB chặn bản thứ hai.
+      if (isUniqueViolation(error)) {
+        throw new ConflictException(
+          `Bạn đã điểm danh buổi "${schedule.title}" rồi`,
+        );
+      }
+      throw error;
+    }
   }
 
   async createManual(dto: ManualAttendanceDto): Promise<Attendance> {
@@ -109,7 +120,16 @@ export class AttendanceService {
       status: dto.status,
       note: dto.note,
     });
-    return this.attendanceRepository.save(attendance);
+    try {
+      return await this.attendanceRepository.save(attendance);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException(
+          `Học sinh đã có bản ghi điểm danh cho buổi "${schedule.title}" rồi`,
+        );
+      }
+      throw error;
+    }
   }
 
   async update(id: string, dto: UpdateAttendanceDto): Promise<Attendance> {

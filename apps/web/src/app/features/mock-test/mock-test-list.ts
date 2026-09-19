@@ -11,13 +11,23 @@ import { CLOCK } from '../../core/utils/clock';
 import { Badge } from '../../shared/ui/badge/badge';
 import { Button } from '../../shared/ui/button/button';
 import { HskBadge } from '../../shared/ui/hsk-badge/hsk-badge';
+import { DownloadButton } from '../../shared/ui/offline/download-button';
 import { StateBlock } from '../../shared/ui/state-block/state-block';
 import { contentErrorMessage } from '../learn/shared/lesson-screen';
 
 /** Danh sách đề thi thử: thời lượng, số câu, các kỹ năng, điểm cao nhất, và nhắc bài đang làm dở. */
 @Component({
   selector: 'app-mock-test-list',
-  imports: [RouterLink, Button, Badge, HskBadge, StateBlock, LucideClock, LucideListChecks],
+  imports: [
+    RouterLink,
+    Button,
+    Badge,
+    HskBadge,
+    StateBlock,
+    DownloadButton,
+    LucideClock,
+    LucideListChecks,
+  ],
   templateUrl: './mock-test-list.html',
 })
 export class MockTestList {

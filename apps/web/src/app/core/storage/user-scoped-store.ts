@@ -52,6 +52,11 @@ export abstract class UserScopedStore<T> {
     this.state.set(this.withDefaults(value));
   }
 
+  /** Bản công khai của `syncUser`: bộ đồng bộ gọi trước khi đọc để chắc chắn đang cầm dữ liệu của ĐÚNG tài khoản. */
+  ensureUser(): void {
+    this.syncUser();
+  }
+
   /**
    * Nạp lại nếu tài khoản đăng nhập đã đổi so với lần nạp trước. Effect gọi hàm này bất đồng bộ; guard
    * và code đọc-ngay-sau-đăng-nhập nên gọi trực tiếp để không đọc phải dữ liệu của tài khoản cũ.

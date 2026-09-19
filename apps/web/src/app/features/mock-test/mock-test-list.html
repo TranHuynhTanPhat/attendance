@@ -48,10 +48,11 @@
           </p>
         }
 
-        <div class="mt-4">
+        <div class="mt-4 flex flex-wrap items-start gap-3">
           <a appButton [routerLink]="['/mock-tests', test.id, 'take']">
             {{ left ? i18n.t('mock.resume', { time: left }) : i18n.t('mock.start') }}
           </a>
+          <app-download-button variant="full" [mockId]="test.id" [subject]="i18n.loc(test.title)" />
         </div>
       </li>
     }

@@ -13,7 +13,7 @@ import {
 import { Lesson, LessonSummary, LevelSummary, Word } from '../models/learning/content.model';
 import { HskBand } from '../models/learning/hsk.model';
 import { MockTest, MockTestSummary } from '../models/learning/mock-test.model';
-import { AssetRef, lessonAssetRefs } from '../offline/asset-refs';
+import { AssetRef, lessonAssetRefs, mockAssetRefs } from '../offline/asset-refs';
 import { isNetworkDown } from '../offline/network-errors';
 import { ContentService } from './content.service';
 import { CONTENT_VERSION } from './content.version';
@@ -138,6 +138,17 @@ export class StaticContentService extends ContentService {
             );
           }),
         );
+      }),
+    );
+  }
+
+  mockTestAssets(testId: string): Observable<AssetRef[]> {
+    return this.index$.pipe(
+      switchMap((index) => {
+        const summary = index.mockTests.find((t) => t.id === testId);
+        if (!summary)
+          return throwError(() => new ContentError(`Không tìm thấy đề thi "${testId}".`));
+        return this.mockTest(testId).pipe(map((test) => mockAssetRefs(summary, test)));
       }),
     );
   }

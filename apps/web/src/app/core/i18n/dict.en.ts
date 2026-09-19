@@ -40,6 +40,7 @@ export const en: Record<I18nKey, string> = {
   'nav.admin.documents': 'Manage documents',
   'nav.admin.topics': 'Manage topics',
   'nav.admin.grading': 'Grading',
+  'nav.admin.users': 'Manage users',
   'nav.admin.classes': 'Manage classes',
   'nav.admin.exams': 'Manage exams',
 
@@ -381,9 +382,22 @@ export const en: Record<I18nKey, string> = {
   'mock.result.missing': 'This result could not be found.',
   'mock.result.yourAnswer': 'Your answer: {answer}',
   'mock.result.blank': 'Left blank',
+  'sync.title': 'Progress sync',
+  'sync.hint':
+    'Save your progress, review cards and study settings to your account so you can learn on several devices. When two devices study at once the data is merged — neither loses progress.',
+  'sync.toggle': 'Sync with account',
+  'sync.now': 'Sync now',
+  'sync.status.off': 'Off — progress stays on this device only.',
+  'sync.status.idle': 'Synced',
+  'sync.status.syncing': 'Syncing…',
+  'sync.status.offline': 'Offline — will sync automatically when back online.',
+  'sync.status.error': 'Could not sync.',
+  'sync.last': 'last {time}',
+  'sync.importNote':
+    'Progress imported from a file is MERGED with the copy on your account at the next sync (it does not overwrite).',
   'settings.data': 'Learning data',
   'settings.data.hint':
-    'Your progress is stored on this device only. Export it to a file to back it up or move it to another device.',
+    'Your progress is stored on this device (and on your account when sync above is on). Export it to a file for a separate backup.',
   'settings.export': 'Export progress',
   'settings.import': 'Import progress',
   'settings.import.confirmTitle': 'Import progress from file?',
@@ -471,6 +485,8 @@ export const en: Record<I18nKey, string> = {
   'offline.dl.failed.storage': 'The device is out of storage. Free some space and try again.',
   'offline.dl.failed.invalid': 'The lesson content is broken or missing. Please try again later.',
   'offline.dl.removeTitle': 'Remove the download?',
+  'offline.mock.removeMessage':
+    'This mock test will not be available offline until you download it again. Your previous results are kept.',
   'offline.dl.removeMessage':
     'This lesson will not be available offline until you download it again. Your progress is not lost.',
   'offline.dl.remove.confirm': 'Remove',
@@ -484,8 +500,9 @@ export const en: Record<I18nKey, string> = {
   'offline.settings.title': 'Offline learning',
   'offline.settings.desc':
     'Downloaded lessons work without a network; your progress is always saved on this device.',
-  'offline.settings.summary': '{n} lessons downloaded · {size}',
-  'offline.settings.none': 'Nothing downloaded yet. Open a lesson or the Path to download.',
+  'offline.settings.summary': '{n} items downloaded · {size}',
+  'offline.settings.none':
+    'Nothing downloaded yet. Open a lesson, the Path or Mock tests to download.',
   'offline.settings.removeAll': 'Remove all downloads',
   'offline.settings.removeAllMessage':
     'All downloaded lessons will be removed from this device. Your progress is not lost.',

@@ -1,0 +1,207 @@
+<section class="space-y-6">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-fg">Quản lý người dùng</h1>
+      <p class="mt-1 text-sm text-fg-muted">Tổng cộng {{ list.total() }} người dùng.</p>
+    </div>
+    <button appButton type="button" (click)="openCreate()">
+      <svg lucideUserPlus [size]="18"></svg>
+      Tạo tài khoản học sinh
+    </button>
+  </header>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <div class="relative w-full max-w-md">
+      <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle">
+        <svg lucideSearch [size]="18"></svg>
+      </span>
+      <input
+        type="search"
+        aria-label="Tìm người dùng theo tên hoặc email"
+        [value]="list.keyword()"
+        (input)="onKeywordInput($event)"
+        placeholder="Tìm theo tên hoặc email..."
+        class="w-full rounded-lg border border-line bg-surface py-2.5 pl-10 pr-4 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-brand"
+      />
+    </div>
+    <app-segmented
+      ariaLabel="Lọc theo vai trò"
+      [options]="roleOptions"
+      [value]="roleFilter()"
+      (valueChange)="setRole($event)"
+    />
+  </div>
+
+  @if (list.loading() || list.error()) {
+    <app-state-block
+      [loading]="list.loading()"
+      [error]="list.error()"
+      loadingText="Đang tải danh sách người dùng..."
+      (retry)="list.reload()"
+    />
+  } @else if (!list.items().length) {
+    <app-state-block
+      [empty]="true"
+      [emptyText]="
+        list.keyword() || roleFilter() !== 'all'
+          ? 'Không có người dùng phù hợp.'
+          : 'Chưa có người dùng nào.'
+      "
+    />
+  } @else {
+    <div class="overflow-x-auto rounded-xl border border-line bg-surface">
+      <table class="w-full min-w-160 text-left text-sm">
+        <thead class="border-b border-line text-xs uppercase text-fg-muted">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-medium">Họ tên</th>
+            <th scope="col" class="px-4 py-3 font-medium">Email</th>
+            <th scope="col" class="px-4 py-3 font-medium">Điện thoại</th>
+            <th scope="col" class="px-4 py-3 font-medium">Vai trò</th>
+            <th scope="col" class="px-4 py-3 font-medium">Ngày tạo</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          @for (user of list.items(); track user.id) {
+            <tr class="hover:bg-surface-muted">
+              <td class="px-4 py-3 text-fg">{{ user.fullName }}</td>
+              <td class="px-4 py-3 text-fg-muted">{{ user.email }}</td>
+              <td class="px-4 py-3 text-fg-muted">{{ user.phone || '—' }}</td>
+              <td class="px-4 py-3">
+                <app-badge [tone]="user.role === 'admin' ? 'brand' : 'neutral'">{{
+                  roleLabel(user.role)
+                }}</app-badge>
+              </td>
+              <td class="px-4 py-3 text-fg-muted">{{ user.createdAt | date: 'dd/MM/yyyy' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination
+      [page]="list.page()"
+      [totalPages]="list.totalPages()"
+      (pageChange)="list.load($event)"
+    />
+  }
+</section>
+
+<app-modal
+  [open]="modalOpen()"
+  [title]="created() ? 'Đã tạo tài khoản' : 'Tạo tài khoản học sinh'"
+  (closed)="closeModal()"
+>
+  @if (created(); as credentials) {
+    <div class="space-y-4">
+      <p class="text-sm text-fg-muted">
+        Tài khoản của <strong class="text-fg">{{ credentials.fullName }}</strong> đã được tạo. Gửi
+        thông tin đăng nhập bên dưới cho học sinh và nhắc đổi mật khẩu sau lần đăng nhập đầu tiên.
+      </p>
+
+      <dl class="space-y-3 rounded-lg border border-line bg-surface-muted p-4 text-sm">
+        <div>
+          <dt class="text-xs uppercase text-fg-muted">Email đăng nhập</dt>
+          <dd class="mt-0.5 break-all text-fg">{{ credentials.email }}</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase text-fg-muted">Mật khẩu tạm</dt>
+          <dd class="mt-0.5 flex items-center justify-between gap-3">
+            <code class="select-all break-all font-mono text-base text-fg">{{
+              credentials.temporaryPassword
+            }}</code>
+            <button appButton type="button" variant="secondary" size="sm" (click)="copyPassword()">
+              @if (copied()) {
+                <svg lucideCheck [size]="16"></svg>
+                Đã sao chép
+              } @else {
+                <svg lucideCopy [size]="16"></svg>
+                Sao chép
+              }
+            </button>
+          </dd>
+        </div>
+      </dl>
+
+      @if (copyFailed()) {
+        <p class="text-sm text-danger" role="alert">
+          Trình duyệt không cho sao chép tự động — hãy chọn mật khẩu ở trên và chép tay.
+        </p>
+      }
+
+      <div
+        class="rounded-lg border border-warn-line bg-warn-soft p-3 text-sm text-warn"
+        role="note"
+      >
+        Mật khẩu này chỉ hiển thị <strong>một lần</strong>. Đóng hộp thoại là không xem lại được —
+        hãy lưu lại trước khi đóng.
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button appButton type="button" (click)="closeModal()">Đã lưu, đóng</button>
+      </div>
+    </div>
+  } @else {
+    <form (submit)="$event.preventDefault(); submit()" class="space-y-4">
+      <div>
+        <label for="student-full-name" class="mb-1.5 block text-sm text-fg">Họ và tên</label>
+        <input
+          id="student-full-name"
+          type="text"
+          autocomplete="off"
+          [value]="form().fullName"
+          (input)="onFieldInput('fullName', $event)"
+          class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand"
+        />
+      </div>
+
+      <div>
+        <label for="student-email" class="mb-1.5 block text-sm text-fg">Email</label>
+        <input
+          id="student-email"
+          type="email"
+          autocomplete="off"
+          [value]="form().email"
+          (input)="onFieldInput('email', $event)"
+          class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand"
+        />
+      </div>
+
+      <div>
+        <label for="student-phone" class="mb-1.5 block text-sm text-fg">
+          Số điện thoại <span class="text-fg-subtle">(tuỳ chọn)</span>
+        </label>
+        <input
+          id="student-phone"
+          type="tel"
+          autocomplete="off"
+          [value]="form().phone"
+          (input)="onFieldInput('phone', $event)"
+          class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand"
+        />
+      </div>
+
+      <p class="text-xs text-fg-muted">
+        Hệ thống tự sinh mật khẩu tạm và hiển thị một lần sau khi tạo. Tài khoản luôn là học sinh.
+      </p>
+
+      @if (formError()) {
+        <div
+          class="rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger"
+          role="alert"
+        >
+          {{ formError() }}
+        </div>
+      }
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button appButton type="button" variant="secondary" (click)="closeModal()">Hủy</button>
+        <button appButton type="submit" [disabled]="submitting()">
+          @if (submitting()) {
+            Đang tạo...
+          } @else {
+            Tạo tài khoản
+          }
+        </button>
+      </div>
+    </form>
+  }
+</app-modal>

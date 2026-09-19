@@ -2,11 +2,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ContentIndex, Lesson, WordsFile } from '../models/learning/content.model';
+import { MockTest } from '../models/learning/mock-test.model';
 import {
   collectAudioUrls,
   contentKey,
   isContentUrl,
   lessonAssetRefs,
+  mockAssetRefs,
   strokePath,
 } from './asset-refs';
 
@@ -97,5 +99,37 @@ describe('lessonAssetRefs (nội dung mẫu thật)', () => {
     expect(out.find((r) => r.url.includes('nihao.mp3'))).toEqual({
       url: 'https://cdn.example.com/nihao.mp3?sig=abc',
     });
+  });
+});
+
+describe('mockAssetRefs (đề thi thử mẫu thật)', () => {
+  const index = read<ContentIndex>('index.json');
+  const summary = index.mockTests[0];
+  const test = read<MockTest>(summary.file);
+  const refs = mockAssetRefs(summary, test);
+
+  it('có mục lục và file đề — đều BẮT BUỘC; câu hỏi nằm trong file đề nên không cần từ vựng/nét chữ', () => {
+    expect(refs.map((r) => r.url)).toEqual(['/content/index.json', `/content/${summary.file}`]);
+    expect(refs.every((r) => !r.optional)).toBe(true);
+  });
+
+  it('MỌI file bắt buộc đều thật sự tồn tại trên đĩa (không tải ra 404)', () => {
+    for (const ref of refs) {
+      expect(existsSync(join(dir, ref.url.replace('/content/', ''))), ref.url).toBe(true);
+    }
+  });
+
+  it('câu nghe có audio.url thật thì file âm thanh BẮT BUỘC (đề báo "sẵn sàng" mà thiếu tiếng là sai)', () => {
+    const withAudio = structuredClone(test);
+    const listening = withAudio.sections
+      .flatMap((s) => s.questions)
+      .find((q) => q.type === 'listen');
+    expect(listening, 'đề mẫu có câu nghe').toBeTruthy();
+    if (listening?.type === 'listen')
+      listening.audio = { url: '/content/audio/q1.mp3', slowUrl: '/content/audio/q1-slow.mp3' };
+    const out = mockAssetRefs(summary, withAudio);
+    expect(out).toContainEqual({ url: '/content/audio/q1.mp3' });
+    expect(out).toContainEqual({ url: '/content/audio/q1-slow.mp3' });
+    expect(out.filter((r) => r.url.includes('audio')).every((r) => !r.optional)).toBe(true);
   });
 });

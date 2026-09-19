@@ -1,42 +1,78 @@
 <section class="space-y-6">
   <header>
-    <h1 class="text-2xl font-semibold text-slate-800">Đề kiểm tra</h1>
-    <p class="mt-1 text-sm text-slate-500">Danh sách đề kiểm tra của các lớp bạn đang tham gia.</p>
+    <h1 class="text-2xl font-semibold text-fg">Đề kiểm tra</h1>
+    <p class="mt-1 text-sm text-fg-muted">Danh sách đề kiểm tra của các lớp bạn đang tham gia.</p>
   </header>
 
-  @if (loading() || error()) {
-    <app-state-block
-      [loading]="loading()"
-      [error]="error()"
-      loadingText="Đang tải đề kiểm tra..."
-      (retry)="load()"
+  <div class="relative w-full max-w-md">
+    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle">
+      <svg lucideSearch [size]="18"></svg>
+    </span>
+    <input
+      type="search"
+      aria-label="Tìm đề kiểm tra theo tiêu đề"
+      [value]="list.keyword()"
+      (input)="onKeywordInput($event)"
+      placeholder="Tìm theo tiêu đề..."
+      class="w-full rounded-lg border border-line bg-surface py-2.5 pl-10 pr-4 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-brand"
     />
-  } @else if (!exams().length) {
-    <app-state-block [empty]="true" emptyText="Chưa có đề kiểm tra nào." />
+  </div>
+
+  @if (list.loading() || list.error()) {
+    <app-state-block
+      [loading]="list.loading()"
+      [error]="list.error()"
+      loadingText="Đang tải đề kiểm tra..."
+      (retry)="list.reload()"
+    />
+  } @else if (!list.items().length) {
+    <app-state-block
+      [empty]="true"
+      [emptyText]="list.keyword() ? 'Không có đề phù hợp.' : 'Chưa có đề kiểm tra nào.'"
+    />
   } @else {
     <div class="space-y-3">
-      @for (exam of exams(); track exam.id) {
+      @for (exam of list.items(); track exam.id) {
+        @let status = statusOf(exam);
         <a
           [routerLink]="['/exams', exam.id]"
-          class="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-surface p-4 transition-colors hover:border-slate-300"
+          class="flex items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-line-strong"
         >
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+          <div class="flex min-w-0 items-center gap-3">
+            <span
+              class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand-text"
+            >
               <svg lucideFileQuestionMark [size]="18"></svg>
             </span>
             <div class="min-w-0">
-              <p class="truncate text-base text-slate-800">{{ exam.title }}</p>
-              <p class="mt-0.5 truncate text-xs text-slate-500">{{ exam.class.name }}</p>
+              <p class="truncate text-base text-fg">{{ exam.title }}</p>
+              <p class="mt-0.5 truncate text-xs text-fg-muted">{{ exam.class.name }}</p>
+              @for (line of details(exam); track line) {
+                <p class="mt-0.5 text-xs text-fg-subtle">{{ line }}</p>
+              }
+              @if (exam.availability === 'not_open' && exam.openAt) {
+                <p class="mt-0.5 text-xs text-fg-subtle">
+                  Mở lúc {{ exam.openAt | date: 'HH:mm dd/MM/yyyy' }}
+                </p>
+              }
+              @if (exam.availability === 'open' && exam.closeAt) {
+                <p class="mt-0.5 text-xs text-fg-subtle">
+                  Đóng lúc {{ exam.closeAt | date: 'HH:mm dd/MM/yyyy' }}
+                </p>
+              }
             </div>
           </div>
           <div class="flex shrink-0 items-center gap-3">
-            <span class="rounded-full border px-2.5 py-1 text-xs" [class]="statusClass(exam)">
-              {{ statusLabel(exam) }}
-            </span>
-            <svg lucideChevronRight [size]="18" class="text-slate-400"></svg>
+            <app-badge [tone]="status.tone">{{ status.label }}</app-badge>
+            <svg lucideChevronRight [size]="18" class="text-fg-subtle"></svg>
           </div>
         </a>
       }
     </div>
+    <app-pagination
+      [page]="list.page()"
+      [totalPages]="list.totalPages()"
+      (pageChange)="list.load($event)"
+    />
   }
 </section>

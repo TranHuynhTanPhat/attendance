@@ -17,3 +17,18 @@ export function apiErrorMessage(
   }
   return fallback;
 }
+
+/** Trạng thái HTTP của lỗi (0/undefined nếu không phải HttpErrorResponse). */
+export function apiErrorStatus(error: unknown): number | undefined {
+  return (error as { status?: number } | null)?.status;
+}
+
+/**
+ * Số bản ghi phụ thuộc mà backend báo kèm lỗi 409 khi xoá lớp/topic còn dữ liệu (`{ dependents: { schedules: 3 } }`).
+ * null nếu lỗi không có phần này.
+ */
+export function apiErrorDependents(error: unknown): Record<string, number> | null {
+  const dependents = (error as { error?: { dependents?: unknown } } | null)?.error?.dependents;
+  if (!dependents || typeof dependents !== 'object') return null;
+  return dependents as Record<string, number>;
+}

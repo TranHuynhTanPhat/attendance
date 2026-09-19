@@ -95,8 +95,8 @@
 >
   <form (submit)="$event.preventDefault(); submit()" class="space-y-4">
     <div>
-      <label class="block mb-1.5 text-sm text-slate-700">Tiêu đề</label>
-      <input
+      <label for="document-tieu-de" class="block mb-1.5 text-sm text-slate-700">Tiêu đề</label>
+      <input id="document-tieu-de"
         type="text"
         [value]="form().title"
         (input)="onFieldInput('title', $event)"
@@ -105,8 +105,8 @@
     </div>
 
     <div>
-      <label class="block mb-1.5 text-sm text-slate-700">Mô tả</label>
-      <input
+      <label for="document-mo-ta" class="block mb-1.5 text-sm text-slate-700">Mô tả</label>
+      <input id="document-mo-ta"
         type="text"
         [value]="form().description"
         (input)="onFieldInput('description', $event)"
@@ -115,8 +115,8 @@
     </div>
 
     <div>
-      <label class="block mb-1.5 text-sm text-slate-700">URL</label>
-      <input
+      <label for="document-url" class="block mb-1.5 text-sm text-slate-700">URL</label>
+      <input id="document-url"
         type="url"
         [value]="form().url"
         (input)="onFieldInput('url', $event)"
@@ -127,8 +127,8 @@
 
     <div class="grid grid-cols-2 gap-3">
       <div>
-        <label class="block mb-1.5 text-sm text-slate-700">Loại</label>
-        <select
+        <label for="document-loai" class="block mb-1.5 text-sm text-slate-700">Loại</label>
+        <select id="document-loai"
           [value]="form().type"
           (change)="onFieldInput('type', $event)"
           class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -139,8 +139,8 @@
         </select>
       </div>
       <div>
-        <label class="block mb-1.5 text-sm text-slate-700">Chủ đề (tự do)</label>
-        <input
+        <label for="document-chu-de" class="block mb-1.5 text-sm text-slate-700">Chủ đề (tự do)</label>
+        <input id="document-chu-de"
           type="text"
           [value]="form().topic"
           (input)="onFieldInput('topic', $event)"
