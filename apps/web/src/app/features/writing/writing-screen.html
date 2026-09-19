@@ -1,0 +1,25 @@
+<app-state-block
+  [loading]="loading()"
+  [error]="error()"
+  [empty]="!loading() && !error() && chars().length === 0"
+  [emptyText]="i18n.t('writing.noChars')"
+  [loadingText]="i18n.t('common.loading')"
+  (retry)="load()"
+/>
+
+@if (chars().length > 0) {
+  <div class="space-y-6">
+    @for (char of currentList(); track char) {
+      <app-writing-pad [char]="char" (completed)="onCompleted($event)" />
+    }
+
+    <div class="mx-auto max-w-sm">
+      <button appButton type="button" size="lg" [block]="true" [disabled]="!canAdvance()" (click)="next()">
+        {{ isLast() ? i18n.t('writing.finish') : i18n.t('writing.next') }}
+      </button>
+      @if (!canAdvance()) {
+        <p class="mt-2 text-center text-xs text-fg-subtle">{{ i18n.t('writing.finishFirst') }}</p>
+      }
+    </div>
+  </div>
+}

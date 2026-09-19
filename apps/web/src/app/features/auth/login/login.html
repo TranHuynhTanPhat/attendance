@@ -21,45 +21,45 @@
                     <div class="w-16 h-16 bg-white/25 backdrop-blur-sm rounded-full"></div>
                 </div>
                 <div class="text-center text-white">
-                    <h2 class="text-3xl mb-2">Quản lý điểm danh dễ dàng</h2>
-                    <p class="text-blue-100">Theo dõi học sinh một cách hiệu quả</p>
+                    <h2 class="text-3xl mb-2">Học tiếng Trung mỗi ngày</h2>
+                    <p class="text-blue-100">Từ vựng, ngữ pháp, hội thoại và ôn tập thông minh cho HSK 3.0</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="flex-1 flex items-center justify-center p-8 bg-[#F8FAFC]">
-        <div class="w-full max-w-[480px] bg-white rounded-xl shadow-lg p-12">
+    <div class="flex-1 flex items-center justify-center p-8 bg-slate-50">
+        <div class="w-full max-w-[480px] bg-surface rounded-xl shadow-lg p-12">
             <div class="text-center mb-8">
-                <div class="inline-flex items-center justify-center w-16 h-16 bg-[#2563EB] rounded-xl mb-4">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-xl mb-4">
                     <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                             d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                     </svg>
                 </div>
-                <h1 class="text-3xl mb-2">AttendX</h1>
+                <h1 class="text-3xl mb-2">{{ i18n.t('app.name') }}</h1>
                 <h2 class="text-2xl mb-2">Chào mừng trở lại 👋</h2>
-                <p class="text-[#64748B]">Đăng nhập để tiếp tục</p>
+                <p class="text-slate-500">Đăng nhập để tiếp tục</p>
             </div>
 
             <form (submit)="onSubmit($event)" class="space-y-6">
                 <div>
-                    <label class="block mb-2 text-[#1E293B]">Email</label>
+                    <label class="block mb-2 text-slate-800">Email</label>
                     <input type="email" [formField]="loginForm.email" placeholder="your.email@example.com"
-                        class="w-full px-4 py-3 border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent" />
+                        class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent" />
                 </div>
 
                 <div>
                     <div class="flex items-center justify-between mb-2">
-                        <label class="text-[#1E293B]">Mật khẩu</label>
-                        <a routerLink="/forgot-password" class="text-sm text-[#2563EB] hover:underline">Quên mật khẩu?</a>
+                        <label class="text-slate-800">Mật khẩu</label>
+                        <a routerLink="/forgot-password" class="text-sm text-blue-600 hover:underline">Quên mật khẩu?</a>
                     </div>
                     <div class="relative">
                         <input [type]="showPassword() ? 'text' : 'password'" placeholder="••••••••"
-                            class="w-full px-4 py-3 border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent pr-12"
+                            class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent pr-12"
                             [formField]="loginForm.password" />
                         <button type="button" (click)="togglePassword()"
-                            class="absolute right-4 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#1E293B]">
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800">
                             @if(showPassword()){
                             <svg lucideEyeOff [size]="20"></svg>
                             <!-- <LucideEyeOff [size]="20"></LucideEyeOff> -->
@@ -79,7 +79,7 @@
                 }
 
                 <button type="submit" [disabled]="isLoading()"
-                    class="w-full bg-[#2563EB] text-white py-3 rounded-lg hover:bg-[#1d4ed8] transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                    class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                     @if (isLoading()) {
                         <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -91,9 +91,9 @@
                     }
                 </button>
 
-                <div class="text-center text-sm text-[#64748B]">
+                <div class="text-center text-sm text-slate-500">
                     Chưa có tài khoản?
-                    <a routerLink="/register" class="text-[#2563EB] hover:underline">Đăng ký ngay</a>
+                    <a routerLink="/register" class="text-blue-600 hover:underline">Đăng ký ngay</a>
                 </div>
             </form>
         </div>

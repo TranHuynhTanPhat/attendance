@@ -1,0 +1,58 @@
+@let streak = stats.streak();
+@let totals = stats.totals();
+<div class="space-y-6">
+  <header>
+    <h1 class="text-2xl font-semibold text-fg">{{ i18n.t('stats.title') }}</h1>
+    <p class="mt-1 text-fg-muted">{{ i18n.t('stats.subtitle') }}</p>
+  </header>
+
+  <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <app-stat-tile [label]="i18n.t('stats.streak.current')" [value]="i18n.t('home.kpi.streakValue', { n: streak.current })" [hint]="i18n.t('stats.streak.best') + ': ' + streak.best" />
+    <app-stat-tile [label]="i18n.t('stats.daysStudied')" [value]="totals.days" />
+    <app-stat-tile [label]="i18n.t('stats.reviews')" [value]="totals.reviews" />
+    <app-stat-tile
+      [label]="i18n.t('stats.accuracy')"
+      [value]="totals.exercises === 0 ? '—' : totals.accuracy + '%'"
+      [hint]="totals.exercises + ' ' + i18n.t('stats.exercises')"
+    />
+  </section>
+
+  <section class="rounded-xl border border-line bg-surface p-5">
+    <h2 class="mb-3 font-semibold text-fg">{{ i18n.t('home.chart.title') }}</h2>
+    <app-line-chart [points]="series()" [seriesName]="i18n.t('home.chart.series')" [ariaLabel]="i18n.t('home.chart.aria', { n: 30 })" />
+  </section>
+
+  @if (lessonBars().length > 0) {
+    <section class="rounded-xl border border-line bg-surface p-5">
+      <h2 class="mb-4 font-semibold text-fg">{{ i18n.t('stats.lessons.title') }}</h2>
+      <app-bar-chart [bars]="lessonBars()" [ariaLabel]="i18n.t('stats.lessons.aria')" [valueName]="i18n.t('stats.lessons.value')" />
+    </section>
+  }
+
+  <section class="rounded-xl border border-line bg-surface p-5">
+    <h2 class="mb-4 font-semibold text-fg">{{ i18n.t('stats.mock.title') }}</h2>
+    @if (latest(); as l) {
+      <p class="mb-3 text-sm text-fg-muted">{{ i18n.t('stats.mock.latest') }}: {{ testTitle(l) }} · {{ l.percent }}%</p>
+      <app-bar-chart [bars]="latestBars()" [ariaLabel]="i18n.t('stats.mock.aria')" [valueName]="i18n.t('mock.result.skillValue')" />
+
+      <ul class="mt-5 divide-y divide-line rounded-lg border border-line">
+        @for (a of attempts(); track a.id) {
+          <li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2.5 text-sm">
+            <a [routerLink]="['/mock-tests', a.testId, 'result']" [queryParams]="{ attempt: a.id }" class="min-w-0 flex-1 truncate text-fg hover:underline">{{ testTitle(a) }}</a>
+            <span class="text-xs text-fg-muted">{{ attemptDate(a) }}</span>
+            <span class="font-semibold tabular-nums text-fg">{{ a.percent }}%</span>
+            <app-badge [tone]="a.passed ? 'ok' : 'warn'">{{ a.passed ? i18n.t('mock.result.passed') : i18n.t('mock.result.failed') }}</app-badge>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="text-sm text-fg-muted">{{ i18n.t('stats.mock.empty') }}</p>
+      <a routerLink="/mock-tests" class="mt-2 inline-block text-sm text-brand-text hover:underline">{{ i18n.t('nav.mock') }}</a>
+    }
+  </section>
+
+  <section>
+    <h2 class="mb-3 font-semibold text-fg">{{ i18n.t('stats.badges.title') }}</h2>
+    <app-badge-strip [badges]="badges()" layout="grid" />
+  </section>
+</div>

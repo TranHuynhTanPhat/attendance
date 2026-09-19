@@ -1,0 +1,114 @@
+<div class="mb-1 flex justify-end">
+  <button
+    type="button"
+    (click)="view.set(view() === 'chart' ? 'table' : 'chart')"
+    class="rounded-md px-2 py-1 text-xs font-medium text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg"
+  >
+    {{ view() === 'chart' ? i18n.t('chart.viewTable') : i18n.t('chart.viewChart') }}
+  </button>
+</div>
+
+<!-- Khung luôn được đo (để biết bề rộng); ẩn khi đang xem bảng. Chiều cao đã gồm dải nhãn trục X. -->
+<div
+  #box
+  class="relative"
+  [class.hidden]="view() === 'table'"
+  [style.height.px]="height()"
+>
+  <div
+    class="relative h-full w-full rounded-md outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+    tabindex="0"
+    role="group"
+    [attr.aria-label]="ariaLabel()"
+    (keydown)="onKey($event)"
+    (focus)="hover.set(hover() ?? points().length - 1)"
+    (blur)="hover.set(null)"
+  >
+    <svg [attr.width]="width()" [attr.height]="height()" class="block overflow-visible" role="img" [attr.aria-label]="ariaLabel()">
+      <!-- Lưới ngang: hairline liền nét, kém nổi bật hơn dữ liệu -->
+      @for (tick of yTicks(); track tick.value) {
+        <line
+          [attr.x1]="margin.left" [attr.x2]="margin.left + plotW()" [attr.y1]="tick.y" [attr.y2]="tick.y"
+          [class]="tick.value === 0 ? 'stroke-line-strong' : 'stroke-line'" stroke-width="1"
+        />
+        <text [attr.x]="margin.left - 8" [attr.y]="tick.y" text-anchor="end" dominant-baseline="middle" class="fill-fg-muted text-[11px]">{{ tick.text }}</text>
+      }
+
+      <!-- Vùng tô nhạt + đường 2px -->
+      <path [attr.d]="areaPath()" class="fill-chart-1" fill-opacity="0.1" />
+      <path [attr.d]="linePath()" class="stroke-chart-1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+
+      <!-- Nhãn trục X (thưa) -->
+      @for (tick of xTicks(); track tick.x) {
+        <text [attr.x]="tick.x" [attr.y]="baselineY() + 16" [attr.text-anchor]="tick.anchor" class="fill-fg-muted text-[11px]">{{ tick.text }}</text>
+      }
+
+      <!-- Chấm cuối: r=4 (đường kính 8px) + viền 2px màu nền; nhãn giá trị chỉ ở điểm cuối -->
+      @if (last(); as end) {
+        <circle [attr.cx]="end.x" [attr.cy]="end.y" r="4" class="fill-chart-1 stroke-surface" stroke-width="2" />
+        @if (!active() && !empty()) {
+          <text [attr.x]="end.x" [attr.y]="end.y - 12" text-anchor="end" class="fill-fg text-xs font-semibold">{{ end.value.toLocaleString(i18n.locale()) }}</text>
+        }
+      }
+
+      <!-- Crosshair bám điểm dữ liệu gần nhất -->
+      @if (active(); as a) {
+        <line [attr.x1]="a.x" [attr.x2]="a.x" [attr.y1]="margin.top" [attr.y2]="baselineY()" class="stroke-line-strong" stroke-width="1" />
+        <circle [attr.cx]="a.x" [attr.cy]="a.y" r="4" class="fill-chart-1 stroke-surface" stroke-width="2" />
+      }
+
+      @if (empty()) {
+        <text [attr.x]="margin.left + plotW() / 2" [attr.y]="margin.top + plotH() / 2 - 14" text-anchor="middle" class="fill-fg-muted text-sm">{{ i18n.t('chart.empty') }}</text>
+      }
+
+      <!-- Vùng bắt con trỏ lớn hơn nhiều so với dấu vẽ (hit target ≥ 24px) -->
+      <rect
+        [attr.x]="hitArea().x" y="0" [attr.width]="hitArea().width" [attr.height]="hitArea().height"
+        fill="transparent"
+        (pointermove)="onPointerMove($event)"
+        (pointerdown)="onPointerMove($event)"
+        (pointerleave)="hover.set(null)"
+      />
+    </svg>
+
+    <!-- Tooltip: GIÁ TRỊ nổi bật, tên chuỗi thứ yếu; khoá bằng đoạn nét ngắn (không phải hộp màu) -->
+    @if (active(); as a) {
+      <div
+        class="pointer-events-none absolute z-10 whitespace-nowrap rounded-lg border border-line bg-surface px-3 py-2 shadow-lg"
+        [style.left]="tooltipStyle(a.x, a.y)['left']"
+        [style.top]="tooltipStyle(a.x, a.y)['top']"
+        [style.transform]="tooltipStyle(a.x, a.y)['transform']"
+        role="status"
+      >
+        <p class="text-xs text-fg-muted">{{ a.point.title }}</p>
+        <p class="mt-0.5 flex items-center gap-2 text-sm">
+          <span class="inline-block h-0.5 w-3 rounded bg-chart-1" aria-hidden="true"></span>
+          <span class="font-semibold text-fg">{{ a.point.value.toLocaleString(i18n.locale()) }}</span>
+          <span class="text-fg-muted">{{ seriesName() }}</span>
+        </p>
+      </div>
+    }
+  </div>
+</div>
+
+@if (view() === 'table') {
+  <div class="max-h-72 overflow-auto rounded-lg border border-line">
+    <table class="w-full text-sm">
+      <caption class="sr-only">{{ ariaLabel() }}</caption>
+      <thead class="sticky top-0 bg-surface-muted text-left text-fg-muted">
+        <tr>
+          <th scope="col" class="px-3 py-2 font-medium">{{ i18n.t('chart.table.date') }}</th>
+          <th scope="col" class="px-3 py-2 text-right font-medium">{{ seriesName() }}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-line text-fg">
+        @for (p of points(); track $index) {
+          <tr>
+            <td class="px-3 py-1.5">{{ p.title }}</td>
+            <td class="px-3 py-1.5 text-right tabular-nums">{{ p.value.toLocaleString(i18n.locale()) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

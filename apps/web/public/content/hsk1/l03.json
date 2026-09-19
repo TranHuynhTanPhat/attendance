@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "hsk1-l03",
+  "band": 1,
+  "order": 3,
+  "title": { "vi": "Số đếm và tuổi", "en": "Numbers and age" },
+  "summary": { "vi": "Đếm từ 1 đến 10, đọc số đến 99 và nói về tuổi.", "en": "Count from 1 to 10, read numbers up to 99 and talk about age." },
+  "blocks": [
+    { "id": "l03-vocab", "type": "vocabulary",
+      "wordIds": ["w-yi1", "w-er4", "w-san1", "w-si4", "w-wu3", "w-liu4", "w-qi1", "w-ba1", "w-jiu3", "w-shi2", "w-sui4", "w-jin1nian2", "w-wo3men", "w-dou1"] },
+
+    { "id": "l03-grammar", "type": "grammar", "points": [
+      { "id": "l03-g-age",
+        "title": { "vi": "Nói tuổi: số + 岁", "en": "Saying age: number + 岁" },
+        "pattern": [
+          { "role": "subject", "text": "我", "gloss": { "vi": "chủ ngữ", "en": "subject" } },
+          { "role": "time", "text": "今年", "gloss": { "vi": "năm nay", "en": "this year" } },
+          { "role": "measure", "text": "二十岁", "gloss": { "vi": "số + tuổi", "en": "number + years old" } }
+        ],
+        "explanation": { "vi": "Nói tuổi: (今年) + số + 岁. Không cần động từ 是 hay 有.", "en": "To state age: (今年) + number + 岁. No verb 是 or 有 is needed." },
+        "vsVietnamese": { "vi": "Tiếng Việt: “Tôi hai mươi tuổi” — tương tự, và tiếng Trung cũng không dùng “là”.", "en": "Vietnamese: “Tôi hai mươi tuổi” — similar, and Chinese does not use “to be” either." },
+        "commonMistakes": [
+          { "vi": "Không thêm 是 trước số tuổi: ✗ 我是二十岁 → ✓ 我二十岁。", "en": "Do not add 是 before the age: ✗ 我是二十岁 → ✓ 我二十岁。" },
+          { "vi": "Hỏi trẻ nhỏ dùng 几岁; hỏi người lớn thường dùng 多大.", "en": "For young children ask 几岁; for adults 多大 is more common." }
+        ],
+        "examples": [
+          { "level": 1, "hanzi": "我六岁。", "pinyin": "wǒ liù suì.", "meaning": { "vi": "Tôi sáu tuổi.", "en": "I am six years old." } },
+          { "level": 1, "hanzi": "他七岁。", "pinyin": "tā qī suì.", "meaning": { "vi": "Bé ấy bảy tuổi.", "en": "He is seven years old." } },
+          { "level": 2, "hanzi": "我今年二十岁。", "pinyin": "wǒ jīn nián èr shí suì.", "meaning": { "vi": "Năm nay tôi hai mươi tuổi.", "en": "I am twenty this year." } },
+          { "level": 2, "hanzi": "你今年几岁？", "pinyin": "nǐ jīn nián jǐ suì?", "meaning": { "vi": "Năm nay bạn mấy tuổi?", "en": "How old are you this year?" } },
+          { "level": 3, "hanzi": "我弟弟今年九岁。", "pinyin": "wǒ dì di jīn nián jiǔ suì.", "meaning": { "vi": "Em trai tôi năm nay chín tuổi.", "en": "My younger brother is nine this year." } }
+        ] },
+      { "id": "l03-g-numbers",
+        "title": { "vi": "Đọc số từ 11 đến 99", "en": "Reading numbers 11 to 99" },
+        "pattern": [
+          { "role": "measure", "text": "二", "gloss": { "vi": "hàng chục", "en": "tens" } },
+          { "role": "measure", "text": "十", "gloss": { "vi": "mười", "en": "ten" } },
+          { "role": "measure", "text": "五", "gloss": { "vi": "hàng đơn vị", "en": "units" } }
+        ],
+        "explanation": { "vi": "11–19: 十 + đơn vị (十一 = 11). Từ 20: chữ số hàng chục + 十 + đơn vị (二十五 = 25).", "en": "11–19: 十 + units (十一 = 11). From 20: tens digit + 十 + units (二十五 = 25)." },
+        "commonMistakes": [
+          { "vi": "11–19 không đọc 一 trước 十: 十一, không phải 一十一.", "en": "For 11–19 do not say 一 before 十: 十一, not 一十一." },
+          { "vi": "20 đọc là 二十, không phải 两十.", "en": "20 is 二十, not 两十." }
+        ],
+        "examples": [
+          { "level": 1, "hanzi": "十一", "pinyin": "shí yī", "meaning": { "vi": "11", "en": "11" } },
+          { "level": 1, "hanzi": "十九", "pinyin": "shí jiǔ", "meaning": { "vi": "19", "en": "19" } },
+          { "level": 2, "hanzi": "二十", "pinyin": "èr shí", "meaning": { "vi": "20", "en": "20" } },
+          { "level": 2, "hanzi": "二十五", "pinyin": "èr shí wǔ", "meaning": { "vi": "25", "en": "25" } },
+          { "level": 3, "hanzi": "九十九", "pinyin": "jiǔ shí jiǔ", "meaning": { "vi": "99", "en": "99" } }
+        ] }
+    ] },
+
+    { "id": "l03-dialogue", "type": "dialogue",
+      "speakers": [
+        { "id": "a", "name": "王芳 · Wáng Fāng", "avatar": "👩", "side": "left" },
+        { "id": "b", "name": "李明 · Lǐ Míng", "avatar": "🧑", "side": "right" }
+      ],
+      "lines": [
+        { "speakerId": "a", "hanzi": "你今年几岁？", "pinyin": "nǐ jīn nián jǐ suì?", "meaning": { "vi": "Năm nay bạn mấy tuổi?", "en": "How old are you this year?" } },
+        { "speakerId": "b", "hanzi": "我今年二十岁。你呢？", "pinyin": "wǒ jīn nián èr shí suì. nǐ ne?", "meaning": { "vi": "Năm nay tôi hai mươi tuổi. Còn bạn?", "en": "I am twenty this year. And you?" } },
+        { "speakerId": "a", "hanzi": "我十九岁。", "pinyin": "wǒ shí jiǔ suì.", "meaning": { "vi": "Tôi mười chín tuổi.", "en": "I am nineteen." } },
+        { "speakerId": "b", "hanzi": "我们都是学生。", "pinyin": "wǒ men dōu shì xué sheng.", "meaning": { "vi": "Chúng ta đều là học sinh.", "en": "We are both students." } }
+      ] },
+
+    { "id": "l03-writing", "type": "writing", "chars": ["一", "二", "三", "十", "岁"], "mode": "trace" },
+
+    { "id": "l03-exercises", "type": "exercises", "items": [
+      { "id": "l03-e1", "type": "mc", "skill": "reading", "points": 1,
+        "stem": "Số 8 trong tiếng Trung là chữ nào?",
+        "options": [ { "id": "a", "text": "六" }, { "id": "b", "text": "九" }, { "id": "c", "text": "七" }, { "id": "d", "text": "八" } ],
+        "answerId": "d",
+        "explanation": { "vi": "八 (bā) = 8. 六 = 6, 七 = 7, 九 = 9.", "en": "八 (bā) = 8. 六 = 6, 七 = 7, 九 = 9." } },
+      { "id": "l03-e2", "type": "mc", "skill": "reading", "points": 1,
+        "stem": "“十九” là số mấy?",
+        "options": [ { "id": "a", "text": "19" }, { "id": "b", "text": "91" }, { "id": "c", "text": "10" }, { "id": "d", "text": "90" } ],
+        "answerId": "a",
+        "explanation": { "vi": "十九 = 十 (10) + 九 (9) = 19.", "en": "十九 = 十 (10) + 九 (9) = 19." } },
+      { "id": "l03-e3", "type": "fill-in", "skill": "writing", "points": 1,
+        "sentence": "我今年二十___。", "pinyinHint": "suì", "accepted": ["岁", "suì", "sui"], "toneless": true,
+        "explanation": { "vi": "Nói tuổi dùng 岁: 二十岁。", "en": "Age uses 岁: 二十岁。" } },
+      { "id": "l03-e4", "type": "fill-in", "skill": "writing", "points": 1,
+        "sentence": "15 = 十___", "pinyinHint": "wǔ", "accepted": ["五", "wǔ", "wu"], "toneless": true,
+        "explanation": { "vi": "15 = 十 + 五 = 十五。", "en": "15 = 十 + 五 = 十五。" } },
+      { "id": "l03-e5", "type": "order", "skill": "writing", "points": 1,
+        "tokens": ["岁", "二十", "今年", "我"], "answer": ["我", "今年", "二十", "岁"],
+        "explanation": { "vi": "Chủ ngữ + 今年 + số + 岁.", "en": "Subject + 今年 + number + 岁." } },
+      { "id": "l03-e6", "type": "order", "skill": "writing", "points": 1,
+        "tokens": ["学生", "都", "我们", "是"], "answer": ["我们", "都", "是", "学生"],
+        "explanation": { "vi": "Phó từ 都 đứng trước động từ 是: 我们 + 都 + 是 + 学生.", "en": "The adverb 都 comes before the verb 是: 我们 + 都 + 是 + 学生." } },
+      { "id": "l03-e7", "type": "listen", "skill": "listening", "points": 1,
+        "audio": { "tts": { "text": "三", "lang": "zh-CN" } },
+        "options": [ { "id": "a", "text": "四" }, { "id": "b", "text": "三" }, { "id": "c", "text": "五" }, { "id": "d", "text": "六" } ],
+        "answerId": "b",
+        "explanation": { "vi": "Bạn vừa nghe 三 (sān) — số ba.", "en": "You heard 三 (sān), the number three." } },
+      { "id": "l03-e8", "type": "listen", "skill": "listening", "points": 1,
+        "audio": { "tts": { "text": "九", "lang": "zh-CN" } },
+        "options": [ { "id": "a", "text": "七" }, { "id": "b", "text": "八" }, { "id": "c", "text": "十" }, { "id": "d", "text": "九" } ],
+        "answerId": "d",
+        "explanation": { "vi": "Bạn vừa nghe 九 (jiǔ) — số chín.", "en": "You heard 九 (jiǔ), the number nine." } }
+    ] }
+  ]
+}

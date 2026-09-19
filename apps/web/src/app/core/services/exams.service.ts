@@ -60,13 +60,8 @@ export class ExamsService {
   }
 
   /** GET /exams/:id/submissions/:submissionId — [Admin] chi tiết bài nộp để chấm. */
-  public submissionDetail(
-    examId: string,
-    submissionId: string,
-  ): Observable<ExamSubmissionDetail> {
-    return this.apiService.get<ExamSubmissionDetail>(
-      `exams/${examId}/submissions/${submissionId}`,
-    );
+  public submissionDetail(examId: string, submissionId: string): Observable<ExamSubmissionDetail> {
+    return this.apiService.get<ExamSubmissionDetail>(`exams/${examId}/submissions/${submissionId}`);
   }
 
   /** PUT /exams/:id/submissions/:submissionId/grade — [Admin] */

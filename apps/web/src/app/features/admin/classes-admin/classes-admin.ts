@@ -20,7 +20,16 @@ const EMPTY_FORM: CreateClassRequest = {
 
 @Component({
   selector: 'app-classes-admin',
-  imports: [StateBlock, Pagination, Modal, LucidePlus, LucidePencil, LucideTrash2, LucideSearch, LucideUsers],
+  imports: [
+    StateBlock,
+    Pagination,
+    Modal,
+    LucidePlus,
+    LucidePencil,
+    LucideTrash2,
+    LucideSearch,
+    LucideUsers,
+  ],
   templateUrl: './classes-admin.html',
   styleUrl: './classes-admin.css',
 })

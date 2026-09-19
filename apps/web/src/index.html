@@ -1,11 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="utf-8">
-  <title>AttendanceWeb</title>
+  <title>AttendX</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#2563eb">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <script>
+    // Đặt theme / cỡ chữ Hán / ngôn ngữ TRƯỚC lần paint đầu để không bị nháy sáng.
+    // Khoá và dạng dữ liệu phải khớp core/settings/device-prefs.store.ts (envelope {v, d}).
+    (function () {
+      try {
+        var raw = localStorage.getItem('learn:v1:device');
+        var d = (raw && JSON.parse(raw).d) || {};
+        var theme = d.theme || 'system';
+        var dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var root = document.documentElement;
+        root.dataset.theme = dark ? 'dark' : 'light';
+        if (d.hanziSize) root.dataset.hanzi = d.hanziSize;
+        if (d.lang) root.lang = d.lang;
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <app-root></app-root>

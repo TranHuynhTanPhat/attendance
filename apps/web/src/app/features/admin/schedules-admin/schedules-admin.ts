@@ -1,6 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { LucideCalendarCheck, LucidePencil, LucidePlus, LucideSearch, LucideTrash2 } from '@lucide/angular';
+import {
+  LucideCalendarCheck,
+  LucidePencil,
+  LucidePlus,
+  LucideSearch,
+  LucideTrash2,
+} from '@lucide/angular';
 import { SchedulesService } from '../../../core/services/schedules.service';
 import { PointsService } from '../../../core/services/points.service';
 import { UsersService } from '../../../core/services/users.service';

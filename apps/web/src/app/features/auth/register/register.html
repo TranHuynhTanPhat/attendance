@@ -9,48 +9,48 @@
         </div>
 
         <div class="relative z-10 w-full max-w-md text-center text-white">
-            <h2 class="text-3xl mb-2">Tham gia AttendX</h2>
-            <p class="text-blue-100">Tạo tài khoản để bắt đầu điểm danh và theo dõi kết quả học tập</p>
+            <h2 class="text-3xl mb-2">Tham gia {{ i18n.t('app.name') }}</h2>
+            <p class="text-blue-100">Tạo tài khoản để bắt đầu học tiếng Trung và theo dõi tiến độ của bạn</p>
         </div>
     </div>
 
-    <div class="flex-1 flex items-center justify-center p-8 bg-[#F8FAFC]">
-        <div class="w-full max-w-[480px] bg-white rounded-xl shadow-lg p-12">
+    <div class="flex-1 flex items-center justify-center p-8 bg-slate-50">
+        <div class="w-full max-w-[480px] bg-surface rounded-xl shadow-lg p-12">
             <div class="text-center mb-8">
-                <h1 class="text-3xl mb-2">AttendX</h1>
+                <h1 class="text-3xl mb-2">{{ i18n.t('app.name') }}</h1>
                 <h2 class="text-2xl mb-2">Tạo tài khoản mới</h2>
-                <p class="text-[#64748B]">Điền thông tin để đăng ký</p>
+                <p class="text-slate-500">Điền thông tin để đăng ký</p>
             </div>
 
             <form (submit)="onSubmit($event)" class="space-y-5">
                 <div>
-                    <label class="block mb-2 text-[#1E293B]">Họ và tên</label>
+                    <label class="block mb-2 text-slate-800">Họ và tên</label>
                     <input type="text" [value]="model().fullName" (input)="onFullNameInput($event)"
                         placeholder="Nguyễn Văn A"
-                        class="w-full px-4 py-3 border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent" />
+                        class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent" />
                 </div>
 
                 <div>
-                    <label class="block mb-2 text-[#1E293B]">Email</label>
+                    <label class="block mb-2 text-slate-800">Email</label>
                     <input type="email" [value]="model().email" (input)="onEmailInput($event)"
                         placeholder="your.email@example.com"
-                        class="w-full px-4 py-3 border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent" />
+                        class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent" />
                 </div>
 
                 <div>
-                    <label class="block mb-2 text-[#1E293B]">Số điện thoại (không bắt buộc)</label>
+                    <label class="block mb-2 text-slate-800">Số điện thoại (không bắt buộc)</label>
                     <input type="tel" [value]="model().phone" (input)="onPhoneInput($event)" placeholder="0123456789"
-                        class="w-full px-4 py-3 border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent" />
+                        class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent" />
                 </div>
 
                 <div>
-                    <label class="block mb-2 text-[#1E293B]">Mật khẩu</label>
+                    <label class="block mb-2 text-slate-800">Mật khẩu</label>
                     <div class="relative">
                         <input [type]="showPassword() ? 'text' : 'password'" [value]="model().password"
                             (input)="onPasswordInput($event)" placeholder="••••••••"
-                            class="w-full px-4 py-3 border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent pr-12" />
+                            class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent pr-12" />
                         <button type="button" (click)="togglePassword()"
-                            class="absolute right-4 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#1E293B]">
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800">
                             @if(showPassword()){
                             <svg lucideEyeOff [size]="20"></svg>
                             } @else {
@@ -61,10 +61,10 @@
                 </div>
 
                 <div>
-                    <label class="block mb-2 text-[#1E293B]">Nhập lại mật khẩu</label>
+                    <label class="block mb-2 text-slate-800">Nhập lại mật khẩu</label>
                     <input [type]="showPassword() ? 'text' : 'password'" [value]="confirmPassword()"
                         (input)="onConfirmPasswordInput($event)" placeholder="••••••••"
-                        class="w-full px-4 py-3 border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent" />
+                        class="w-full px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent" />
                 </div>
 
                 @if (errorMessage()) {
@@ -74,7 +74,7 @@
                 }
 
                 <button type="submit" [disabled]="isLoading()"
-                    class="w-full bg-[#2563EB] text-white py-3 rounded-lg hover:bg-[#1d4ed8] transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                    class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                     @if (isLoading()) {
                         <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -86,9 +86,9 @@
                     }
                 </button>
 
-                <div class="text-center text-sm text-[#64748B]">
+                <div class="text-center text-sm text-slate-500">
                     Đã có tài khoản?
-                    <a routerLink="/login" class="text-[#2563EB] hover:underline">Đăng nhập</a>
+                    <a routerLink="/login" class="text-blue-600 hover:underline">Đăng nhập</a>
                 </div>
             </form>
         </div>

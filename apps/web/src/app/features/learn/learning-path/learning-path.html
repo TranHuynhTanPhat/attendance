@@ -1,0 +1,85 @@
+<div class="space-y-6">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-fg">{{ i18n.t('nav.learn') }}</h1>
+      <p class="mt-1 text-fg-muted">{{ i18n.t('learn.subtitle') }}</p>
+    </div>
+    <div>
+      <p class="mb-1.5 text-xs font-medium text-fg-muted">{{ i18n.t('learn.pickBand') }}</p>
+      <app-segmented
+        [options]="bandOptions"
+        [value]="band()"
+        [ariaLabel]="i18n.t('learn.pickBand')"
+        (valueChange)="band.set($event)"
+      />
+    </div>
+  </div>
+
+  <app-state-block
+    [loading]="loading()"
+    [error]="error()"
+    [empty]="!loading() && !error() && lessons().length === 0"
+    [emptyText]="i18n.t('learn.comingSoon')"
+    [loadingText]="i18n.t('common.loading')"
+    (retry)="load()"
+  />
+
+  @if (!loading() && !error() && lessons().length > 0) {
+    <section class="rounded-xl border border-line bg-surface p-4 sm:p-5">
+      <div class="flex items-center gap-3">
+        <app-hsk-badge [band]="band()" size="md" />
+        <h2 class="min-w-0 flex-1 truncate font-semibold text-fg">{{ i18n.loc(level()?.title) }}</h2>
+        <span class="text-sm font-medium tabular-nums text-fg-muted">{{ bandPercent() }}%</span>
+      </div>
+      <div class="mt-3">
+        <app-progress-bar [value]="bandPercent()" [label]="i18n.t('learn.bandProgress')" />
+      </div>
+      <div class="mt-4">
+        <app-download-button variant="full" [lessonIds]="lessonIds()" />
+      </div>
+    </section>
+
+    <ol class="space-y-3">
+      @for (lesson of lessons(); track lesson.id) {
+        @let percent = lessonPercent(lesson.id, lesson.blockTypes.length);
+        <li class="flex items-center gap-1 rounded-xl border border-line bg-surface transition-colors hover:border-brand">
+          <a
+            [routerLink]="['/learn', lesson.id]"
+            class="group flex min-w-0 flex-1 items-center gap-4 p-4 sm:p-5"
+          >
+            <span
+              class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg font-semibold text-brand-text"
+              aria-hidden="true"
+            >
+              {{ lesson.order }}
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block font-semibold text-fg">{{ i18n.loc(lesson.title) }}</span>
+              <span class="mt-0.5 block text-sm text-fg-muted">{{ i18n.loc(lesson.summary) }}</span>
+              <span class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-subtle">
+                <span>{{ i18n.t('learn.wordCount', { n: lesson.wordCount }) }}</span>
+                <span class="inline-flex items-center gap-1">
+                  <svg lucideClock [size]="12"></svg>
+                  {{ i18n.t('learn.minutes', { n: lesson.estMinutes }) }}
+                </span>
+                <span>{{ i18n.t('learn.blocksDone', { done: progress.doneCount(lesson.id), total: lesson.blockTypes.length }) }}</span>
+                @if (!online.online() && downloads.statusOf(lesson.id) !== 'ready') {
+                  <span class="font-medium text-warn">{{ i18n.t('offline.needsNetwork') }}</span>
+                }
+              </span>
+              @if (percent > 0) {
+                <span class="mt-2 block">
+                  <app-progress-bar [value]="percent" tone="ok" [label]="i18n.loc(lesson.title)" />
+                </span>
+              }
+            </span>
+            <svg lucideChevronRight [size]="20" class="shrink-0 text-fg-subtle transition-transform group-hover:translate-x-0.5"></svg>
+          </a>
+          <div class="shrink-0 pr-3 sm:pr-4">
+            <app-download-button [lessonId]="lesson.id" [subject]="i18n.loc(lesson.title)" />
+          </div>
+        </li>
+      }
+    </ol>
+  }
+</div>

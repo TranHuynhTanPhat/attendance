@@ -61,9 +61,11 @@ src/
 ├── app.service.ts
 ├── data-source.ts           # DataSource riêng cho TypeORM CLI (migration:generate/run/revert), trỏ vào dist/
 │
-├── migrations/               # migration TypeORM (build ra dist/migrations/)
-│   ├── ...-CatchUpAttendanceScheduleFkAndDocumentUuid.ts   # catch-up cho Neon prod — CHƯA chạy trên Neon
-│   └── ...-AddClassesSchedulesExtensionsAndExams.ts        # bảng/cột cho 6 tính năng mới — CHƯA chạy trên Neon
+├── migrations/               # migration TypeORM (build ra dist/migrations/) — 4 file, KHÔNG sửa file đã chạy
+│   ├── 1785339168718-CatchUpAttendanceScheduleFkAndDocumentUuid.ts   # catch-up cho Neon: attendances.schedule FK thật + documents.id → uuid
+│   ├── 1785340045100-AddClassesSchedulesExtensionsAndExams.ts        # bảng/cột cho 6 tính năng lớp học (classes, class_students, exams…, schedules.mode/class_id…)
+│   ├── 1785340900000-FixUsersRoleDefault.ts                          # vá DEFAULT của users.role
+│   └── 1785419260528-RestoreLegacyTableDefaults.ts                   # vá DEFAULT còn thiếu ở các bảng đời đầu trên Neon
 │
 ├── config/
 │   └── database.config.ts   # registerAs('database') — chưa dùng
@@ -119,7 +121,7 @@ src/
 │   └── dto/create-class.dto.ts, manage-students.dto.ts
 │
 ├── schedules/               # lịch học (CRUD đầy đủ) — gắn lớp, online/offline, roster
-│   ├── schedule.entity.ts   # + enum ScheduleMode { ONLINE, OFFLINE }; class (FK bắt buộc), meetingLink, absentSweptAt
+│   ├── schedule.entity.ts   # + enum ScheduleMode { ONLINE, OFFLINE }; `class` khai báo ManyToOne nhưng cột `class_id` ở DB **cho phép NULL** (buổi học tạo trước khi có lớp), meetingLink, absentSweptAt
 │   ├── schedules.service.ts # findAll lọc theo lớp của user (query builder join class_students) nếu không phải admin; getRoster()
 │   ├── schedules.controller.ts  # + GET /:id/roster [Admin]
 │   └── dto/create-schedule.dto.ts
@@ -131,13 +133,22 @@ src/
 │   └── dto/create-exam.dto.ts, create-exam-question.dto.ts, submit-exam.dto.ts, grade-exam.dto.ts
 │
 └── documents/               # tài liệu học tập (CRUD đầy đủ)
-    ├── document.entity.ts   # + enum DocumentType { SLIDE, VIDEO, PDF, LINK, OTHER }; id vẫn là int (xem nợ kỹ thuật #5)
+    ├── document.entity.ts   # + enum DocumentType { SLIDE, VIDEO, PDF, LINK, OTHER }; id là uuid (controller dùng ParseUUIDPipe)
     ├── documents.service.ts
     ├── documents.controller.ts
     └── dto/create-document.dto.ts
 ```
 
 Tài liệu bổ sung ở root: [ERD.md](ERD.md) (sơ đồ Mermaid — **đã lệch so với code hiện tại**, xem mục Lưu ý), [LIBRARIES.md](LIBRARIES.md) (giải thích thư viện dùng trong dự án).
+
+## Kiến trúc module & luồng request (đối chiếu mã 2026-09-19)
+
+- `AppModule` = `ConfigModule` (global, `.env`) + `TypeOrmModule.forRootAsync` (postgres, `autoLoadEntities`, `migrationsRun: true`, SSL `rejectUnauthorized:false` khi `NODE_ENV=production`) + `ScheduleModule.forRoot()` + 8 feature module: Auth, Users, Attendance, Points, Schedules, Documents, Classes, Exams. `MailModule` **không** nằm trong `AppModule` — chỉ `AuthModule` import nó.
+- Phụ thuộc giữa module: `Auth → Users, Mail`; `Attendance → Classes`, `Schedules → Classes`, `Exams → Classes` (để gọi `ClassesService.findStudentIds/findClassIdsForUser`). Các module còn lại chỉ dùng repository của chính mình. `SchedulesModule` cũng đăng ký repository `Attendance` (dựng roster); `AttendanceModule` đăng ký `Schedule` và `User`.
+- Luồng một request: CORS → `ValidationPipe` (whitelist + forbidNonWhitelisted + transform) → `JwtAuthGuard` (`JwtStrategy.validate` query DB lấy user tươi) → `RolesGuard` (`@Roles(admin)`) → controller → service → repository TypeORM → PostgreSQL; response qua `ClassSerializerInterceptor` (ẩn field `@Exclude()` như `password`).
+- Guard: `register`, `login`, `forgot-password`, `reset-password` là công khai; mọi endpoint còn lại cần JWT (guard đặt ở cấp controller, trừ `auth` đặt theo route). Tổng **50 endpoint** nghiệp vụ (+ `GET /` health check thô ở `AppController`).
+- Cron: chỉ có `AttendanceSweepService` (5 phút/lần; đọc `Schedule`, ghi `Attendance`).
+- Swagger ở `/api/docs` (`persistAuthorization`); `main.ts` chỉ khai báo tag cho Auth/Users/Attendance/Points/Schedules/Documents — Classes và Exams chưa có mô tả tag.
 
 ## Mô hình dữ liệu
 
@@ -148,15 +159,29 @@ Tài liệu bổ sung ở root: [ERD.md](ERD.md) (sơ đồ Mermaid — **đã l
 | `topics` | uuid | — | `name` unique |
 | `points` | uuid | `user_id` → users, `topic_id` → topics (đều eager, CASCADE) | `score` decimal(5,2) |
 | `classes` | uuid | `students` ManyToMany `users` qua bảng trung gian `class_students` | `name` unique |
-| `schedules` | uuid | `instructor_id` → users, `topic_id` → topics, `class_id` → classes (đều eager, CASCADE) | `session_date` date, `start_time`/`end_time` time, `mode` enum (`online`/`offline`), `meeting_link` nullable, `absent_swept_at` nullable (cờ đã bị cron quét) |
+| `schedules` | uuid | `instructor_id` → users, `topic_id` → topics, `class_id` → classes (đều eager, CASCADE) | `session_date` date, `start_time`/`end_time` time, `mode` enum (`online`/`offline`), `meeting_link` nullable, `absent_swept_at` nullable (cờ đã bị cron quét); `class_id` **nullable ở DB** (buổi học tạo trước khi có lớp) |
 | `exams` | uuid | `class_id` → classes (eager, CASCADE), `created_by` → users (eager, SET NULL), `topics` ManyToMany qua `exam_topics` | `open_at`/`close_at` nullable (chưa chốt giới hạn thời gian làm bài) |
 | `exam_questions` | uuid | `exam_id` → exams (CASCADE) | `type` enum (`multiple_choice`/`essay`), `points` decimal(5,2), `order` int |
 | `exam_question_options` | uuid | `question_id` → exam_questions (CASCADE) | `is_correct` bool — **chỉ trả về cho admin**, học sinh gọi `GET /exams/:id` bị lọc field này |
 | `exam_submissions` | uuid | `exam_id` → exams, `student_id` → users (eager, CASCADE), `graded_by` → users (eager, SET NULL) | `status` enum (`submitted`/`grading`/`graded`), `auto_score`/`manual_score`/`total_score` decimal |
 | `exam_answers` | uuid | `submission_id` → exam_submissions (CASCADE), `question_id` → exam_questions (eager, CASCADE), `selected_option_id` → exam_question_options (eager, SET NULL) | `essay_text` text nullable, `score` decimal nullable tới khi chấm |
-| `documents` | uuid (local — vẫn int trên Neon prod, xem nợ kỹ thuật #5) | `created_by` → users (eager, SET NULL) | `type` enum default `other`, `topic` là string tự do |
+| `documents` | uuid | `created_by` → users (eager, SET NULL) | `type` enum default `other`, `topic` là string tự do |
 
 Quy ước cột: entity dùng camelCase, DB dùng snake_case qua `@Column({ name: '...' })`; timestamps là `created_at` / `updated_at`.
+
+### Bảng nối, quan hệ và luật xoá (14 bảng)
+
+Ngoài 12 bảng ở trên còn 2 **bảng nối** do `@JoinTable` sinh ra, khoá chính kép: `class_students(class_id, user_id)` và `exam_topics(exam_id, topic_id)` — mọi FK của chúng đều `CASCADE`. Bảng `migrations` của TypeORM không tính. Mọi khoá chính là `uuid` (`uuid_generate_v4()`).
+
+| Luật xoá | Quan hệ |
+|---|---|
+| `SET NULL` (FK nullable có chủ đích) | `attendances.schedule_id`, `documents.created_by`, `exams.created_by`, `exam_submissions.graded_by`, `exam_answers.selected_option_id` |
+| `CASCADE` | **mọi FK còn lại** — xoá user/lớp/topic/đề/câu hỏi kéo theo bản ghi con |
+
+- TypeORM tạo hầu hết cột FK là **nullable ở DB** dù entity coi là bắt buộc (vd `schedules.class_id`, `exam_question_options.question_id`); tính bắt buộc nằm ở DTO/service, không ở schema.
+- **Bẫy xoá dây chuyền** (service không chặn, `removeTopic`/`remove` chỉ gọi `repository.remove`): xoá một `topic` xoá luôn mọi `schedules` và `points` gắn với nó; xoá một `class` xoá luôn `schedules`, `exams` của lớp và qua đó cả `exam_submissions`/`exam_answers`. Lịch sử `attendances` của buổi bị xoá được giữ lại nhưng `schedule` thành `null`.
+- `documents.topic` là **chuỗi tự do**, không phải FK tới `topics` (khác `schedules`, `points`, `exams`).
+- Sơ đồ ERD trực quan đầy đủ cột: xem mục Lưu ý #6 (ERD.md lỗi thời) — đã có bản vẽ lại từ entity/migration ngày 2026-09-19.
 
 ## Chức năng đã xây dựng
 
@@ -246,7 +271,7 @@ Quy ước cột: entity dùng camelCase, DB dùng snake_case qua `@Column({ nam
 | Method | Route | Quyền |
 |---|---|---|
 | GET | `/documents` | user — phân trang (`PaginationQueryDto`, `search` khớp title), sort `createdAt` DESC |
-| GET | `/documents/:id` | user (`ParseIntPipe`) |
+| GET | `/documents/:id` | user (`ParseUUIDPipe`) |
 | POST | `/documents` | **admin** — tự gán `createdBy` từ `@CurrentUser()` |
 | PUT | `/documents/:id` | **admin** |
 | DELETE | `/documents/:id` | **admin** |
@@ -270,15 +295,18 @@ Những điểm dưới đây là sai lệch có thật trong code hiện tại 
 1. ~~`POST /auth/change-password/:id` không có guard nào~~ — **đã vá**: route hiện có `@UseGuards(JwtAuthGuard)` + kiểm tra `currentUser.id !== id && role !== ADMIN` → 403, và `UpdateUserDto` không còn field `role`.
 2. ~~`UsersService.update` kiểm tra trùng email/phone kể cả chính user đang sửa~~ — **đã vá**: truy vấn dùng `{ email: dto.email, id: Not(id) }` (tương tự cho `phone`) nên loại trừ đúng user hiện tại.
 3. ~~`PointsService.addPoint` không set FK `user`/`topic`~~ — **đã vá**: giờ map đúng `{ user: { id: dto.userId }, topic: { id: dto.topicId } }` (`points.service.ts`). Module `points` hiện có CRUD đầy đủ cho cả `points` và `topics` (update/remove trước đây chưa tồn tại khi note này được viết).
-4. ~~`Attendance.scheduleId` là cột string thường, không có FK tới `schedules`~~ — **đã vá trên local**: `Attendance.schedule` giờ là `ManyToOne(() => Schedule, { eager: true, onDelete: 'SET NULL', nullable: true })`. Cố ý dùng `SET NULL` chứ không `CASCADE` — xoá một buổi học **không** xoá lịch sử điểm danh đã ghi nhận, chỉ khiến `schedule` thành `null`. `checkIn()` validate schedule tồn tại trước (404 nếu không). FE cũng đã cập nhật tương ứng. **Migration đưa lên Neon đã viết** (`migrations/...-CatchUpAttendanceScheduleFkAndDocumentUuid.ts`, dọn orphan `schedule_id` trước khi thêm FK) nhưng **chưa chạy trên Neon** — cần backup + review tay trước.
-5. ~~`Document.id` vẫn là int, khác các entity khác đã UUID~~ — **đã vá trên local**: `@PrimaryGeneratedColumn('uuid')`, controller đổi `ParseIntPipe` → `ParseUUIDPipe`. FE cũng đã cập nhật. **Migration đưa lên Neon đã viết** (cùng file catch-up ở mục #4 — thêm cột uuid mới, backfill, đổi PK) nhưng **chưa chạy trên Neon**, vì bảng `documents` trên prod có dữ liệu thật với PK int (không có cách map int → uuid giữ nguyên ý nghĩa cũ).
-6. **[ERD.md](ERD.md) đã lỗi thời**: còn mô tả `topics.id`/`points.id`/`schedules.id` là int, `attendances.session_date`, `schedules.instructor` dạng string, và **chưa có `classes`/`exams`**. Cập nhật khi sửa schema.
+4. ~~`Attendance.scheduleId` là cột string thường, không có FK tới `schedules`~~ — **đã vá trên local**: `Attendance.schedule` giờ là `ManyToOne(() => Schedule, { eager: true, onDelete: 'SET NULL', nullable: true })`. Cố ý dùng `SET NULL` chứ không `CASCADE` — xoá một buổi học **không** xoá lịch sử điểm danh đã ghi nhận, chỉ khiến `schedule` thành `null`. `checkIn()` validate schedule tồn tại trước (404 nếu không). FE cũng đã cập nhật tương ứng. **Migration đưa lên Neon** (`migrations/1785339168718-CatchUpAttendanceScheduleFkAndDocumentUuid.ts`, dọn orphan `schedule_id` trước khi thêm FK) **đã chạy trên Neon** — tự động qua `migrationsRun` khi deploy, không qua backup/review tay (xem mục #8).
+5. ~~`Document.id` vẫn là int, khác các entity khác đã UUID~~ — **đã vá trên local**: `@PrimaryGeneratedColumn('uuid')`, controller đổi `ParseIntPipe` → `ParseUUIDPipe`. FE cũng đã cập nhật. **Migration đưa lên Neon** (cùng file catch-up ở mục #4 — thêm cột uuid mới, backfill, đổi PK) **đã chạy trên Neon**; vì bảng `documents` trên prod có dữ liệu thật với PK int (không map int → uuid giữ nguyên ý nghĩa cũ được) nên **xác minh lại dữ liệu `documents` trên Neon bằng tay**.
+6. **[ERD.md](ERD.md) đã lỗi thời**: còn mô tả `topics.id`/`points.id`/`schedules.id` là int, `attendances.session_date`, `schedules.instructor` dạng string, và **chưa có `classes`/`exams`**. Cập nhật khi sửa schema. Quan hệ hiện tại của cả 14 bảng: § "Bảng nối, quan hệ và luật xoá".
 7. ~~CORS mở `origin: '*'`~~ — **đã vá**: cấu hình được qua env `CORS_ORIGIN` (danh sách origin cách nhau dấu phẩy), mặc định vẫn `'*'` nếu không set để không phá vỡ deploy hiện tại — **production nên set `CORS_ORIGIN` tường minh**. `JWT_SECRET` vẫn còn fallback `'default_secret'` — chưa vá, đảm bảo `.env` production luôn set giá trị riêng.
 8. ~~Không có migration (`synchronize: true`)~~ — **đã vá (2026-07-30)**: chuyển sang TypeORM migration thật, `migrationsRun: true` tự chạy khi khởi động. Xem `../../.claude/CLAUDE.md` § "Migration TypeORM". Hiện có 4 migration; 3 cái đầu (catch-up, 6 tính năng, `users.role` default) **đã chạy trên Neon prod** — tự động khi deploy Render chứ không qua review tay, nên xác minh lại bằng `SELECT * FROM migrations`. Cái thứ 4 (`RestoreLegacyTableDefaults`) vá nốt DEFAULT còn thiếu ở các bảng đời đầu, **chờ deploy**.
 12. **Bảng đời đầu trên Neon thiếu DEFAULT** → insert không truyền cột sẽ `23502`. Đã làm `/auth/register` chết 2 lần (`users.role`, `users.created_at`). Chi tiết + quy tắc "không sửa migration đã chạy" ở `../../.claude/CLAUDE.md` § "Migration TypeORM".
 9. ~~`AuthService.changePassword` trả `Promise<void>` → response rỗng~~ — **đã vá**: giờ trả `{ message: 'Cập nhật thông tin thành công' }`.
 10. ~~Chưa có test cho feature nào~~ — **đã có test cho auth**: `auth.service.spec.ts` (login/register/change-password/forgot-password/reset-password) + `auth.controller.spec.ts` (uỷ quyền đúng, kiểm tra quyền sở hữu ở `change-password/:id`). Các module khác (attendance/points/schedules/documents/users) **vẫn chưa có test**.
 11. **Token quên mật khẩu không có cơ chế dọn dẹp** (không có cron/job xoá `resetPasswordTokenHash` hết hạn) — cột chỉ được xoá khi user thực sự dùng token để đặt lại mật khẩu; token hết hạn vẫn nằm lại trong DB (vô hại vì đã hết hạn, nhưng là rác).
+
+13. **Không có UNIQUE ở mức DB** cho (học sinh, buổi học) ở `attendances` và (đề, học sinh) ở `exam_submissions`: chống trùng chỉ ở service (`findOne` rồi mới ghi, ném `ConflictException`), nên hai request đồng thời vẫn có thể cùng lọt qua. Muốn chặt thì thêm `@Unique` bằng migration MỚI (dọn bản ghi trùng trước).
+14. **Xoá dây chuyền không có chốt chặn** — xem § "Bảng nối, quan hệ và luật xoá": xoá topic/lớp là thao tác phá huỷ lớn nhưng `DELETE /points/topics/:id` và `DELETE /classes/:id` không hỏi/chặn gì.
 
 ## Kế hoạch mở rộng đợt 2 — chốt thiết kế 2026-07-30, CHƯA viết code
 
@@ -301,5 +329,5 @@ Từng là bản thiết kế chốt cùng người dùng ngày 2026-07-27; đã
 - Chấm đề kiểm tra dùng nguyên `totalScore` cho **mọi** topic gắn với đề (không tách điểm theo từng câu hỏi/topic) — đơn giản hoá v1.
 - `Exam.openAt`/`closeAt` có nhưng **chưa validate ở service** (chưa chốt hành vi giới hạn thời gian làm bài với người dùng).
 - Cron quét vắng mặt so sánh giờ bằng JS (`combineDateTime`) chứ không phải SQL thô — bug thật đã gặp khi test: DB server (Postgres container) và app chạy khác timezone khiến so sánh SQL trực tiếp `(session_date + end_time) < NOW()` lệch giờ.
-- Xem `../../.claude/CLAUDE.md` § "Migration TypeORM" — 2 migration mới **chưa chạy trên Neon prod**.
+- Xem `../../.claude/CLAUDE.md` § "Migration TypeORM" — các migration đã chạy trên Neon (tự động khi deploy); không bao giờ sửa migration đã chạy.
   - `GET /exams/:id` — học sinh xem đề (KHÔNG trả `isCorrect` của option, tránh lộ đáp án qua API); admin xem đầy đủ.

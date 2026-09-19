@@ -1,0 +1,55 @@
+<div class="mx-auto max-w-3xl space-y-6">
+  <div>
+    <h1 class="text-2xl font-semibold text-fg">{{ i18n.t('review.title') }}</h1>
+    <p class="mt-1 text-fg-muted">{{ i18n.t('review.subtitle') }}</p>
+  </div>
+
+  @if (counts().total === 0) {
+    <section class="rounded-xl border border-dashed border-line-strong bg-surface p-8 text-center">
+      <p class="font-semibold text-fg">{{ i18n.t('review.empty') }}</p>
+      <p class="mx-auto mt-1 max-w-md text-sm text-fg-muted">{{ i18n.t('review.emptyHint') }}</p>
+      <a appButton routerLink="/learn" class="mt-5">{{ i18n.t('review.goLearn') }}</a>
+    </section>
+  } @else {
+    <div class="grid gap-4 sm:grid-cols-3">
+      <app-stat-tile [label]="i18n.t('review.due')" [value]="counts().due">
+        <svg icon lucideClock [size]="22"></svg>
+      </app-stat-tile>
+      <app-stat-tile [label]="i18n.t('review.new')" [value]="counts().newAvailable">
+        <svg icon lucideSparkles [size]="22"></svg>
+      </app-stat-tile>
+      <app-stat-tile [label]="i18n.t('review.leeches')" [value]="counts().leeches">
+        <svg icon lucideTriangleAlert [size]="22"></svg>
+      </app-stat-tile>
+    </div>
+
+    @if (toStudy() > 0) {
+      <a
+        appButton
+        size="lg"
+        [block]="true"
+        routerLink="/review/session"
+        [queryParams]="{ filter: 'due' }"
+      >
+        {{ i18n.t('review.start', { n: toStudy() }) }}
+      </a>
+    } @else {
+      <section class="rounded-xl border border-ok-line bg-ok-soft p-6 text-center">
+        <p class="font-semibold text-ok">{{ i18n.t('review.allDone') }}</p>
+        <p class="mt-1 text-sm text-fg">{{ i18n.t('review.allDoneHint') }}</p>
+      </section>
+    }
+
+    @if (counts().leeches > 0) {
+      <a
+        appButton
+        variant="secondary"
+        [block]="true"
+        routerLink="/review/session"
+        [queryParams]="{ filter: 'leeches' }"
+      >
+        {{ i18n.t('review.startLeeches', { n: counts().leeches }) }}
+      </a>
+    }
+  }
+</div>

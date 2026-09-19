@@ -74,7 +74,9 @@ export class CheckIn {
   });
 
   /** Chỉ buổi online mới có nút tự điểm danh — offline do admin điểm danh tay qua roster. */
-  readonly onlineSchedules = computed(() => this.schedules().filter((item) => item.mode === 'online'));
+  readonly onlineSchedules = computed(() =>
+    this.schedules().filter((item) => item.mode === 'online'),
+  );
 
   readonly todaySchedules = computed(() =>
     this.onlineSchedules().filter((item) => item.sessionDate === this.today),

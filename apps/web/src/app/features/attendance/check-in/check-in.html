@@ -28,7 +28,7 @@
           <button
             type="button"
             (click)="select(schedule)"
-            class="w-full rounded-xl border bg-white p-4 text-left transition-colors"
+            class="w-full rounded-xl border bg-surface p-4 text-left transition-colors"
             [class.border-blue-600]="active"
             [class.ring-1]="active"
             [class.ring-blue-600]="active"
@@ -75,7 +75,7 @@
       <!-- Form điểm danh -->
       <aside class="lg:sticky lg:top-6 lg:self-start">
         @if (selected(); as schedule) {
-          <div class="rounded-xl border border-slate-200 bg-white p-5">
+          <div class="rounded-xl border border-slate-200 bg-surface p-5">
             <h2 class="text-base font-semibold text-slate-800">{{ schedule.title }}</h2>
             <div class="mt-2 space-y-1.5 text-xs text-slate-500">
               <p class="inline-flex items-center gap-1.5">
@@ -150,7 +150,7 @@
             }
           </div>
         } @else {
-          <div class="rounded-xl border border-dashed border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+          <div class="rounded-xl border border-dashed border-slate-200 bg-surface p-6 text-center text-sm text-slate-500">
             Chọn một buổi học ở danh sách bên trái.
           </div>
         }

@@ -2,6 +2,7 @@ import { Component, computed, signal, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { LucideEye, LucideEyeOff } from '@lucide/angular';
 import { AuthService } from '../../../core/auth/auth.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { RegisterRequest } from '../../../core/models/requests/register.request';
 import { apiErrorMessage } from '../../../core/utils/http-error.util';
 
@@ -13,6 +14,7 @@ import { apiErrorMessage } from '../../../core/utils/http-error.util';
 })
 export class Register {
   private readonly authService = inject(AuthService);
+  protected readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
 
   readonly typePassword = signal(false);

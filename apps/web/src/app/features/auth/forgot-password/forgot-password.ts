@@ -2,6 +2,7 @@ import { Component, signal, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideMailCheck } from '@lucide/angular';
 import { AuthService } from '../../../core/auth/auth.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { apiErrorMessage } from '../../../core/utils/http-error.util';
 
 @Component({
@@ -12,6 +13,7 @@ import { apiErrorMessage } from '../../../core/utils/http-error.util';
 })
 export class ForgotPassword {
   private readonly authService = inject(AuthService);
+  protected readonly i18n = inject(I18nService);
 
   readonly email = signal('');
   readonly isLoading = signal(false);

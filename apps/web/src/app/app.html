@@ -1,1 +1,6 @@
 <router-outlet />
+
+<!-- Hộp thoại xác nhận nạp lười: kéo Modal + CDK + Lucide vào bundle initial sẽ tốn ~165kB. -->
+@defer (when confirm.pending()) {
+  <app-confirm-host />
+}

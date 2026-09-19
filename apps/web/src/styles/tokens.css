@@ -1,0 +1,201 @@
+/*
+ * Design tokens. Giá trị theo theme nằm trong biến CSS; Tailwind chỉ ánh xạ tên (xem @theme inline).
+ * Dùng token ngữ nghĩa (bg-surface, text-fg, border-line…) cho code mới. Màn cũ dùng thẳng bảng màu
+ * Tailwind được remap ở legacy-dark.css.
+ */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  color-scheme: light;
+
+  --surface-page: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --fg: #1e293b;
+  --fg-muted: #64748b;
+  --fg-subtle: #94a3b8;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+
+  --brand: #2563eb;
+  --brand-strong: #1d4ed8;
+  --brand-soft: #eff6ff;
+  --brand-text: #2563eb;
+  --brand-fg: #ffffff;
+
+  /* Màu dấu biểu đồ (đường/cột): đạt validate_palette.js ở cả light và dark. Khác --brand-text (màu CHỮ). */
+  --chart-1: #2563eb;
+
+  --ok: #047857;
+  --ok-soft: #ecfdf5;
+  --ok-line: #a7f3d0;
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --warn-line: #fde68a;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --danger-line: #fecaca;
+  --info: #1d4ed8;
+  --info-soft: #eff6ff;
+  --info-line: #bfdbfe;
+
+  /* Thanh điệu — cố ý tránh đỏ/xanh lá thuần để không trùng màu phản hồi đúng/sai. */
+  --tone-1: #2563eb;
+  --tone-2: #c2410c;
+  --tone-3: #7c3aed;
+  --tone-4: #be185d;
+  --tone-5: #64748b;
+
+  /* Vai trò ngữ pháp: chữ/gạch chân (strong) + nền (soft). Luôn đi kèm nhãn chữ, không chỉ dựa màu. */
+  --role-subject: #2563eb;
+  --role-subject-soft: #dbeafe;
+  --role-verb: #c2410c;
+  --role-verb-soft: #ffedd5;
+  --role-object: #047857;
+  --role-object-soft: #d1fae5;
+  --role-adverb: #6d28d9;
+  --role-adverb-soft: #ede9fe;
+  --role-particle: #475569;
+  --role-particle-soft: #e2e8f0;
+  --role-time: #0e7490;
+  --role-time-soft: #cffafe;
+  --role-place: #be185d;
+  --role-place-soft: #fce7f3;
+  --role-measure: #0f766e;
+  --role-measure-soft: #ccfbf1;
+  --role-adjective: #a21caf;
+  --role-adjective-soft: #fae8ff;
+
+  /* HSK band 1–9: 3 họ màu × 3 sắc độ; nền đậm + chữ trắng đều đạt AA ở cả hai theme. */
+  --band-1: #0369a1;
+  --band-2: #2563eb;
+  --band-3: #4338ca;
+  --band-4: #0f766e;
+  --band-5: #15803d;
+  --band-6: #4d7c0f;
+  --band-7: #b45309;
+  --band-8: #c2410c;
+  --band-9: #be123c;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --surface-page: #0b1220;
+  --surface: #111a2d;
+  --surface-muted: #172033;
+  --fg: #e6ebf3;
+  --fg-muted: #98a6bd;
+  --fg-subtle: #7c8aa5;
+  --line: #2a3650;
+  --line-strong: #3a4763;
+
+  --brand: #2563eb;
+  --brand-strong: #1d4ed8;
+  --brand-soft: #10203b;
+  --brand-text: #60a5fa;
+
+  --ok: #6ee7b7;
+  --ok-soft: #0d2a20;
+  --ok-line: #1b5a43;
+  --warn: #fcd34d;
+  --warn-soft: #2c2110;
+  --warn-line: #5e4516;
+  --danger: #fca5a5;
+  --danger-soft: #2a1216;
+  --danger-line: #5b2229;
+  --info: #93c5fd;
+  --info-soft: #10203b;
+  --info-line: #1f3a70;
+
+  --tone-1: #60a5fa;
+  --tone-2: #fb923c;
+  --tone-3: #a78bfa;
+  --tone-4: #f472b6;
+  --tone-5: #94a3b8;
+
+  --role-subject: #93c5fd;
+  --role-subject-soft: #172a52;
+  --role-verb: #fdba74;
+  --role-verb-soft: #3a1f0e;
+  --role-object: #6ee7b7;
+  --role-object-soft: #0d2a20;
+  --role-adverb: #c4b5fd;
+  --role-adverb-soft: #241a4a;
+  --role-particle: #cbd5e1;
+  --role-particle-soft: #26324a;
+  --role-time: #67e8f9;
+  --role-time-soft: #0c2a33;
+  --role-place: #f9a8d4;
+  --role-place-soft: #3a1428;
+  --role-measure: #5eead4;
+  --role-measure-soft: #0c2b28;
+  --role-adjective: #f0abfc;
+  --role-adjective-soft: #3a1442;
+}
+
+@theme inline {
+  --color-page: var(--surface-page);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
+  --color-brand-fg: var(--brand-fg);
+  --color-chart-1: var(--chart-1);
+
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-line: var(--ok-line);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-line: var(--warn-line);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-line: var(--info-line);
+
+  --color-tone-1: var(--tone-1);
+  --color-tone-2: var(--tone-2);
+  --color-tone-3: var(--tone-3);
+  --color-tone-4: var(--tone-4);
+  --color-tone-5: var(--tone-5);
+
+  --color-role-subject: var(--role-subject);
+  --color-role-subject-soft: var(--role-subject-soft);
+  --color-role-verb: var(--role-verb);
+  --color-role-verb-soft: var(--role-verb-soft);
+  --color-role-object: var(--role-object);
+  --color-role-object-soft: var(--role-object-soft);
+  --color-role-adverb: var(--role-adverb);
+  --color-role-adverb-soft: var(--role-adverb-soft);
+  --color-role-particle: var(--role-particle);
+  --color-role-particle-soft: var(--role-particle-soft);
+  --color-role-time: var(--role-time);
+  --color-role-time-soft: var(--role-time-soft);
+  --color-role-place: var(--role-place);
+  --color-role-place-soft: var(--role-place-soft);
+  --color-role-measure: var(--role-measure);
+  --color-role-measure-soft: var(--role-measure-soft);
+  --color-role-adjective: var(--role-adjective);
+  --color-role-adjective-soft: var(--role-adjective-soft);
+
+  --color-band-1: var(--band-1);
+  --color-band-2: var(--band-2);
+  --color-band-3: var(--band-3);
+  --color-band-4: var(--band-4);
+  --color-band-5: var(--band-5);
+  --color-band-6: var(--band-6);
+  --color-band-7: var(--band-7);
+  --color-band-8: var(--band-8);
+  --color-band-9: var(--band-9);
+}

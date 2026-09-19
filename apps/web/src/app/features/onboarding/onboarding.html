@@ -1,0 +1,90 @@
+<div class="mx-auto max-w-xl">
+  <p class="text-sm font-medium text-brand-text">
+    {{ i18n.t('onb.step', { n: step(), total: totalSteps }) }}
+  </p>
+
+  @switch (step()) {
+    @case (1) {
+      <h1 class="mt-2 text-2xl font-semibold text-fg">{{ i18n.t('onb.lang.title') }}</h1>
+      <p class="mt-1 text-fg-muted">{{ i18n.t('onb.lang.sub') }}</p>
+      <div class="mt-6 grid gap-3 sm:grid-cols-2" role="radiogroup">
+        @for (lang of languages; track lang.value) {
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="i18n.lang() === lang.value"
+            (click)="chooseLang(lang.value)"
+            class="rounded-xl border-2 p-5 text-left transition-colors"
+            [class.border-brand]="i18n.lang() === lang.value"
+            [class.bg-brand-soft]="i18n.lang() === lang.value"
+            [class.border-line]="i18n.lang() !== lang.value"
+            [class.bg-surface]="i18n.lang() !== lang.value"
+          >
+            <span class="block text-lg font-semibold text-fg">{{ lang.label }}</span>
+            <span class="block text-sm text-fg-muted">{{ lang.hint }}</span>
+          </button>
+        }
+      </div>
+    }
+    @case (2) {
+      <h1 class="mt-2 text-2xl font-semibold text-fg">{{ i18n.t('onb.band.title') }}</h1>
+      <p class="mt-1 text-fg-muted">{{ i18n.t('onb.band.sub') }}</p>
+      <div class="mt-6 grid grid-cols-3 gap-3" role="radiogroup">
+        @for (b of bands; track b) {
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="band() === b"
+            (click)="band.set(b)"
+            class="flex items-center justify-center rounded-xl border-2 py-4 transition-colors"
+            [class.border-brand]="band() === b"
+            [class.bg-brand-soft]="band() === b"
+            [class.border-line]="band() !== b"
+            [class.bg-surface]="band() !== b"
+          >
+            <app-hsk-badge [band]="b" size="md" />
+          </button>
+        }
+      </div>
+    }
+    @case (3) {
+      <h1 class="mt-2 text-2xl font-semibold text-fg">{{ i18n.t('onb.goal.title') }}</h1>
+      <p class="mt-1 text-fg-muted">{{ i18n.t('onb.goal.sub') }}</p>
+      <div class="mt-6 grid grid-cols-2 gap-3" role="radiogroup">
+        @for (goal of goals; track goal) {
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="daily() === goal"
+            (click)="daily.set(goal)"
+            class="rounded-xl border-2 py-4 text-center font-medium transition-colors"
+            [class.border-brand]="daily() === goal"
+            [class.bg-brand-soft]="daily() === goal"
+            [class.text-brand-text]="daily() === goal"
+            [class.border-line]="daily() !== goal"
+            [class.bg-surface]="daily() !== goal"
+            [class.text-fg]="daily() !== goal"
+          >
+            {{ i18n.t('onb.goal.cards', { n: goal }) }}
+          </button>
+        }
+      </div>
+    }
+  }
+
+  <div class="mt-8 flex items-center justify-between gap-3">
+    <button appButton variant="ghost" type="button" (click)="finish()">
+      {{ i18n.t('onb.skip') }}
+    </button>
+    <div class="flex gap-2">
+      @if (step() > 1) {
+        <button appButton variant="secondary" type="button" (click)="back()">
+          {{ i18n.t('common.back') }}
+        </button>
+      }
+      <button appButton type="button" (click)="next()">
+        {{ step() < totalSteps ? i18n.t('common.next') : i18n.t('onb.finish') }}
+      </button>
+    </div>
+  </div>
+</div>

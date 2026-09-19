@@ -1,0 +1,48 @@
+<app-state-block
+  [loading]="loading()"
+  [error]="error()"
+  [empty]="!loading() && !error() && !block()"
+  [emptyText]="i18n.t('practice.noExercises')"
+  [loadingText]="i18n.t('common.loading')"
+  (retry)="load()"
+/>
+
+@if (block(); as b) {
+  @if (summary(); as s) {
+    <div class="space-y-6">
+      <section class="rounded-xl border border-line bg-surface p-6 text-center">
+        <p class="text-sm font-medium text-fg-muted">{{ i18n.t('practice.result.title') }}</p>
+        <p class="mt-2 text-5xl font-semibold tabular-nums text-fg">{{ s.correct }}/{{ s.total }}</p>
+        <p class="mt-2 text-fg-muted">
+          {{ s.percent >= 80 ? i18n.t('practice.result.great') : s.percent >= 50 ? i18n.t('practice.result.good') : i18n.t('practice.result.keep') }}
+        </p>
+      </section>
+
+      @if (s.wrong.length > 0) {
+        <section>
+          <h2 class="mb-3 font-semibold text-fg">{{ i18n.t('practice.result.review') }}</h2>
+          <ul class="space-y-3">
+            @for (row of s.wrong; track row.exercise.id) {
+              <li class="rounded-xl border border-danger-line bg-danger-soft p-4">
+                <p class="text-fg" lang="zh-Hans">{{ row.prompt }}</p>
+                @if (row.result.expected) {
+                  <p class="mt-1 text-sm text-fg">{{ i18n.t('practice.answerWas', { answer: row.result.expected }) }}</p>
+                }
+                <p class="mt-1 text-sm text-fg-muted">{{ i18n.loc(row.exercise.explanation) }}</p>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <div class="flex flex-wrap gap-3">
+        <button appButton type="button" (click)="retry()">{{ i18n.t('practice.retry') }}</button>
+        <a appButton variant="secondary" [routerLink]="['/learn', lessonId]">{{ i18n.t('practice.backToLesson') }}</a>
+      </div>
+    </div>
+  } @else {
+    @for (a of attempts(); track a) {
+      <app-exercise-player [items]="b.items" mode="practice" (finished)="onFinished($event)" />
+    }
+  }
+}

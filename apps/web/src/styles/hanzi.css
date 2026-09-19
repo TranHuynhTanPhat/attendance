@@ -1,0 +1,49 @@
+/*
+ * Chữ Hán: cỡ chữ riêng (--hanzi-scale do cài đặt điều khiển) tách biệt với cỡ chữ UI.
+ * Font hệ thống, không nạp font ngoài (chạy offline, không request bên thứ ba).
+ */
+:root {
+  --hanzi-scale: 1;
+}
+:root[data-hanzi='sm'] {
+  --hanzi-scale: 0.85;
+}
+:root[data-hanzi='lg'] {
+  --hanzi-scale: 1.25;
+}
+
+@theme inline {
+  --font-hanzi: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'Heiti SC', sans-serif;
+}
+
+@utility hanzi-sm {
+  font-family: var(--font-hanzi);
+  font-size: calc(1.125rem * var(--hanzi-scale));
+  line-height: 1.4;
+}
+@utility hanzi-md {
+  font-family: var(--font-hanzi);
+  font-size: calc(1.5rem * var(--hanzi-scale));
+  line-height: 1.35;
+}
+@utility hanzi-lg {
+  font-family: var(--font-hanzi);
+  font-size: calc(2.25rem * var(--hanzi-scale));
+  line-height: 1.25;
+}
+@utility hanzi-xl {
+  font-family: var(--font-hanzi);
+  font-size: calc(3.5rem * var(--hanzi-scale));
+  line-height: 1.15;
+}
+@utility hanzi-2xl {
+  font-family: var(--font-hanzi);
+  font-size: calc(5.5rem * var(--hanzi-scale));
+  line-height: 1.1;
+}
+
+/* Nét chữ phức tạp dễ mờ trên nền tối → tăng độ đậm và đẩy chữ về gần trắng. */
+[data-theme='dark'] [lang='zh-Hans'] {
+  font-weight: 500;
+  color: color-mix(in oklab, var(--fg) 92%, white);
+}

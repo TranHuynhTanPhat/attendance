@@ -1,0 +1,70 @@
+@if (current(); as ex) {
+  <div class="space-y-6">
+    @if (mode() === 'exam') {
+      <p class="flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-wide text-fg-subtle">
+        <span>{{ sectionLabel() }}</span>
+        <span class="tabular-nums" [attr.aria-label]="i18n.t('practice.questionOf', { n: index() + 1, total: items().length })">{{ position() }}</span>
+      </p>
+    } @else if (sectionLabel()) {
+      <p class="text-xs font-semibold uppercase tracking-wide text-fg-subtle">{{ sectionLabel() }}</p>
+    }
+    @for (item of currentList(); track item.id) {
+      @if (item.type === 'mc' || item.type === 'listen') {
+        <app-choice-exercise [exercise]="item" [initial]="savedAnswer()" [locked]="locked()" [result]="result()" (answerChange)="onAnswer($event)" />
+      } @else if (item.type === 'fill-in') {
+        <app-fill-in-exercise
+          [exercise]="item"
+          [initial]="savedAnswer()"
+          [locked]="locked()"
+          [result]="result()"
+          (answerChange)="onAnswer($event)"
+          (requestGrade)="mode() === 'practice' ? check() : null"
+        />
+      } @else if (item.type === 'order') {
+        <app-order-exercise [exercise]="item" [initial]="savedAnswer()" [locked]="locked()" [result]="result()" (answerChange)="onAnswer($event)" />
+      }
+    }
+
+    @if (mode() === 'practice') {
+      @if (!locked() && needsCheck()) {
+        <button appButton type="button" size="lg" [block]="true" [disabled]="!draft()" (click)="check()">
+          {{ i18n.t('practice.check') }}
+        </button>
+      }
+
+      @if (locked()) {
+        @let res = result();
+        <div aria-live="polite">
+          @if (res?.correct) {
+            <div class="rounded-xl border border-ok-line bg-ok-soft p-4">
+              <p class="flex items-center gap-2 font-semibold text-ok">
+                <svg lucideCircleCheck [size]="20"></svg>
+                {{ i18n.t('practice.correct') }}
+              </p>
+              <p class="mt-2 text-sm text-fg">{{ i18n.loc(ex.explanation) }}</p>
+            </div>
+          } @else {
+            <div class="rounded-xl border border-danger-line bg-danger-soft p-4">
+              <p class="flex items-center gap-2 font-semibold text-danger">
+                <svg lucideCircleX [size]="20"></svg>
+                {{ i18n.t('practice.wrong') }}
+              </p>
+              @if (res?.expected) {
+                <p class="mt-2 text-sm text-fg">{{ i18n.t('practice.answerWas', { answer: res?.expected ?? '' }) }}</p>
+              }
+              <p class="mt-1 text-sm text-fg">{{ i18n.loc(ex.explanation) }}</p>
+            </div>
+          }
+        </div>
+
+        <button #nextBtn appButton type="button" size="lg" [block]="true" (click)="next()">
+          {{ isLast() ? i18n.t('practice.seeResult') : i18n.t('practice.next') }}
+        </button>
+      }
+    } @else {
+      <button appButton type="button" size="lg" [block]="true" (click)="next()">
+        {{ isLast() ? i18n.t('practice.submit') : i18n.t('practice.next') }}
+      </button>
+    }
+  </div>
+}

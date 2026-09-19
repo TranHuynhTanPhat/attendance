@@ -1,0 +1,35 @@
+<div class="flex min-h-screen flex-col bg-page">
+  <header class="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur">
+    <div class="mx-auto flex h-14 w-full max-w-3xl items-center gap-3 px-4">
+      @if (chrome.closable()) {
+        <a
+          [routerLink]="chrome.closeTo()"
+          class="rounded-lg p-2 text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg"
+          [attr.aria-label]="i18n.t('common.close')"
+        >
+          <svg lucideX [size]="20"></svg>
+        </a>
+      }
+      <div class="min-w-0 flex-1">
+        @if (chrome.progress() !== null) {
+          <app-progress-bar [value]="(chrome.progress() ?? 0) * 100" [label]="chrome.title()" />
+        } @else {
+          <p class="truncate text-sm font-medium text-fg">{{ chrome.title() }}</p>
+        }
+      </div>
+      @if (chrome.trailing()) {
+        <span
+          class="shrink-0 rounded-md px-2 py-0.5 text-sm font-semibold tabular-nums"
+          [class]="trailingClass[chrome.trailingTone()]"
+          [attr.role]="chrome.trailingTone() === 'normal' ? null : 'timer'"
+        >
+          {{ chrome.trailing() }}
+        </span>
+      }
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <router-outlet />
+  </main>
+</div>

@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "hsk1-mini",
+  "band": 1,
+  "title": { "vi": "Thi thử HSK 1 · Bản rút gọn", "en": "HSK 1 mock test · Short version" },
+  "description": { "vi": "12 câu, ba phần Nghe – Đọc – Viết, làm trong 10 phút. Mô phỏng định dạng đề thi thật ở quy mô nhỏ.", "en": "12 questions in three parts — Listening, Reading, Writing — in 10 minutes. A small-scale simulation of the real exam format." },
+  "durationSec": 600,
+  "passPercent": 60,
+  "sections": [
+    {
+      "skill": "listening",
+      "title": { "vi": "Phần 1 · Nghe", "en": "Part 1 · Listening" },
+      "questions": [
+        { "id": "m1-l1", "type": "listen", "skill": "listening", "points": 1,
+          "audio": { "tts": { "text": "你好吗", "lang": "zh-CN" } },
+          "options": [ { "id": "a", "text": "你好吗？" }, { "id": "b", "text": "你是老师吗？" }, { "id": "c", "text": "谢谢你。" }, { "id": "d", "text": "再见。" } ],
+          "answerId": "a",
+          "explanation": { "vi": "Bạn nghe 你好吗 (nǐ hǎo ma) — Bạn khỏe không?", "en": "You heard 你好吗 (nǐ hǎo ma) — How are you?" } },
+        { "id": "m1-l2", "type": "listen", "skill": "listening", "points": 1,
+          "audio": { "tts": { "text": "我有两个姐姐", "lang": "zh-CN" } },
+          "options": [ { "id": "a", "text": "我有一个姐姐。" }, { "id": "b", "text": "我有两个妹妹。" }, { "id": "c", "text": "我有两个姐姐。" }, { "id": "d", "text": "我没有姐姐。" } ],
+          "answerId": "c",
+          "explanation": { "vi": "Bạn nghe 我有两个姐姐 — Tôi có hai chị gái.", "en": "You heard 我有两个姐姐 — I have two older sisters." } },
+        { "id": "m1-l3", "type": "listen", "skill": "listening", "points": 1,
+          "audio": { "tts": { "text": "我今年二十岁", "lang": "zh-CN" } },
+          "options": [ { "id": "a", "text": "我今年十二岁。" }, { "id": "b", "text": "我今年二十岁。" }, { "id": "c", "text": "我今年二十一岁。" }, { "id": "d", "text": "我今年九岁。" } ],
+          "answerId": "b",
+          "explanation": { "vi": "Bạn nghe 二十 (èr shí) = 20, không phải 十二 (12).", "en": "You heard 二十 (èr shí) = 20, not 十二 (12)." } },
+        { "id": "m1-l4", "type": "listen", "skill": "listening", "points": 1,
+          "audio": { "tts": { "text": "谢谢", "lang": "zh-CN" } },
+          "options": [ { "id": "a", "text": "再见" }, { "id": "b", "text": "你好" }, { "id": "c", "text": "谢谢" }, { "id": "d", "text": "没有" } ],
+          "answerId": "c",
+          "explanation": { "vi": "Bạn nghe 谢谢 (xiè xie) — cảm ơn.", "en": "You heard 谢谢 (xiè xie) — thank you." } },
+        { "id": "m1-l5", "type": "listen", "skill": "listening", "points": 1,
+          "audio": { "tts": { "text": "爸爸和妈妈", "lang": "zh-CN" } },
+          "options": [ { "id": "a", "text": "哥哥和姐姐" }, { "id": "b", "text": "爸爸和哥哥" }, { "id": "c", "text": "妈妈和妹妹" }, { "id": "d", "text": "爸爸和妈妈" } ],
+          "answerId": "d",
+          "explanation": { "vi": "Bạn nghe 爸爸和妈妈 — bố và mẹ.", "en": "You heard 爸爸和妈妈 — dad and mom." } }
+      ]
+    },
+    {
+      "skill": "reading",
+      "title": { "vi": "Phần 2 · Đọc", "en": "Part 2 · Reading" },
+      "questions": [
+        { "id": "m1-r1", "type": "mc", "skill": "reading", "points": 1,
+          "stem": "“老师”是什么意思？",
+          "options": [ { "id": "a", "text": "Học sinh" }, { "id": "b", "text": "Giáo viên" }, { "id": "c", "text": "Bố" }, { "id": "d", "text": "Mẹ" } ],
+          "answerId": "b",
+          "explanation": { "vi": "老师 (lǎo shī) = giáo viên. 学生 mới là học sinh.", "en": "老师 (lǎo shī) = teacher. 学生 is student." } },
+        { "id": "m1-r2", "type": "mc", "skill": "reading", "points": 1,
+          "stem": "我___学生。",
+          "options": [ { "id": "a", "text": "有" }, { "id": "b", "text": "很" }, { "id": "c", "text": "是" }, { "id": "d", "text": "吗" } ],
+          "answerId": "c",
+          "explanation": { "vi": "“Tôi là học sinh” dùng động từ 是: 我是学生。", "en": "“I am a student” uses the verb 是: 我是学生。" } },
+        { "id": "m1-r3", "type": "mc", "skill": "reading", "points": 1,
+          "stem": "“十五”是数字几？",
+          "options": [ { "id": "a", "text": "50" }, { "id": "b", "text": "15" }, { "id": "c", "text": "105" }, { "id": "d", "text": "5" } ],
+          "answerId": "b",
+          "explanation": { "vi": "十五 = 十 (10) + 五 (5) = 15.", "en": "十五 = 十 (10) + 五 (5) = 15." } },
+        { "id": "m1-r4", "type": "mc", "skill": "reading", "points": 1,
+          "stem": "我家有四个人：爸爸、妈妈、姐姐和我。我家有几个人？",
+          "options": [ { "id": "a", "text": "2" }, { "id": "b", "text": "3" }, { "id": "c", "text": "4" }, { "id": "d", "text": "5" } ],
+          "answerId": "c",
+          "explanation": { "vi": "Đề nói rõ “我家有四个人” — nhà tôi có 4 người (bố, mẹ, chị gái và tôi).", "en": "The text says “我家有四个人” — my family has 4 people (dad, mom, older sister and me)." } }
+      ]
+    },
+    {
+      "skill": "writing",
+      "title": { "vi": "Phần 3 · Viết", "en": "Part 3 · Writing" },
+      "questions": [
+        { "id": "m1-w1", "type": "order", "skill": "writing", "points": 1,
+          "tokens": ["老师", "是", "我"], "answer": ["我", "是", "老师"],
+          "explanation": { "vi": "Chủ ngữ + 是 + danh từ: 我是老师。", "en": "Subject + 是 + noun: 我是老师。" } },
+        { "id": "m1-w2", "type": "order", "skill": "writing", "points": 1,
+          "tokens": ["四个人", "我家", "有"], "answer": ["我家", "有", "四个人"],
+          "explanation": { "vi": "我家 + 有 + số lượng + người: 我家有四个人。", "en": "我家 + 有 + quantity + people: 我家有四个人。" } },
+        { "id": "m1-w3", "type": "fill-in", "skill": "writing", "points": 1,
+          "sentence": "我们___是学生。", "pinyinHint": "dōu", "accepted": ["都", "dōu", "dou"], "toneless": true,
+          "explanation": { "vi": "都 (đều) đứng trước động từ: 我们都是学生。", "en": "都 (all) goes before the verb: 我们都是学生。" } }
+      ]
+    }
+  ]
+}

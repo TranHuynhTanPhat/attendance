@@ -1,0 +1,108 @@
+<div class="space-y-6">
+  <header>
+    <h1 class="text-2xl font-semibold text-fg">{{ i18n.t('home.greeting', { name: firstName() }) }}</h1>
+    <p class="mt-1 text-fg-muted">{{ i18n.t('home.subtitle') }}</p>
+  </header>
+
+  <!-- 3 chỉ số đầu tiên: streak · số từ đã học · % hoàn thành cấp hiện tại -->
+  @let streak = stats.streak();
+  <section class="grid gap-4 sm:grid-cols-3" [attr.aria-label]="i18n.t('home.title')">
+    <app-stat-tile
+      [label]="i18n.t('home.kpi.streak')"
+      [value]="i18n.t('home.kpi.streakValue', { n: streak.current })"
+      [hint]="streak.activeToday ? i18n.t('home.kpi.streakHint.active', { best: streak.best }) : streak.current > 0 ? i18n.t('home.kpi.streakHint.idle', { best: streak.best }) : i18n.t('home.kpi.streakHint.none')"
+    >
+      <svg icon lucideFlame [size]="24"></svg>
+    </app-stat-tile>
+    <app-stat-tile
+      [label]="i18n.t('home.kpi.words')"
+      [value]="srs.wordsLearned()"
+      [hint]="i18n.t('home.kpi.wordsHint', { n: stats.todayStat().newCards })"
+    >
+      <svg icon lucideBookOpen [size]="24"></svg>
+    </app-stat-tile>
+    <app-stat-tile
+      [label]="i18n.t('home.kpi.level', { band: band() })"
+      [value]="levelProgress().percent + '%'"
+      [hint]="i18n.t('home.kpi.levelHint', { done: levelProgress().lessonsDone, total: levelProgress().lessons })"
+    >
+      <svg icon lucideTrendingUp [size]="24"></svg>
+    </app-stat-tile>
+  </section>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    @let counts = srs.counts();
+    <section class="rounded-xl border border-line bg-surface p-5">
+      <h2 class="font-semibold text-fg">{{ i18n.t('home.review.title') }}</h2>
+      @if (counts.due + counts.newAvailable > 0) {
+        <p class="mt-1 text-sm text-fg-muted">{{ i18n.t('home.review.due', { n: counts.due + counts.newAvailable }) }}</p>
+        <a appButton class="mt-4" routerLink="/review/session" [queryParams]="{ filter: 'due' }">{{ i18n.t('home.review.cta') }}</a>
+      } @else {
+        <p class="mt-1 text-sm text-fg-muted">{{ i18n.t('home.review.none') }}</p>
+        <a appButton variant="secondary" class="mt-4" routerLink="/review">{{ i18n.t('nav.review') }}</a>
+      }
+    </section>
+
+    <section class="rounded-xl border border-line bg-surface p-5">
+      <h2 class="font-semibold text-fg">{{ i18n.t('home.continue.title') }}</h2>
+      @if (next(); as lesson) {
+        <p class="mt-1 text-sm text-fg-muted">{{ i18n.loc(lesson.title) }} · {{ i18n.t('learn.blocksDone', { done: progress.doneCount(lesson.id), total: lesson.blockTypes.length }) }}</p>
+        <a appButton class="mt-4" [routerLink]="['/learn', lesson.id]">{{ i18n.t('home.continue.cta') }}</a>
+      } @else {
+        <p class="mt-1 text-sm text-fg-muted">{{ i18n.t('home.continue.done') }}</p>
+        <a appButton variant="secondary" class="mt-4" routerLink="/mock-tests">{{ i18n.t('nav.mock') }}</a>
+      }
+    </section>
+  </div>
+
+  <!-- Biểu đồ tiến bộ: bộ lọc khoảng thời gian nằm MỘT hàng phía trên biểu đồ mà nó điều khiển -->
+  <section class="rounded-xl border border-line bg-surface p-5">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <h2 class="font-semibold text-fg">{{ i18n.t('home.chart.title') }}</h2>
+      <app-segmented
+        [options]="rangeOptions()"
+        [value]="range()"
+        [ariaLabel]="i18n.t('home.range.label')"
+        (valueChange)="range.set($event)"
+      />
+    </div>
+    <app-line-chart
+      [points]="series()"
+      [seriesName]="i18n.t('home.chart.series')"
+      [ariaLabel]="i18n.t('home.chart.aria', { n: range() })"
+    />
+  </section>
+
+  <section class="rounded-xl border border-line bg-surface p-5">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 class="font-semibold text-fg">{{ i18n.t('home.leeches.title') }}</h2>
+        <p class="mt-0.5 text-sm text-fg-muted">{{ i18n.t('home.leeches.hint') }}</p>
+      </div>
+      @if (srs.leeches().length > 0) {
+        <a appButton size="sm" routerLink="/review/session" [queryParams]="{ filter: 'leeches' }">{{ i18n.t('home.leeches.cta') }}</a>
+      }
+    </div>
+    @if (leeches().length > 0) {
+      <ul class="mt-4 divide-y divide-line">
+        @for (row of leeches(); track row.card.wordId) {
+          <li class="flex items-center gap-4 py-2.5">
+            <app-hanzi [text]="row.word.hanzi" size="lg" class="w-24 shrink-0 text-fg" />
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm text-fg-muted">{{ row.word.pinyin }}</span>
+              <span class="block truncate text-fg">{{ i18n.loc(row.word.meaning) }}</span>
+            </span>
+            <span class="shrink-0 text-xs text-warn">{{ i18n.t('home.leeches.times', { n: row.card.lapses }) }}</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="mt-4 text-sm text-fg-muted">{{ i18n.t('home.leeches.none') }}</p>
+    }
+  </section>
+
+  <section>
+    <h2 class="mb-3 font-semibold text-fg">{{ i18n.t('badges.title') }}</h2>
+    <app-badge-strip [badges]="badges()" layout="strip" />
+  </section>
+</div>

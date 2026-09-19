@@ -1,0 +1,43 @@
+<app-state-block
+  [loading]="phase() === 'loading' && !error()"
+  [error]="error()"
+  [loadingText]="i18n.t('common.loading')"
+  (retry)="load()"
+/>
+
+@if (test(); as t) {
+  @switch (phase()) {
+    @case ('intro') {
+      <section class="mx-auto max-w-xl space-y-5 rounded-2xl border border-line bg-surface p-6">
+        <h1 class="text-xl font-semibold text-fg">{{ i18n.loc(t.title) }}</h1>
+        <p class="text-fg-muted">{{ i18n.loc(t.description) }}</p>
+
+        <div class="rounded-xl bg-surface-muted p-4">
+          <h2 class="text-sm font-semibold text-fg">{{ i18n.t('mock.intro.title') }}</h2>
+          <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm text-fg">
+            <li>{{ i18n.t('mock.duration', { n: t.durationSec / 60 }) }} · {{ i18n.t('mock.questions', { n: flat().exercises.length }) }}</li>
+            <li>{{ i18n.t('mock.intro.rule1') }}</li>
+            <li>{{ i18n.t('mock.intro.rule2') }}</li>
+            <li>{{ i18n.t('mock.intro.rule3') }}</li>
+            <li>{{ i18n.t('mock.intro.rule4') }}</li>
+          </ul>
+        </div>
+
+        <button appButton type="button" size="lg" [block]="true" (click)="start()">{{ i18n.t('mock.intro.start') }}</button>
+      </section>
+    }
+    @case ('running') {
+      <app-exercise-player
+        [items]="flat().exercises"
+        [sections]="flat().sections"
+        [initial]="initial()"
+        mode="exam"
+        (stateChange)="onState($event)"
+        (finished)="onFinished($event)"
+      />
+    }
+    @case ('submitting') {
+      <p class="py-16 text-center text-fg-muted">{{ i18n.t('common.loading') }}</p>
+    }
+  }
+}

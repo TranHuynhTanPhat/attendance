@@ -1,0 +1,79 @@
+<div class="mb-1 flex justify-end">
+  <button
+    type="button"
+    (click)="view.set(view() === 'chart' ? 'table' : 'chart')"
+    class="rounded-md px-2 py-1 text-xs font-medium text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg"
+  >
+    {{ view() === 'chart' ? i18n.t('chart.viewTable') : i18n.t('chart.viewChart') }}
+  </button>
+</div>
+
+@if (view() === 'chart') {
+  <ul class="space-y-3" role="list" [attr.aria-label]="ariaLabel()">
+    @for (bar of bars(); track bar.key) {
+      <li class="grid grid-cols-[5.5rem_1fr] items-center gap-3">
+        <span class="text-sm text-fg-muted">{{ bar.label }}</span>
+
+        <div
+          class="relative h-6 rounded outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          tabindex="0"
+          role="img"
+          [attr.aria-label]="bar.label + ': ' + bar.valueText + (bar.detail ? ' (' + bar.detail + ')' : '')"
+          (pointerenter)="hovered.set(bar.key)"
+          (pointerleave)="hovered.set(null)"
+          (focus)="hovered.set(bar.key)"
+          (blur)="hovered.set(null)"
+        >
+          <!-- Đường ray thang 0–max: sắc nhạt, cùng cao với cột -->
+          <div class="absolute inset-y-0 left-0 rounded-r bg-surface-muted" [style.right]="gutter"></div>
+          <!-- Cột: bo 4px ở đầu dữ liệu, vuông ở đường gốc -->
+          <div
+            class="absolute inset-y-0 left-0 rounded-r bg-chart-1 transition-[width,filter] duration-300"
+            [class.brightness-110]="hovered() === bar.key"
+            [style.width]="barEnd(bar)"
+          ></div>
+          <!-- Giá trị ở đầu cột, dùng màu chữ -->
+          <span
+            class="absolute inset-y-0 flex items-center text-sm font-semibold text-fg"
+            [style.left]="'calc(' + barEnd(bar) + ' + 0.5rem)'"
+          >
+            {{ bar.valueText }}
+          </span>
+
+          @if (hovered() === bar.key) {
+            <div
+              class="pointer-events-none absolute bottom-full z-10 mb-1 whitespace-nowrap rounded-lg border border-line bg-surface px-3 py-2 shadow-lg"
+              [style.left]="tooltipLeft(bar)"
+              role="status"
+            >
+              <p class="text-sm font-semibold text-fg">{{ bar.valueText }}</p>
+              <p class="text-xs text-fg-muted">{{ bar.label }}@if (bar.detail) { · {{ bar.detail }} }</p>
+            </div>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+} @else {
+  <div class="overflow-auto rounded-lg border border-line">
+    <table class="w-full text-sm">
+      <caption class="sr-only">{{ ariaLabel() }}</caption>
+      <thead class="bg-surface-muted text-left text-fg-muted">
+        <tr>
+          <th scope="col" class="px-3 py-2 font-medium">{{ i18n.t('chart.table.item') }}</th>
+          <th scope="col" class="px-3 py-2 text-right font-medium">{{ valueName() }}</th>
+          <th scope="col" class="px-3 py-2 text-right font-medium">{{ i18n.t('chart.table.detail') }}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-line text-fg">
+        @for (bar of bars(); track bar.key) {
+          <tr>
+            <td class="px-3 py-1.5">{{ bar.label }}</td>
+            <td class="px-3 py-1.5 text-right tabular-nums">{{ bar.valueText }}</td>
+            <td class="px-3 py-1.5 text-right text-fg-muted">{{ bar.detail }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

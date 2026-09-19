@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "id": "hsk1-l01",
+  "band": 1,
+  "order": 1,
+  "title": { "vi": "Chào hỏi", "en": "Greetings" },
+  "summary": { "vi": "Chào hỏi, hỏi thăm sức khỏe và nói lời cảm ơn, tạm biệt.", "en": "Say hello, ask how someone is, and say thanks and goodbye." },
+  "blocks": [
+    { "id": "l01-vocab", "type": "vocabulary",
+      "wordIds": ["w-ni3hao3", "w-ni3", "w-nin2", "w-wo3", "w-hao3", "w-hen3", "w-ye3", "w-ma", "w-ne", "w-xie4xie", "w-zai4jian4", "w-lao3shi1", "w-shi4", "w-xue2sheng"] },
+
+    { "id": "l01-grammar", "type": "grammar", "points": [
+      { "id": "l01-g-ma",
+        "title": { "vi": "Câu hỏi có/không với 吗", "en": "Yes/no questions with 吗" },
+        "pattern": [
+          { "role": "subject", "text": "你", "gloss": { "vi": "chủ ngữ", "en": "subject" } },
+          { "role": "adjective", "text": "好", "gloss": { "vi": "tính từ / vị ngữ", "en": "adjective / predicate" } },
+          { "role": "particle", "text": "吗", "gloss": { "vi": "trợ từ nghi vấn", "en": "question particle" } }
+        ],
+        "explanation": { "vi": "Thêm 吗 vào cuối câu trần thuật để biến nó thành câu hỏi có/không. Trật tự từ không thay đổi.", "en": "Add 吗 to the end of a statement to turn it into a yes/no question. Word order does not change." },
+        "vsVietnamese": { "vi": "Giống việc thêm “không?” hoặc “à?” ở cuối câu tiếng Việt: “Bạn khỏe không?” = 你好吗？", "en": "Like adding “không?” at the end of a Vietnamese sentence: “Bạn khỏe không?” = 你好吗？" },
+        "commonMistakes": [
+          { "vi": "Không dùng 吗 cùng lúc với từ để hỏi khác như 什么 (gì) hay 几 (mấy) trong một câu.", "en": "Do not combine 吗 with another question word such as 什么 (what) or 几 (how many) in the same sentence." },
+          { "vi": "Không đảo trật tự từ như tiếng Anh. Vẫn giữ nguyên: 你 + 好 + 吗.", "en": "Do not invert the word order as in English. Keep it as: 你 + 好 + 吗." }
+        ],
+        "examples": [
+          { "level": 1, "hanzi": "你好吗？", "pinyin": "nǐ hǎo ma?", "meaning": { "vi": "Bạn khỏe không?", "en": "How are you?" } },
+          { "level": 1, "hanzi": "你是老师吗？", "pinyin": "nǐ shì lǎo shī ma?", "meaning": { "vi": "Bạn là giáo viên à?", "en": "Are you a teacher?" } },
+          { "level": 2, "hanzi": "你是学生吗？", "pinyin": "nǐ shì xué sheng ma?", "meaning": { "vi": "Bạn là học sinh à?", "en": "Are you a student?" } },
+          { "level": 2, "hanzi": "你也是老师吗？", "pinyin": "nǐ yě shì lǎo shī ma?", "meaning": { "vi": "Bạn cũng là giáo viên à?", "en": "Are you a teacher too?" } },
+          { "level": 3, "hanzi": "你们都是学生吗？", "pinyin": "nǐ men dōu shì xué sheng ma?", "meaning": { "vi": "Các bạn đều là học sinh à?", "en": "Are you all students?" } }
+        ] },
+      { "id": "l01-g-hen",
+        "title": { "vi": "Phó từ 很 trước tính từ", "en": "The adverb 很 before adjectives" },
+        "pattern": [
+          { "role": "subject", "text": "我", "gloss": { "vi": "chủ ngữ", "en": "subject" } },
+          { "role": "adverb", "text": "很", "gloss": { "vi": "phó từ", "en": "adverb" } },
+          { "role": "adjective", "text": "好", "gloss": { "vi": "tính từ", "en": "adjective" } }
+        ],
+        "explanation": { "vi": "Khi tính từ làm vị ngữ, thường đặt một phó từ như 很 trước nó. Ở cấu trúc này 很 thường chỉ có nghĩa nhẹ, không nhất thiết là “rất” mạnh.", "en": "When an adjective is the predicate, it usually takes an adverb such as 很 before it. In this pattern 很 is often weak, not a strong “very”." },
+        "vsVietnamese": { "vi": "Tiếng Việt nói “Tôi khỏe” là đủ. Tiếng Trung thường thêm 很: 我很好.", "en": "In Vietnamese “Tôi khỏe” is enough. Chinese usually adds 很: 我很好." },
+        "commonMistakes": [
+          { "vi": "Không thêm 是 trước tính từ: ✗ 我是很好 → ✓ 我很好。", "en": "Do not add 是 before an adjective: ✗ 我是很好 → ✓ 我很好。" },
+          { "vi": "Nói 我好 một mình nghe như đang so sánh ngầm; câu bình thường nên có 很.", "en": "Saying just 我好 sounds like an implied comparison; a neutral sentence should have 很." }
+        ],
+        "examples": [
+          { "level": 1, "hanzi": "我很好。", "pinyin": "wǒ hěn hǎo.", "meaning": { "vi": "Tôi rất khỏe.", "en": "I am very well." } },
+          { "level": 1, "hanzi": "妈妈很好。", "pinyin": "mā ma hěn hǎo.", "meaning": { "vi": "Mẹ rất khỏe.", "en": "Mom is very well." } },
+          { "level": 2, "hanzi": "我也很好。", "pinyin": "wǒ yě hěn hǎo.", "meaning": { "vi": "Tôi cũng rất khỏe.", "en": "I am also very well." } },
+          { "level": 3, "hanzi": "我们都很好。", "pinyin": "wǒ men dōu hěn hǎo.", "meaning": { "vi": "Chúng tôi đều rất khỏe.", "en": "We are all very well." } }
+        ] }
+    ] },
+
+    { "id": "l01-dialogue", "type": "dialogue",
+      "speakers": [
+        { "id": "a", "name": "李明 · Lǐ Míng", "avatar": "🧑", "side": "left" },
+        { "id": "b", "name": "王芳 · Wáng Fāng", "avatar": "👩", "side": "right" }
+      ],
+      "lines": [
+        { "speakerId": "a", "hanzi": "你好！", "pinyin": "nǐ hǎo!", "meaning": { "vi": "Xin chào!", "en": "Hello!" } },
+        { "speakerId": "b", "hanzi": "你好！你好吗？", "pinyin": "nǐ hǎo! nǐ hǎo ma?", "meaning": { "vi": "Xin chào! Bạn khỏe không?", "en": "Hello! How are you?" } },
+        { "speakerId": "a", "hanzi": "我很好，谢谢！你呢？", "pinyin": "wǒ hěn hǎo, xiè xie! nǐ ne?", "meaning": { "vi": "Tôi rất khỏe, cảm ơn! Còn bạn?", "en": "I am very well, thanks! And you?" } },
+        { "speakerId": "b", "hanzi": "我也很好。", "pinyin": "wǒ yě hěn hǎo.", "meaning": { "vi": "Tôi cũng rất khỏe.", "en": "I am also very well." } },
+        { "speakerId": "a", "hanzi": "再见！", "pinyin": "zài jiàn!", "meaning": { "vi": "Tạm biệt!", "en": "Goodbye!" } },
+        { "speakerId": "b", "hanzi": "再见！", "pinyin": "zài jiàn!", "meaning": { "vi": "Tạm biệt!", "en": "Goodbye!" } }
+      ] },
+
+    { "id": "l01-writing", "type": "writing", "chars": ["你", "好", "我", "是"], "mode": "trace" },
+
+    { "id": "l01-exercises", "type": "exercises", "items": [
+      { "id": "l01-e1", "type": "mc", "skill": "reading", "points": 1,
+        "stem": "“你好吗？” nghĩa là gì?",
+        "options": [ { "id": "a", "text": "Bạn khỏe không?" }, { "id": "b", "text": "Bạn tên là gì?" }, { "id": "c", "text": "Bạn là ai?" }, { "id": "d", "text": "Tạm biệt" } ],
+        "answerId": "a",
+        "explanation": { "vi": "你好吗？ = Bạn khỏe không? 吗 là trợ từ nghi vấn đặt cuối câu.", "en": "你好吗？ = How are you? 吗 is the question particle at the end of the sentence." } },
+      { "id": "l01-e2", "type": "mc", "skill": "reading", "points": 1,
+        "stem": "“Rất” trong tiếng Trung là từ nào?",
+        "options": [ { "id": "a", "text": "也" }, { "id": "b", "text": "很" }, { "id": "c", "text": "都" }, { "id": "d", "text": "吗" } ],
+        "answerId": "b",
+        "explanation": { "vi": "很 (hěn) = rất. 也 = cũng, 都 = đều, 吗 = trợ từ nghi vấn.", "en": "很 (hěn) = very. 也 = also, 都 = all, 吗 = question particle." } },
+      { "id": "l01-e3", "type": "fill-in", "skill": "writing", "points": 1,
+        "sentence": "你是老师___？", "pinyinHint": "ma", "accepted": ["吗", "ma"], "toneless": true,
+        "explanation": { "vi": "Câu hỏi có/không cần trợ từ 吗 ở cuối câu.", "en": "A yes/no question needs the particle 吗 at the end." } },
+      { "id": "l01-e4", "type": "fill-in", "skill": "writing", "points": 1,
+        "sentence": "我___好。", "pinyinHint": "hěn", "accepted": ["很", "hěn", "hen"], "toneless": true,
+        "explanation": { "vi": "Tính từ làm vị ngữ thường có 很 đứng trước: 我很好。", "en": "An adjective predicate usually takes 很 before it: 我很好。" } },
+      { "id": "l01-e5", "type": "order", "skill": "writing", "points": 1,
+        "tokens": ["吗", "老师", "你", "是"], "answer": ["你", "是", "老师", "吗"],
+        "explanation": { "vi": "Trật tự: chủ ngữ 你 + 是 + 老师 + trợ từ 吗.", "en": "Order: subject 你 + 是 + 老师 + particle 吗." } },
+      { "id": "l01-e6", "type": "order", "skill": "writing", "points": 1,
+        "tokens": ["也", "好", "我", "很"], "answer": ["我", "也", "很", "好"],
+        "explanation": { "vi": "Phó từ 也 đứng trước 很: 我 + 也 + 很 + 好.", "en": "The adverb 也 comes before 很: 我 + 也 + 很 + 好." } },
+      { "id": "l01-e7", "type": "listen", "skill": "listening", "points": 1,
+        "audio": { "tts": { "text": "谢谢", "lang": "zh-CN" } },
+        "options": [ { "id": "a", "text": "再见" }, { "id": "b", "text": "谢谢" }, { "id": "c", "text": "你好" }, { "id": "d", "text": "老师" } ],
+        "answerId": "b",
+        "explanation": { "vi": "Bạn vừa nghe 谢谢 (xiè xie) — cảm ơn.", "en": "You heard 谢谢 (xiè xie), thank you." } },
+      { "id": "l01-e8", "type": "listen", "skill": "listening", "points": 1,
+        "audio": { "tts": { "text": "再见", "lang": "zh-CN" } },
+        "options": [ { "id": "a", "text": "你好" }, { "id": "b", "text": "谢谢" }, { "id": "c", "text": "再见" }, { "id": "d", "text": "老师" } ],
+        "answerId": "c",
+        "explanation": { "vi": "Bạn vừa nghe 再见 (zài jiàn) — tạm biệt.", "en": "You heard 再见 (zài jiàn), goodbye." } }
+    ] }
+  ]
+}

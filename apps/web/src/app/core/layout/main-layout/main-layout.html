@@ -1,5 +1,5 @@
-<div class="min-h-screen bg-slate-50">
-  <!-- Lớp phủ khi mở sidebar trên mobile -->
+<div class="min-h-screen bg-page">
+  <!-- Lớp phủ khi mở drawer trên mobile -->
   @if (sidebarOpen()) {
     <div
       class="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
@@ -8,191 +8,162 @@
     ></div>
   }
 
-  <!-- Sidebar -->
+  <!-- Sidebar (desktop) / drawer (mobile) -->
   <aside
-    class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0"
+    class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-surface transition-transform duration-200 lg:translate-x-0"
     [class.translate-x-0]="sidebarOpen()"
     [class.-translate-x-full]="!sidebarOpen()"
   >
-    <div class="flex h-16 items-center gap-3 border-b border-slate-200 px-5">
-      <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white">
+    <div class="flex h-16 items-center gap-3 border-b border-line px-5">
+      <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-brand-fg">
         <svg lucideGraduationCap [size]="20"></svg>
       </span>
-      <span class="text-lg font-semibold text-slate-800">AttendX</span>
+      <span class="text-lg font-semibold text-fg">{{ i18n.t('app.name') }}</span>
       <button
         type="button"
         (click)="closeSidebar()"
-        class="ml-auto text-slate-500 hover:text-slate-800 lg:hidden"
-        aria-label="Đóng menu"
+        class="ml-auto text-fg-muted hover:text-fg lg:hidden"
+        [attr.aria-label]="i18n.t('nav.closeMenu')"
       >
         <svg lucideX [size]="20"></svg>
       </button>
     </div>
 
-    <nav class="flex-1 space-y-1 overflow-y-auto p-3">
-      <a
-        routerLink="/attendance/check-in"
-        routerLinkActive="bg-blue-50 text-blue-600"
-        (click)="closeSidebar()"
-        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
-      >
-        <svg lucideClipboardCheck [size]="18"></svg>
-        Điểm danh
-      </a>
-      <a
-        routerLink="/attendance/history"
-        routerLinkActive="bg-blue-50 text-blue-600"
-        (click)="closeSidebar()"
-        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
-      >
-        <svg lucideHistory [size]="18"></svg>
-        Lịch sử điểm danh
-      </a>
-      <a
-        routerLink="/points"
-        routerLinkActive="bg-blue-50 text-blue-600"
-        (click)="closeSidebar()"
-        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
-      >
-        <svg lucideAward [size]="18"></svg>
-        Bảng điểm
-      </a>
-      <a
-        routerLink="/schedules"
-        routerLinkActive="bg-blue-50 text-blue-600"
-        (click)="closeSidebar()"
-        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
-      >
-        <svg lucideCalendar [size]="18"></svg>
-        Lịch học
-      </a>
-      <a
-        routerLink="/documents"
-        routerLinkActive="bg-blue-50 text-blue-600"
-        (click)="closeSidebar()"
-        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
-      >
-        <svg lucideBookOpen [size]="18"></svg>
-        Tài liệu
-      </a>
-      <a
-        routerLink="/exams"
-        routerLinkActive="bg-blue-50 text-blue-600"
-        (click)="closeSidebar()"
-        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
-      >
-        <svg lucideFileQuestionMark [size]="18"></svg>
-        Đề kiểm tra
-      </a>
-
-      @if (isAdmin()) {
-        <p class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Quản trị</p>
-        <a
-          routerLink="/admin/schedules"
-          routerLinkActive="bg-blue-50 text-blue-600"
-          (click)="closeSidebar()"
-          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
-        >
-          <svg lucideCalendar [size]="18"></svg>
-          Quản lý lịch học
-        </a>
-        <a
-          routerLink="/admin/documents"
-          routerLinkActive="bg-blue-50 text-blue-600"
-          (click)="closeSidebar()"
-          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
-        >
-          <svg lucideBookOpen [size]="18"></svg>
-          Quản lý tài liệu
-        </a>
-        <a
-          routerLink="/admin/topics"
-          routerLinkActive="bg-blue-50 text-blue-600"
-          (click)="closeSidebar()"
-          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
-        >
-          <svg lucideGraduationCap [size]="18"></svg>
-          Quản lý topic
-        </a>
-        <a
-          routerLink="/admin/grading"
-          routerLinkActive="bg-blue-50 text-blue-600"
-          (click)="closeSidebar()"
-          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
-        >
-          <svg lucideAward [size]="18"></svg>
-          Chấm điểm
-        </a>
-        <a
-          routerLink="/admin/classes"
-          routerLinkActive="bg-blue-50 text-blue-600"
-          (click)="closeSidebar()"
-          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
-        >
-          <svg lucideUsers [size]="18"></svg>
-          Quản lý lớp học
-        </a>
-        <a
-          routerLink="/admin/exams"
-          routerLinkActive="bg-blue-50 text-blue-600"
-          (click)="closeSidebar()"
-          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
-        >
-          <svg lucideFileQuestionMark [size]="18"></svg>
-          Quản lý đề kiểm tra
-        </a>
+    <nav class="flex-1 space-y-1 overflow-y-auto p-3" [attr.aria-label]="i18n.t('nav.menu')">
+      @for (group of groups(); track group.id) {
+        @if (group.id !== 'learn') {
+          <p class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">
+            {{ i18n.t(group.title) }}
+          </p>
+        }
+        @for (item of group.items; track item.path) {
+          <a
+            [routerLink]="item.path"
+            routerLinkActive
+            #rla="routerLinkActive"
+            ariaCurrentWhenActive="page"
+            (click)="closeSidebar()"
+            class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-surface-muted"
+            [class.bg-brand-soft]="rla.isActive"
+            [class.text-brand-text]="rla.isActive"
+            [class.text-fg-muted]="!rla.isActive"
+          >
+            <svg [lucideIcon]="item.icon" [size]="18"></svg>
+            {{ i18n.t(item.label) }}
+          </a>
+        }
       }
     </nav>
 
-    <div class="border-t border-slate-200 p-3">
+    <div class="border-t border-line p-3">
       @if (user(); as currentUser) {
         <div class="flex items-center gap-3 rounded-lg px-3 py-2">
-          <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
+          <span
+            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold text-brand-fg"
+          >
             {{ initials() }}
           </span>
           <span class="min-w-0 flex-1">
-            <span class="block truncate text-sm text-slate-800">{{ currentUser.fullName }}</span>
-            <span class="block truncate text-xs text-slate-500">
-              {{ isAdmin() ? 'Quản trị viên' : 'Học viên' }}
+            <span class="block truncate text-sm text-fg">{{ currentUser.fullName }}</span>
+            <span class="block truncate text-xs text-fg-muted">
+              {{ isAdmin() ? i18n.t('nav.role.admin') : i18n.t('nav.role.student') }}
             </span>
           </span>
         </div>
       }
       <a
+        routerLink="/settings"
+        routerLinkActive
+        #settingsLink="routerLinkActive"
+        ariaCurrentWhenActive="page"
+        (click)="closeSidebar()"
+        class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-surface-muted"
+        [class.bg-brand-soft]="settingsLink.isActive"
+        [class.text-brand-text]="settingsLink.isActive"
+        [class.text-fg-muted]="!settingsLink.isActive"
+      >
+        <svg lucideSettings [size]="18"></svg>
+        {{ i18n.t('nav.settings') }}
+      </a>
+      <a
         routerLink="/account/change-password"
         (click)="closeSidebar()"
-        class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50"
+        class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-fg-muted transition-colors hover:bg-surface-muted"
       >
         <svg lucideKeyRound [size]="18"></svg>
-        Đổi mật khẩu
+        {{ i18n.t('nav.changePassword') }}
       </a>
       <button
         type="button"
         (click)="logout()"
-        class="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600"
+        class="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-fg-muted transition-colors hover:bg-danger-soft hover:text-danger"
       >
         <svg lucideLogOut [size]="18"></svg>
-        Đăng xuất
+        {{ i18n.t('nav.logout') }}
       </button>
     </div>
   </aside>
 
   <!-- Vùng nội dung -->
   <div class="lg:pl-64">
-    <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:hidden">
-      <button
-        type="button"
-        (click)="toggleSidebar()"
-        class="text-slate-600 hover:text-slate-800"
-        aria-label="Mở menu"
-      >
-        <svg lucideMenu [size]="22"></svg>
-      </button>
-      <span class="text-base font-semibold text-slate-800">AttendX</span>
+    <header
+      class="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur lg:hidden"
+    >
+      <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-brand-fg">
+        <svg lucideGraduationCap [size]="18"></svg>
+      </span>
+      <span class="text-base font-semibold text-fg">{{ i18n.t('app.name') }}</span>
     </header>
 
-    <main class="mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8">
-      <router-outlet />
+    <main
+      class="mx-auto w-full p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8"
+      [class.max-w-6xl]="!showPanel()"
+      [class.max-w-7xl]="showPanel()"
+    >
+      <app-connectivity-banner />
+      <div class="flex items-start gap-8">
+        <div class="min-w-0 flex-1"><router-outlet /></div>
+        @if (showPanel()) {
+          <aside class="hidden w-80 shrink-0 xl:block"><app-progress-panel /></aside>
+        }
+      </div>
     </main>
   </div>
+
+  <!-- Thanh tab dưới (mobile): 4 tab học + Menu -->
+  <nav
+    class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+    [attr.aria-label]="i18n.t('nav.menu')"
+  >
+    <ul class="mx-auto grid max-w-lg grid-cols-5">
+      @for (tab of tabs; track tab.path) {
+        <li>
+          <a
+            [routerLink]="tab.path"
+            routerLinkActive
+            #tabLink="routerLinkActive"
+            ariaCurrentWhenActive="page"
+            class="flex flex-col items-center gap-1 py-2 text-[11px]"
+            [class.text-brand-text]="tabLink.isActive"
+            [class.text-fg-muted]="!tabLink.isActive"
+          >
+            <svg [lucideIcon]="tab.icon" [size]="20"></svg>
+            {{ i18n.t(tab.label) }}
+          </a>
+        </li>
+      }
+      <li>
+        <button
+          type="button"
+          (click)="toggleSidebar()"
+          class="flex w-full flex-col items-center gap-1 py-2 text-[11px] text-fg-muted"
+          [attr.aria-label]="i18n.t('nav.openMenu')"
+          [attr.aria-expanded]="sidebarOpen()"
+        >
+          <svg lucideMenu [size]="20"></svg>
+          {{ i18n.t('nav.menu') }}
+        </button>
+      </li>
+    </ul>
+  </nav>
 </div>

@@ -1,0 +1,32 @@
+{
+  "name": "AttendX — Học tiếng Trung",
+  "short_name": "AttendX",
+  "description": "Học tiếng Trung theo lộ trình HSK 3.0: từ vựng, ngữ pháp, hội thoại, luyện viết, ôn tập ngắt quãng và phát âm.",
+  "lang": "vi",
+  "start_url": "/home",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

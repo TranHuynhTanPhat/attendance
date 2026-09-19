@@ -2,6 +2,7 @@ import { Component, computed, signal, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideEye, LucideEyeOff, LucideCircleCheck } from '@lucide/angular';
 import { AuthService } from '../../../core/auth/auth.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { apiErrorMessage } from '../../../core/utils/http-error.util';
 
 @Component({
@@ -12,6 +13,7 @@ import { apiErrorMessage } from '../../../core/utils/http-error.util';
 })
 export class ResetPassword {
   private readonly authService = inject(AuthService);
+  protected readonly i18n = inject(I18nService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 

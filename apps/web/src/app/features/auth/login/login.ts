@@ -4,6 +4,7 @@ import { LoginRequest } from '../../../core/models/requests/login.request';
 import { email, form, FormField, required } from '@angular/forms/signals';
 import { LucideEye, LucideEyeOff } from '@lucide/angular';
 import { AuthService } from '../../../core/auth/auth.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { apiErrorMessage } from '../../../core/utils/http-error.util';
 
 @Component({
@@ -14,6 +15,7 @@ import { apiErrorMessage } from '../../../core/utils/http-error.util';
 })
 export class Login {
   private readonly authService = inject(AuthService);
+  protected readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 

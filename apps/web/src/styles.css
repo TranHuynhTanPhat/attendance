@@ -1,3 +1,25 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+@import './styles/tokens.css';
+@import './styles/hanzi.css';
+@import './styles/motion.css';
+@import './styles/legacy-dark.css';
+
+html,
+body {
+  background-color: var(--surface-page);
+  color: var(--fg);
+}
+
+/* Trang chỉ có nội dung tiếng Việt/Trung — bật kerning và làm mượt chữ để chữ Hán rõ nét. */
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Trong layer base để các utility cũ (focus:outline-none + focus:ring-*) vẫn thắng, tránh viền kép. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--brand-text);
+    outline-offset: 2px;
+  }
+}

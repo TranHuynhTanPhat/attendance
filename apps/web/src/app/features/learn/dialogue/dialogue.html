@@ -1,0 +1,125 @@
+<div class="space-y-6">
+  @if (lesson(); as l) {
+    <app-lesson-header [lesson]="l" />
+  }
+
+  <app-state-block
+    [loading]="loading()"
+    [error]="error()"
+    [loadingText]="i18n.t('common.loading')"
+    (retry)="load()"
+  />
+
+  @if (lesson(); as l) {
+    @if (!loading() && !error() && block(); as b) {
+      <div>
+        <p class="mb-2 text-sm text-fg-muted">{{ i18n.t('dialogue.hint') }}</p>
+        <div class="flex flex-wrap gap-2" role="group" [attr.aria-label]="i18n.t('dialogue.toggles')">
+          <app-toggle-chip
+            [label]="i18n.t('dialogue.hanzi')"
+            [pressed]="toggles().hanzi"
+            (pressedChange)="setToggle('hanzi', $event)"
+          />
+          <app-toggle-chip
+            [label]="i18n.t('dialogue.pinyin')"
+            [pressed]="toggles().pinyin"
+            (pressedChange)="setToggle('pinyin', $event)"
+          />
+          <app-toggle-chip
+            [label]="i18n.t('dialogue.meaning')"
+            [pressed]="toggles().meaning"
+            (pressedChange)="setToggle('meaning', $event)"
+          />
+        </div>
+      </div>
+
+      <ol class="space-y-4">
+        @for (line of b.lines; track $index; let i = $index) {
+          @let speaker = speakers().get(line.speakerId);
+          @let right = speaker?.side === 'right';
+          <li class="flex items-end gap-3" [class.flex-row-reverse]="right">
+            <span
+              class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-muted text-xl"
+              [attr.title]="speaker?.name"
+              aria-hidden="true"
+            >
+              {{ speaker?.avatar }}
+            </span>
+            <div class="flex min-w-0 max-w-[85%] flex-col" [class.items-end]="right">
+              <span class="mb-1 px-1 text-xs text-fg-subtle">{{ speaker?.name }}</span>
+              <button
+                type="button"
+                (click)="playLine(i)"
+                [attr.aria-current]="activeLine() === i ? 'true' : null"
+                class="rounded-2xl border px-4 py-3 text-left transition-all"
+                [class.rounded-bl-md]="!right"
+                [class.rounded-br-md]="right"
+                [class.bg-brand-soft]="right"
+                [class.bg-surface]="!right"
+                [class.border-brand]="activeLine() === i"
+                [class.ring-2]="activeLine() === i"
+                [class.ring-brand]="activeLine() === i"
+                [class.border-line]="activeLine() !== i"
+              >
+                @if (toggles().hanzi) {
+                  <app-hanzi [text]="line.hanzi" size="md" class="block text-fg" />
+                }
+                @if (toggles().pinyin) {
+                  <span class="block text-sm"><app-tone-pinyin [pinyin]="line.pinyin" /></span>
+                }
+                @if (toggles().meaning) {
+                  <span class="mt-1 block text-sm text-fg-muted">{{ i18n.loc(line.meaning) }}</span>
+                }
+                @if (!toggles().hanzi && !toggles().pinyin && !toggles().meaning) {
+                  <span class="block text-fg-subtle" [attr.aria-label]="i18n.t('dialogue.allHidden')">• • •</span>
+                }
+              </button>
+            </div>
+          </li>
+        }
+      </ol>
+
+      <!-- Thanh điều khiển chung: nổi phía trên thanh tab dưới ở mobile -->
+      <div
+        class="sticky bottom-16 z-10 rounded-xl border border-line bg-surface/95 p-3 shadow-lg backdrop-blur lg:bottom-4"
+      >
+        <div class="flex flex-wrap items-center gap-3">
+          <button appButton type="button" (click)="toggleAll()">
+            @if (playingAll()) {
+              <svg lucidePause [size]="18"></svg>
+              {{ i18n.t('dialogue.stop') }}
+            } @else {
+              <svg lucidePlay [size]="18"></svg>
+              {{ i18n.t('dialogue.playAll') }}
+            }
+          </button>
+
+          <app-segmented
+            [options]="speedOptions"
+            [value]="speed()"
+            [ariaLabel]="i18n.t('dialogue.speed')"
+            (valueChange)="setSpeed($event)"
+          />
+
+          <div class="flex min-w-40 flex-1 items-center gap-3">
+            <input
+              type="range"
+              min="0"
+              [max]="b.lines.length - 1"
+              step="1"
+              [value]="activeLine() < 0 ? 0 : activeLine()"
+              (input)="onSeekInput($event)"
+              class="h-2 w-full cursor-pointer accent-blue-600"
+              [attr.aria-label]="i18n.t('dialogue.seek')"
+            />
+            <span class="shrink-0 text-xs tabular-nums text-fg-muted">
+              {{ i18n.t('dialogue.line', { n: activeLine() < 0 ? 0 : activeLine() + 1, total: b.lines.length }) }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <app-block-footer [lesson]="l" [block]="b" />
+    }
+  }
+</div>

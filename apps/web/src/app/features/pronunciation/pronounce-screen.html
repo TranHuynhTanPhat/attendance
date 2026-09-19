@@ -1,0 +1,154 @@
+<app-state-block
+  [loading]="loading()"
+  [error]="error()"
+  [empty]="!loading() && !error() && words().length === 0"
+  [emptyText]="i18n.t('pron.noWords')"
+  [loadingText]="i18n.t('common.loading')"
+  (retry)="load()"
+/>
+
+@if (word(); as w) {
+  <div class="space-y-6">
+    <app-card padding="lg">
+      <div class="text-center">
+        <app-hanzi [text]="w.hanzi" size="2xl" />
+        <p class="mt-2 text-xl"><app-tone-pinyin [pinyin]="w.pinyin" /></p>
+        <p class="mt-1 text-fg-muted">{{ i18n.loc(w.meaning) }}</p>
+        <div class="mt-4 flex items-center justify-center gap-3">
+          <app-audio-button [ref]="w.audio" [audioKey]="'pron:' + w.id" [subject]="w.hanzi" />
+          <app-audio-button [ref]="w.audio" [audioKey]="'pron:' + w.id" [slow]="true" [subject]="w.hanzi" />
+          <span class="text-sm text-fg-muted">{{ i18n.t('pron.listen') }}</span>
+        </div>
+      </div>
+    </app-card>
+
+    <section class="space-y-3">
+      <app-record-button
+        [state]="recorder.state()"
+        [levels]="recorder.recent()"
+        [disabled]="micBlocked()"
+        (pressed)="toggleRecord()"
+      />
+      <p class="text-center text-sm text-fg-muted">
+        <span role="status" aria-live="polite">{{ statusText() }}</span>
+        @if (recorder.state() === 'recording') {
+          <span class="ml-2 tabular-nums" aria-hidden="true">{{ elapsed() }}</span>
+        }
+      </p>
+      @if (micMessage(); as message) {
+        <p role="alert" class="rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger">{{ message }}</p>
+      }
+    </section>
+
+    @if (view(); as v) {
+      <section class="space-y-4" [attr.aria-label]="i18n.t('pron.title')">
+        @if (v.kind === 'ok') {
+          <div class="rounded-xl border border-line bg-surface p-4 text-center">
+            @if (v.overall !== null) {
+              <p class="text-sm text-fg-muted">{{ i18n.t('pron.overall') }}</p>
+              <p class="text-4xl font-semibold tabular-nums text-fg">
+                {{ v.overall }}<span class="text-lg font-normal text-fg-muted">/100</span>
+              </p>
+              <p class="mt-1 font-medium text-fg">{{ v.overallLabel }}</p>
+              <div class="mx-auto mt-3 max-w-xs">
+                <app-progress-bar [value]="v.overall" [tone]="v.overallTone" [label]="i18n.t('pron.overall')" />
+              </div>
+            } @else {
+              <p class="text-sm text-fg-muted">{{ v.overallLabel }}</p>
+            }
+          </div>
+
+          @if (v.sandhi) {
+            <p class="rounded-lg border border-line bg-info-soft p-3 text-sm text-fg">{{ i18n.t('pron.sandhi') }}</p>
+          }
+
+          <div class="grid gap-3 sm:grid-cols-2">
+            @for (card of v.cards; track $index) {
+              <article class="rounded-xl border border-line bg-surface p-4">
+                <header class="flex items-baseline justify-between gap-2">
+                  <span class="text-xl"><app-tone-pinyin [pinyin]="card.text" /></span>
+                  <span class="text-sm text-fg-muted">{{ card.targetLabel }}</span>
+                </header>
+                @if (card.shape) {
+                  <div class="mt-3"><app-tone-contour-chart [shape]="card.shape" [ideal]="card.ideal" [ariaLabel]="card.alt" /></div>
+                }
+                <p class="mt-3 flex items-center gap-1.5 text-sm font-medium" [class]="verdictClass[card.verdict]">
+                  @switch (card.verdict) {
+                    @case ('good') {
+                      <svg lucideCircleCheck [size]="18"></svg>
+                    }
+                    @case ('close') {
+                      <svg lucideCircleAlert [size]="18"></svg>
+                    }
+                    @case ('wrong') {
+                      <svg lucideCircleX [size]="18"></svg>
+                    }
+                    @default {
+                      <svg lucideMinus [size]="18"></svg>
+                    }
+                  }
+                  {{ card.verdictLabel }}
+                </p>
+                @if (card.score !== null) {
+                  <div class="mt-2 flex items-center gap-3">
+                    <div class="flex-1">
+                      <app-progress-bar [value]="card.score" [tone]="card.verdict === 'good' ? 'ok' : card.verdict === 'close' ? 'brand' : 'warn'" [label]="card.text" />
+                    </div>
+                    <span class="w-14 text-right text-sm tabular-nums text-fg-muted">{{ card.score }}/100</span>
+                  </div>
+                }
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="space-y-3 rounded-xl border border-line bg-surface p-4">
+            <p class="text-sm text-fg">{{ v.message }}</p>
+            @if (v.whole) {
+              <p class="text-sm font-medium text-fg-muted">{{ i18n.t('pron.whole.title') }}</p>
+              <app-tone-contour-chart [shape]="v.whole" [ariaLabel]="i18n.t('pron.chart.altWhole')" />
+            }
+          </div>
+        }
+
+        @if (waveCompare(); as wave) {
+          <div class="rounded-xl border border-line bg-surface p-4">
+            <p class="mb-2 text-sm font-medium text-fg-muted">{{ i18n.t('pron.wave.title') }}</p>
+            <!-- Giới hạn bề rộng: SVG giãn hết thẻ thì nhãn chữ trong viewBox bị phóng quá to trên màn rộng. -->
+            <div class="mx-auto max-w-sm"><app-wave-compare [model]="wave.model" [you]="wave.you" /></div>
+          </div>
+        }
+
+        <p class="text-xs text-fg-subtle">{{ i18n.t('pron.disclaimer') }}</p>
+      </section>
+
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button appButton variant="secondary" type="button" (click)="retry()">
+          <svg lucideRotateCcw [size]="16"></svg>
+          {{ i18n.t('pron.retry') }}
+        </button>
+        @if (recorder.recording()?.playbackUrl) {
+          <button appButton variant="secondary" type="button" (click)="togglePlayback()">
+            @if (playing()) {
+              <svg lucideSquare [size]="16" fill="currentColor"></svg>
+              {{ i18n.t('pron.playbackStop') }}
+            } @else {
+              <svg lucidePlay [size]="16"></svg>
+              {{ i18n.t('pron.playback') }}
+            }
+          </button>
+        }
+        <button appButton type="button" (click)="next()">
+          {{ isLast() ? i18n.t('pron.finish') : i18n.t('pron.next') }}
+          <svg lucideChevronRight [size]="18"></svg>
+        </button>
+      </div>
+    } @else {
+      <div class="text-center">
+        <button appButton variant="ghost" size="sm" type="button" [disabled]="recorder.state() === 'recording' || recorder.state() === 'requesting'" (click)="next()">
+          {{ isLast() ? i18n.t('pron.finish') : i18n.t('pron.skip') }}
+        </button>
+      </div>
+      <p class="text-center text-xs text-fg-subtle">{{ i18n.t('pron.disclaimer') }}</p>
+    }
+  </div>
+}

@@ -93,7 +93,9 @@ export class AttendanceRoster {
 
   save(row: RosterRow): void {
     this.rows.update((rows) =>
-      rows.map((r) => (r.student.id === row.student.id ? { ...r, saving: true, rowError: null } : r)),
+      rows.map((r) =>
+        r.student.id === row.student.id ? { ...r, saving: true, rowError: null } : r,
+      ),
     );
 
     const note = row.draftNote.trim() || undefined;

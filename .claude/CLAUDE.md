@@ -1,11 +1,11 @@
 # Attendance — Monorepo (Turborepo + Bun)
 
-Monorepo hệ thống điểm danh **AttendX**, gồm hai app:
+Monorepo **AttendX**: hệ thống lớp học/điểm danh (api + khu quản trị) và — từ 2026-09 — web **học tiếng Trung theo HSK 3.0** dành cho học sinh. Gồm hai app:
 
 | Workspace | Thư mục | Công nghệ | Cổng |
 |---|---|---|---|
 | `attendance-api` | [apps/api/](apps/api/) | NestJS 11 + TypeORM + PostgreSQL + JWT | 3000 |
-| `attendance-web` | [apps/web/](apps/web/) | Angular 21 + SSR + Tailwind 4 (zoneless) | 4200 |
+| `attendance-web` | [apps/web/](apps/web/) | Angular 21 + SSR + Tailwind 4 (zoneless) + PWA/offline | 4200 |
 
 Tài liệu chi tiết từng app nằm ở `apps/api/.claude/CLAUDE.md` và `apps/web/.claude/CLAUDE.md`.
 
@@ -21,7 +21,7 @@ bun run dev:api          # chỉ backend
 bun run dev:web          # chỉ frontend
 bun run build            # build cả hai, có cache của turbo
 bun run test             # test cả hai
-bun run lint             # lint (hiện chỉ api có script lint)
+bun run lint             # lint api và web (cả hai đều có script `lint` chạy `--fix` → SỬA FILE THẬT)
 bun run clean            # xoá dist/.turbo/node_modules
 ```
 
@@ -122,6 +122,27 @@ bun run migration:revert                                # rollback migration g�
 >
 > **Sự cố đã xảy ra (2026-07-30) khi deploy lên Render/Neon**: `ALTER TABLE schedules ADD "mode" ... NOT NULL` fail với lỗi `23502` vì bảng `schedules` trên Neon đã có dữ liệu (không có DEFAULT cho cột mới). Vì `migration:run` mặc định chạy tất cả migration đang chờ trong 1 transaction, migration fail đã tự rollback — Neon không bị kẹt ở trạng thái nửa vời. **Đã vá**: migration giờ thêm cột `mode` nullable trước, `UPDATE ... SET mode = 'offline' WHERE mode IS NULL` backfill cho các buổi học có sẵn, rồi mới `ALTER COLUMN mode SET NOT NULL`. Đồng thời phát hiện thêm: `schedule.class` có thể `null` với các buổi học tạo trước khi có tính năng lớp học (cột `class_id` chỉ nullable, không backfill được vì không biết gán lớp nào) — cron quét vắng mặt (`attendance-sweep.service.ts`) và endpoint roster (`GET /schedules/:id/roster`) đã được thêm guard bỏ qua/báo lỗi rõ ràng thay vì crash khi gặp buổi học không có lớp.
 
+## Tra cứu nhanh hiện trạng (đối chiếu mã 2026-09-19)
+
+- **Backend**: 9 module NestJS (8 feature + Mail), **50 endpoint** nghiệp vụ, **14 bảng** (12 entity + 2 bảng nối `class_students`, `exam_topics`), 4 migration. Quan hệ, luật xoá và luồng request: `apps/api/.claude/CLAUDE.md` § "Kiến trúc module & luồng request" và § "Bảng nối, quan hệ và luật xoá".
+- **Frontend**: hai khu — học tiếng Trung (cục bộ, không gọi API) và lớp học/quản trị (gọi API). Use case theo tác nhân: `apps/web/.claude/CLAUDE.md` § "Use case theo tác nhân".
+- **Bẫy ở mức dữ liệu (đã xác minh)**: xoá `topics` xoá luôn `schedules` + `points` gắn với nó, xoá `classes` xoá luôn `schedules` + `exams` (và bài nộp) — service không chặn; DB **không có UNIQUE** cho (học sinh, buổi học) và (đề, học sinh), chống trùng chỉ ở service; `documents.topic` là chuỗi tự do (không FK); `schedules.class_id` nullable (buổi học cũ).
+- **Đã sửa cho khớp mã**: `Document.id` là uuid (không còn int); danh sách migration đủ 4 file; `apps/api/ERD.md` **vẫn lỗi thời**; `exams-admin` chưa có nút sửa đề.
+
+## Đợt làm lại giao diện học sinh — HSK 3.0 (2026-09-18 → 2026-09-19)
+
+Phía học sinh của `apps/web` đã đổi từ công cụ điểm danh thành web học tiếng Trung; khu lớp học/admin **giữ nguyên** (nav "Lớp học của tôi" cho học sinh). Chi tiết kiến trúc, quy ước và cảm quan kỹ thuật ở `apps/web/.claude/CLAUDE.md` § "Kiến trúc học tập"; kế hoạch + nhật ký từng phase ở `~/.claude/plans/y-l-y-u-c-u-quizzical-frog.md` (file cá nhân).
+
+**Đã làm (Phase 0–5):** design tokens + dark mode + i18n vi/en; lộ trình, từ vựng, ngữ pháp, hội thoại, luyện viết (hanzi-writer), 4 dạng bài tập, ôn tập SRS, dashboard/thống kê/huy hiệu, thi thử, luyện phát âm (phân tích cao độ trên trình duyệt), PWA + học offline (tải theo bài).
+
+**Quyết định đã chốt với người dùng:** (1) màn cũ của học sinh giữ URL, gom nhóm phụ; (2) **FE-first, dữ liệu mẫu, không đụng backend** — nội dung là JSON tĩnh sau `ContentService`, tiến độ/SRS/cài đặt ở `localStorage`; (3) phát hành đầu gồm cả bốn nhóm (nền tảng+bài học · ôn tập/luyện tập · dashboard+thi thử · phát âm+offline); (4) chấm phát âm bằng phân tích cao độ trên trình duyệt (Web Speech API không có cao độ).
+
+**Backend chưa làm gì cho phần này** — API hiện không có entity nội dung HSK, SRS, streak, upload. Danh sách cần làm và cảnh báo về module `Exam` ở `apps/web/.claude/CLAUDE.md` § "Bàn giao backend". `git diff` xác nhận đợt này **không có thay đổi nào trong `apps/api`**.
+
+**Điều phải biết trước khi phát hành thật:** nội dung mẫu do AI soạn (cần giáo viên tiếng Trung rà pinyin/nghĩa/ví dụ); dữ liệu nét chữ theo **Arphic Public License** (cần rà pháp lý); điểm phát âm chỉ là tham khảo và **ngưỡng chấm chưa hiệu chỉnh trên giọng người thật**; chưa thử trên iOS Safari, chưa xác nhận service worker trên Vercel thật; biểu tượng PWA (汉) và tên "AttendX" là placeholder. Danh sách đầy đủ ở `apps/web/.claude/CLAUDE.md` § "Việc còn dang dở".
+
+**Tương tác với đợt 2 bên dưới:** các hạng mục FE của đợt 2 (`users-admin`, `class-detail`, phân trang…) chưa code — làm SAU khi commit đợt làm lại này và viết trên UI kit mới `shared/ui`. Đợt làm lại đã thêm dependency `@angular/cdk`, `hanzi-writer`, `@angular/service-worker`, devDependency `hanzi-writer-data` (và cập nhật `bun.lock`).
+
 ## Kế hoạch mở rộng đợt 2 — chốt thiết kế 2026-07-30, CHƯA viết code
 
 Chốt cùng người dùng ngày 2026-07-30 (sau khi 6 tính năng đợt 1 đã deploy), gồm 6 hạng mục tiếp theo. Chi tiết kỹ thuật đầy đủ ở `apps/api/.claude/CLAUDE.md` § "Kế hoạch mở rộng đợt 2" và `apps/web/.claude/CLAUDE.md` § "Kế hoạch mở rộng đợt 2".
@@ -138,7 +159,7 @@ Quyết định đã chốt: reopen cấp thêm 1 lượt (không reset); mật 
 ## Vấn đề đã biết
 
 1. ~~`bun run lint` fail — 11 lỗi + 2 cảnh báo~~ — vẫn còn nguyên trạng (không phải do 6 tính năng mới; các file mới đều lint sạch). Chi tiết ở `apps/api/.claude/CLAUDE.md`.
-2. **`apps/web` chưa có script `lint`** (dự án Angular này không cài ESLint) → `turbo run lint` chỉ chạy cho api.
+2. **`apps/web` CÓ ESLint** (`eslint.config.mjs`) và script `lint` (`eslint "src/**/*.ts" --fix`, chỉ quét `.ts`). Hiện còn **1 lỗi có sẵn từ trước** (`Router` thừa ở `attendance-roster.ts`); chạy `npx eslint src/app` để kiểm cả template a11y (≈ 49 lỗi `label-has-associated-control` ở template admin/auth cũ). Ghi chú cũ "chưa có ESLint" là **sai**.
 3. **`apps/api/.env` không nằm trong git** (bị `.gitignore`), đã được copy tay từ repo cũ sang khi gộp. Máy khác clone về phải tự tạo từ `apps/api/.env.example`.
 4. Chưa có `packages/` dùng chung. Model của API và interface của Web đang định nghĩa trùng nhau hai nơi — ứng viên tốt nhất để tách thành `packages/shared-types` sau này.
 5. Chưa cấu hình remote cache của Turborepo (đang `Remote caching disabled`), chưa có CI.

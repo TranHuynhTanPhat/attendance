@@ -1,0 +1,94 @@
+<article class="flex h-full flex-col rounded-xl border border-line bg-surface p-4 sm:p-5">
+  <div class="flex items-start justify-between gap-2">
+    <app-badge tone="neutral" [attr.title]="posLabel()">{{ posLabel() }}</app-badge>
+    <app-hsk-badge [band]="word().band" />
+  </div>
+
+  <div class="mt-3 text-center">
+    <app-hanzi [text]="word().hanzi" size="xl" class="block text-fg" />
+    <p class="mt-1 text-lg"><app-tone-pinyin [pinyin]="word().pinyin" /></p>
+    <div class="mt-3 flex items-center justify-center gap-2">
+      <app-audio-button [ref]="word().audio" [audioKey]="word().id" [subject]="word().hanzi" />
+      <app-audio-button [ref]="word().audio" [audioKey]="word().id" [slow]="true" [subject]="word().hanzi" />
+    </div>
+  </div>
+
+  <div class="mt-4">
+    @if (revealed()) {
+      <div class="flex items-center justify-center gap-2">
+        <p class="text-center font-medium text-fg">{{ i18n.loc(word().meaning) }}</p>
+        <button
+          type="button"
+          (click)="toggleMeaning.emit()"
+          class="rounded-md p-1.5 text-fg-subtle transition-colors hover:bg-surface-muted hover:text-fg"
+          [attr.aria-label]="i18n.t('vocab.hideMeaning')"
+        >
+          <svg lucideEyeOff [size]="16"></svg>
+        </button>
+      </div>
+    } @else {
+      <button
+        type="button"
+        (click)="toggleMeaning.emit()"
+        class="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong px-3 py-2 text-sm text-fg-muted transition-colors hover:bg-surface-muted"
+      >
+        <svg lucideEye [size]="16"></svg>
+        {{ i18n.t('vocab.showMeaning') }}
+      </button>
+    }
+  </div>
+
+  @if (word().example; as ex) {
+    <div class="mt-4 rounded-lg bg-surface-muted p-3">
+      <div class="flex items-start gap-2">
+        <div class="min-w-0 flex-1">
+          <app-hanzi [text]="ex.hanzi" size="sm" class="block text-fg" />
+          <p class="text-sm"><app-tone-pinyin [pinyin]="ex.pinyin" /></p>
+          @if (revealed()) {
+            <p class="mt-1 text-sm text-fg-muted">{{ i18n.loc(ex.meaning) }}</p>
+          }
+        </div>
+        <app-audio-button [ref]="ex.audio" [audioKey]="word().id + ':ex'" size="sm" [subject]="ex.hanzi" />
+      </div>
+    </div>
+  }
+
+  <div class="mt-auto border-t border-line pt-3">
+    <button
+      type="button"
+      (click)="expanded.set(!expanded())"
+      [attr.aria-expanded]="expanded()"
+      class="mt-3 flex w-full items-center justify-between text-sm font-medium text-fg-muted transition-colors hover:text-fg"
+    >
+      {{ i18n.t('vocab.strokes') }}
+      @if (expanded()) {
+        <svg lucideChevronUp [size]="16"></svg>
+      } @else {
+        <svg lucideChevronDown [size]="16"></svg>
+      }
+    </button>
+
+    @if (expanded()) {
+      <div class="mt-3 space-y-4">
+        @if (word().radicals?.length) {
+          <div>
+            <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{{ i18n.t('vocab.radicals') }}</p>
+            <ul class="flex flex-wrap gap-2">
+              @for (radical of word().radicals; track $index) {
+                <li class="flex items-center gap-2 rounded-lg border border-line px-2.5 py-1.5">
+                  <app-hanzi [text]="radical.char" size="md" class="text-fg" />
+                  <span class="text-xs text-fg-muted">{{ i18n.loc(radical.meaning) }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+        <div class="flex flex-wrap justify-center gap-3">
+          @for (ch of chars(); track $index) {
+            <app-stroke-animation [char]="ch" [size]="88" />
+          }
+        </div>
+      </div>
+    }
+  </div>
+</article>

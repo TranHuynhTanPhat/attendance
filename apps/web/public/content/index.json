@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "levels": [
+    {
+      "band": 1,
+      "title": {
+        "vi": "HSK 1 · Sơ cấp",
+        "en": "HSK 1 · Beginner"
+      },
+      "wordsFile": "hsk1/words.json",
+      "lessons": [
+        {
+          "id": "hsk1-l01",
+          "band": 1,
+          "order": 1,
+          "file": "hsk1/l01.json",
+          "title": {
+            "vi": "Chào hỏi",
+            "en": "Greetings"
+          },
+          "summary": {
+            "vi": "Chào hỏi, hỏi thăm sức khỏe và nói lời cảm ơn, tạm biệt.",
+            "en": "Say hello, ask how someone is, and say thanks and goodbye."
+          },
+          "wordCount": 14,
+          "blockTypes": [
+            "vocabulary",
+            "grammar",
+            "dialogue",
+            "writing",
+            "exercises"
+          ],
+          "estMinutes": 20
+        },
+        {
+          "id": "hsk1-l02",
+          "band": 1,
+          "order": 2,
+          "file": "hsk1/l02.json",
+          "title": {
+            "vi": "Gia đình",
+            "en": "Family"
+          },
+          "summary": {
+            "vi": "Nói về các thành viên trong gia đình và cách diễn đạt “có / không có”.",
+            "en": "Talk about family members and how to say “have / do not have”."
+          },
+          "wordCount": 15,
+          "blockTypes": [
+            "vocabulary",
+            "grammar",
+            "dialogue",
+            "writing",
+            "exercises"
+          ],
+          "estMinutes": 25
+        },
+        {
+          "id": "hsk1-l03",
+          "band": 1,
+          "order": 3,
+          "file": "hsk1/l03.json",
+          "title": {
+            "vi": "Số đếm và tuổi",
+            "en": "Numbers and age"
+          },
+          "summary": {
+            "vi": "Đếm từ 1 đến 10, đọc số đến 99 và nói về tuổi.",
+            "en": "Count from 1 to 10, read numbers up to 99 and talk about age."
+          },
+          "wordCount": 14,
+          "blockTypes": [
+            "vocabulary",
+            "grammar",
+            "dialogue",
+            "writing",
+            "exercises"
+          ],
+          "estMinutes": 25
+        }
+      ]
+    }
+  ],
+  "mockTests": [
+    {
+      "id": "hsk1-mini",
+      "band": 1,
+      "file": "mock/hsk1-mini.json",
+      "title": {
+        "vi": "Thi thử HSK 1 · Bản rút gọn",
+        "en": "HSK 1 mock test · Short version"
+      },
+      "description": {
+        "vi": "12 câu, ba phần Nghe – Đọc – Viết, làm trong 10 phút.",
+        "en": "12 questions in three parts — Listening, Reading, Writing — in 10 minutes."
+      },
+      "durationSec": 600,
+      "questionCount": 12,
+      "skills": [
+        "listening",
+        "reading",
+        "writing"
+      ]
+    }
+  ]
+}

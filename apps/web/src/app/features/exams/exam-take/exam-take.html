@@ -21,7 +21,7 @@
 
     @if (alreadySubmitted()) {
       @let submission = e.mySubmission!;
-      <div class="rounded-xl border border-slate-200 bg-white p-5">
+      <div class="rounded-xl border border-slate-200 bg-surface p-5">
         @if (submission.status === 'graded') {
           <div class="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
             <svg lucideCircleCheckBig [size]="18"></svg>
@@ -56,7 +56,7 @@
     } @else {
       <form (submit)="$event.preventDefault(); submit()" class="space-y-4">
         @for (question of e.questions; track question.id; let i = $index) {
-          <div class="rounded-xl border border-slate-200 bg-white p-4">
+          <div class="rounded-xl border border-slate-200 bg-surface p-4">
             <p class="text-sm text-slate-800">{{ i + 1 }}. {{ question.content }} <span class="text-xs text-slate-400">({{ question.points }} điểm)</span></p>
 
             @if (question.type === 'multiple_choice') {

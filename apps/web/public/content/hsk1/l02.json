@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "hsk1-l02",
+  "band": 1,
+  "order": 2,
+  "title": { "vi": "Gia đình", "en": "Family" },
+  "summary": { "vi": "Nói về các thành viên trong gia đình và cách diễn đạt “có / không có”.", "en": "Talk about family members and how to say “have / do not have”." },
+  "blocks": [
+    { "id": "l02-vocab", "type": "vocabulary",
+      "wordIds": ["w-ba4ba", "w-ma1ma", "w-jia1", "w-ge1ge", "w-jie3jie", "w-di4di", "w-mei4mei", "w-you3", "w-mei2you3", "w-de", "w-ge4", "w-ji3", "w-ren2", "w-he2", "w-liang3"] },
+
+    { "id": "l02-grammar", "type": "grammar", "points": [
+      { "id": "l02-g-you",
+        "title": { "vi": "Câu có 有 (sở hữu)", "en": "Sentences with 有 (possession)" },
+        "pattern": [
+          { "role": "subject", "text": "我", "gloss": { "vi": "chủ ngữ", "en": "subject" } },
+          { "role": "verb", "text": "有", "gloss": { "vi": "động từ", "en": "verb" } },
+          { "role": "measure", "text": "两个", "gloss": { "vi": "số lượng", "en": "quantity" } },
+          { "role": "object", "text": "姐姐", "gloss": { "vi": "tân ngữ", "en": "object" } }
+        ],
+        "explanation": { "vi": "Chủ ngữ + 有 + số lượng + 个 + danh từ diễn tả “có”. Phủ định dùng 没有.", "en": "Subject + 有 + quantity + 个 + noun expresses “have”. The negative is 没有." },
+        "vsVietnamese": { "vi": "Giống “Tôi có hai chị gái”. Phủ định: 没有 = “không có”.", "en": "Like “I have two older sisters”. Negative: 没有 = “do not have”." },
+        "commonMistakes": [
+          { "vi": "Phủ định của 有 là 没有, không phải 不有.", "en": "The negative of 有 is 没有, not 不有." },
+          { "vi": "Nói “hai” trước lượng từ dùng 两 (两个), không dùng 二个.", "en": "Before a measure word, “two” is 两 (两个), not 二个." }
+        ],
+        "examples": [
+          { "level": 1, "hanzi": "我有哥哥。", "pinyin": "wǒ yǒu gē ge.", "meaning": { "vi": "Tôi có anh trai.", "en": "I have an older brother." } },
+          { "level": 1, "hanzi": "我没有弟弟。", "pinyin": "wǒ méi yǒu dì di.", "meaning": { "vi": "Tôi không có em trai.", "en": "I do not have a younger brother." } },
+          { "level": 2, "hanzi": "我有一个妹妹。", "pinyin": "wǒ yǒu yí gè mèi mei.", "meaning": { "vi": "Tôi có một em gái.", "en": "I have a younger sister." } },
+          { "level": 2, "hanzi": "我有两个姐姐。", "pinyin": "wǒ yǒu liǎng gè jiě jie.", "meaning": { "vi": "Tôi có hai chị gái.", "en": "I have two older sisters." } },
+          { "level": 3, "hanzi": "你家有几个人？", "pinyin": "nǐ jiā yǒu jǐ gè rén?", "meaning": { "vi": "Nhà bạn có mấy người?", "en": "How many people are in your family?" } },
+          { "level": 3, "hanzi": "我家有四个人：爸爸、妈妈、姐姐和我。", "pinyin": "wǒ jiā yǒu sì gè rén: bà ba, mā ma, jiě jie hé wǒ.", "meaning": { "vi": "Nhà tôi có bốn người: bố, mẹ, chị gái và tôi.", "en": "There are four people in my family: dad, mom, older sister and me." } }
+        ] },
+      { "id": "l02-g-de",
+        "title": { "vi": "的 chỉ sở hữu", "en": "的 for possession" },
+        "pattern": [
+          { "role": "subject", "text": "我", "gloss": { "vi": "người sở hữu", "en": "owner" } },
+          { "role": "particle", "text": "的", "gloss": { "vi": "của", "en": "'s" } },
+          { "role": "object", "text": "家", "gloss": { "vi": "vật được sở hữu", "en": "thing owned" } }
+        ],
+        "explanation": { "vi": "Danh từ/đại từ + 的 + danh từ nghĩa là “của”. Với người thân rất gần thường lược 的: 我妈妈.", "en": "Noun/pronoun + 的 + noun means “of / 's”. With very close relatives 的 is often dropped: 我妈妈." },
+        "vsVietnamese": { "vi": "Tiếng Việt nói “nhà của tôi” (vật trước, chủ sau); tiếng Trung đảo lại: 我的家 (chủ trước, vật sau).", "en": "Vietnamese says “nhà của tôi” (thing first, owner last); Chinese reverses it: 我的家 (owner first)." },
+        "commonMistakes": [
+          { "vi": "Không đặt theo trật tự tiếng Việt: ✗ 家的我 → ✓ 我的家。", "en": "Do not use Vietnamese order: ✗ 家的我 → ✓ 我的家。" },
+          { "vi": "Với bố mẹ, anh chị em, người Trung thường bỏ 的: 我妈妈, 我哥哥.", "en": "For parents and siblings, 的 is usually dropped: 我妈妈, 我哥哥." }
+        ],
+        "examples": [
+          { "level": 1, "hanzi": "我的家", "pinyin": "wǒ de jiā", "meaning": { "vi": "nhà của tôi", "en": "my home" } },
+          { "level": 2, "hanzi": "我的妈妈是老师。", "pinyin": "wǒ de mā ma shì lǎo shī.", "meaning": { "vi": "Mẹ tôi là giáo viên.", "en": "My mother is a teacher." } },
+          { "level": 2, "hanzi": "这是我的家。", "pinyin": "zhè shì wǒ de jiā.", "meaning": { "vi": "Đây là nhà của tôi.", "en": "This is my home." } }
+        ] }
+    ] },
+
+    { "id": "l02-dialogue", "type": "dialogue",
+      "speakers": [
+        { "id": "a", "name": "王芳 · Wáng Fāng", "avatar": "👩", "side": "left" },
+        { "id": "b", "name": "李明 · Lǐ Míng", "avatar": "🧑", "side": "right" }
+      ],
+      "lines": [
+        { "speakerId": "a", "hanzi": "你家有几个人？", "pinyin": "nǐ jiā yǒu jǐ gè rén?", "meaning": { "vi": "Nhà bạn có mấy người?", "en": "How many people are in your family?" } },
+        { "speakerId": "b", "hanzi": "我家有四个人：爸爸、妈妈、姐姐和我。", "pinyin": "wǒ jiā yǒu sì gè rén: bà ba, mā ma, jiě jie hé wǒ.", "meaning": { "vi": "Nhà tôi có bốn người: bố, mẹ, chị gái và tôi.", "en": "There are four of us: dad, mom, older sister and me." } },
+        { "speakerId": "a", "hanzi": "你有哥哥吗？", "pinyin": "nǐ yǒu gē ge ma?", "meaning": { "vi": "Bạn có anh trai không?", "en": "Do you have an older brother?" } },
+        { "speakerId": "b", "hanzi": "我没有哥哥。", "pinyin": "wǒ méi yǒu gē ge.", "meaning": { "vi": "Tôi không có anh trai.", "en": "I do not have an older brother." } }
+      ] },
+
+    { "id": "l02-writing", "type": "writing", "chars": ["爸", "妈", "家", "有"], "mode": "trace" },
+
+    { "id": "l02-exercises", "type": "exercises", "items": [
+      { "id": "l02-e1", "type": "mc", "skill": "reading", "points": 1,
+        "stem": "“没有” nghĩa là gì?",
+        "options": [ { "id": "a", "text": "Có" }, { "id": "b", "text": "Không có" }, { "id": "c", "text": "Không phải" }, { "id": "d", "text": "Rất" } ],
+        "answerId": "b",
+        "explanation": { "vi": "没有 (méi yǒu) = không có, là phủ định của 有.", "en": "没有 (méi yǒu) = do not have, the negative of 有." } },
+      { "id": "l02-e2", "type": "mc", "skill": "reading", "points": 1,
+        "stem": "“Em gái” trong tiếng Trung là?",
+        "options": [ { "id": "a", "text": "弟弟" }, { "id": "b", "text": "姐姐" }, { "id": "c", "text": "妹妹" }, { "id": "d", "text": "哥哥" } ],
+        "answerId": "c",
+        "explanation": { "vi": "妹妹 (mèi mei) = em gái. 弟弟 = em trai, 姐姐 = chị gái, 哥哥 = anh trai.", "en": "妹妹 (mèi mei) = younger sister. 弟弟 = younger brother, 姐姐 = older sister, 哥哥 = older brother." } },
+      { "id": "l02-e3", "type": "fill-in", "skill": "writing", "points": 1,
+        "sentence": "我___一个哥哥。", "pinyinHint": "yǒu", "accepted": ["有", "yǒu", "you"], "toneless": true,
+        "explanation": { "vi": "“Có” là 有: 我有一个哥哥。", "en": "“Have” is 有: 我有一个哥哥。" } },
+      { "id": "l02-e4", "type": "fill-in", "skill": "writing", "points": 1,
+        "sentence": "我家有四___人。", "pinyinHint": "gè", "accepted": ["个", "gè", "ge"], "toneless": true,
+        "explanation": { "vi": "Lượng từ chung cho người là 个: 四个人。", "en": "The general measure word for people is 个: 四个人。" } },
+      { "id": "l02-e5", "type": "order", "skill": "writing", "points": 1,
+        "tokens": ["姐姐", "有", "我", "两个"], "answer": ["我", "有", "两个", "姐姐"],
+        "explanation": { "vi": "Chủ ngữ + 有 + số lượng + danh từ.", "en": "Subject + 有 + quantity + noun." } },
+      { "id": "l02-e6", "type": "order", "skill": "writing", "points": 1,
+        "tokens": ["几个人", "你家", "有"], "answer": ["你家", "有", "几个人"],
+        "explanation": { "vi": "Từ hỏi 几个人 đứng ở vị trí của câu trả lời: 你家 + 有 + 几个人。", "en": "The question phrase 几个人 sits where the answer would go: 你家 + 有 + 几个人。" } },
+      { "id": "l02-e7", "type": "listen", "skill": "listening", "points": 1,
+        "audio": { "tts": { "text": "妈妈", "lang": "zh-CN" } },
+        "options": [ { "id": "a", "text": "爸爸" }, { "id": "b", "text": "妈妈" }, { "id": "c", "text": "姐姐" }, { "id": "d", "text": "妹妹" } ],
+        "answerId": "b",
+        "explanation": { "vi": "Bạn vừa nghe 妈妈 (mā ma) — mẹ.", "en": "You heard 妈妈 (mā ma), mom." } },
+      { "id": "l02-e8", "type": "listen", "skill": "listening", "points": 1,
+        "audio": { "tts": { "text": "哥哥", "lang": "zh-CN" } },
+        "options": [ { "id": "a", "text": "弟弟" }, { "id": "b", "text": "爸爸" }, { "id": "c", "text": "妹妹" }, { "id": "d", "text": "哥哥" } ],
+        "answerId": "d",
+        "explanation": { "vi": "Bạn vừa nghe 哥哥 (gē ge) — anh trai.", "en": "You heard 哥哥 (gē ge), older brother." } }
+    ] }
+  ]
+}

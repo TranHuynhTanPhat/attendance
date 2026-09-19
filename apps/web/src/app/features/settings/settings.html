@@ -1,0 +1,130 @@
+<div class="mx-auto max-w-2xl space-y-6">
+  <h1 class="text-2xl font-semibold text-fg">{{ i18n.t('settings.title') }}</h1>
+
+  <app-card padding="lg">
+    <h2 class="text-base font-semibold text-fg">{{ i18n.t('settings.appearance') }}</h2>
+
+    <div class="mt-5 space-y-6">
+      <div>
+        <p class="mb-2 text-sm font-medium text-fg">{{ i18n.t('settings.theme') }}</p>
+        <app-segmented
+          [options]="themeOptions()"
+          [value]="prefs.theme()"
+          [ariaLabel]="i18n.t('settings.theme')"
+          (valueChange)="prefs.setTheme($event)"
+        />
+      </div>
+
+      <div>
+        <p class="mb-1 text-sm font-medium text-fg">{{ i18n.t('settings.hanzi') }}</p>
+        <p class="mb-2 text-xs text-fg-muted">{{ i18n.t('settings.hanzi.hint') }}</p>
+        <app-segmented
+          [options]="hanziOptions()"
+          [value]="prefs.hanziSize()"
+          [ariaLabel]="i18n.t('settings.hanzi')"
+          (valueChange)="prefs.setHanziSize($event)"
+        />
+        <p class="hanzi-lg mt-4 rounded-lg bg-surface-muted px-4 py-3 text-fg" lang="zh-Hans">
+          {{ i18n.t('settings.hanzi.preview') }}
+        </p>
+      </div>
+
+      <div>
+        <p class="mb-2 text-sm font-medium text-fg">{{ i18n.t('settings.language') }}</p>
+        <app-segmented
+          [options]="langOptions"
+          [value]="prefs.lang()"
+          [ariaLabel]="i18n.t('settings.language')"
+          (valueChange)="prefs.setLang($event)"
+        />
+      </div>
+    </div>
+  </app-card>
+
+  <app-card padding="lg">
+    <h2 class="text-base font-semibold text-fg">{{ i18n.t('settings.learning') }}</h2>
+
+    <div class="mt-5 space-y-6">
+      <div>
+        <p class="mb-2 text-sm font-medium text-fg">{{ i18n.t('settings.targetBand') }}</p>
+        <app-segmented
+          [options]="bandOptions"
+          [value]="learner.band()"
+          [ariaLabel]="i18n.t('settings.targetBand')"
+          (valueChange)="setBand($event)"
+        />
+      </div>
+
+      <div>
+        <p class="mb-2 text-sm font-medium text-fg">{{ i18n.t('settings.dailyNew') }}</p>
+        <app-segmented
+          [options]="dailyOptions"
+          [value]="learner.dailyNew()"
+          [ariaLabel]="i18n.t('settings.dailyNew')"
+          (valueChange)="setDaily($event)"
+        />
+      </div>
+    </div>
+
+    <p class="mt-6 text-xs text-fg-subtle">{{ i18n.t('settings.deviceNote') }}</p>
+  </app-card>
+
+  <app-card padding="lg">
+    <h2 class="text-base font-semibold text-fg">{{ i18n.t('offline.settings.title') }}</h2>
+    <p class="mt-1 text-sm text-fg-muted">{{ i18n.t('offline.settings.desc') }}</p>
+    @if (!downloads.available()) {
+      <p class="mt-3 text-sm text-fg-muted">{{ i18n.t('offline.unavailable') }}</p>
+    } @else {
+      <p class="mt-3 text-sm font-medium text-fg">
+        @if (downloads.packCount() > 0) {
+          {{ i18n.t('offline.settings.summary', { n: downloads.packCount(), size: bytes(downloads.totalBytes()) }) }}
+        } @else {
+          <span class="font-normal text-fg-muted">{{ i18n.t('offline.settings.none') }}</span>
+        }
+      </p>
+      @if (storage(); as usage) {
+        <p class="mt-1 text-sm text-fg-muted">{{ i18n.t('offline.settings.usage', { used: usage.used, quota: usage.quota }) }}</p>
+      }
+      @if (downloads.persisted() === true) {
+        <p class="mt-1 text-sm text-ok">{{ i18n.t('offline.settings.persisted') }}</p>
+      } @else if (downloads.packCount() > 0) {
+        <p class="mt-1 text-xs text-fg-subtle">{{ i18n.t('offline.settings.notPersisted') }}</p>
+      }
+      @if (downloads.packCount() > 0) {
+        <div class="mt-4">
+          <button appButton variant="danger" size="sm" type="button" (click)="removeAllDownloads()">
+            {{ i18n.t('offline.settings.removeAll') }}
+          </button>
+        </div>
+      }
+    }
+  </app-card>
+
+  <app-card padding="lg">
+    <h2 class="text-base font-semibold text-fg">{{ i18n.t('settings.data') }}</h2>
+    <p class="mt-1 text-sm text-fg-muted">{{ i18n.t('settings.data.hint') }}</p>
+    <div class="mt-4 flex flex-wrap gap-3">
+      <button appButton variant="secondary" type="button" (click)="exportData()">{{ i18n.t('settings.export') }}</button>
+      <label class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-fg transition-colors hover:bg-surface-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-text">
+        {{ i18n.t('settings.import') }}
+        <input type="file" accept="application/json,.json" class="sr-only" (change)="importData($event)" />
+      </label>
+    </div>
+    @if (dataMessage(); as msg) {
+      <p
+        class="mt-3 rounded-lg border px-3 py-2 text-sm"
+        [class]="msg.kind === 'ok' ? 'border-ok-line bg-ok-soft text-ok' : 'border-danger-line bg-danger-soft text-danger'"
+        role="status"
+      >
+        {{ msg.text }}
+      </p>
+    }
+  </app-card>
+
+  <app-card padding="lg">
+    <h2 class="text-base font-semibold text-fg">{{ i18n.t('settings.account') }}</h2>
+    <a routerLink="/account/change-password" class="mt-3 inline-block text-sm text-brand-text hover:underline">
+      {{ i18n.t('nav.changePassword') }}
+    </a>
+  </app-card>
+</div>

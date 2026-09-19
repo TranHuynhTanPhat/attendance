@@ -1,0 +1,100 @@
+<div class="space-y-6">
+  <nav class="text-sm text-fg-muted" [attr.aria-label]="i18n.t('learn.breadcrumb')">
+    <a routerLink="/learn" class="hover:text-fg hover:underline">{{ i18n.t('nav.learn') }}</a>
+  </nav>
+
+  <app-state-block
+    [loading]="loading()"
+    [error]="error()"
+    [loadingText]="i18n.t('common.loading')"
+    (retry)="load()"
+  />
+
+  @if (lesson(); as l) {
+    <header class="space-y-3">
+      <div class="flex items-center gap-3">
+        <app-hsk-badge [band]="l.band" size="md" />
+        <h1 class="text-2xl font-semibold text-fg">{{ i18n.loc(l.title) }}</h1>
+      </div>
+      <p class="text-fg-muted">{{ i18n.loc(l.summary) }}</p>
+      <div class="flex items-center gap-3">
+        <div class="flex-1"><app-progress-bar [value]="percent()" tone="ok" [label]="i18n.t('learn.bandProgress')" /></div>
+        <span class="text-sm font-medium tabular-nums text-fg-muted">{{ percent() }}%</span>
+      </div>
+      @if (resume(); as target) {
+        <a
+          [routerLink]="target.route"
+          class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 font-medium text-brand-fg transition-colors hover:bg-brand-strong"
+        >
+          {{ percent() > 0 ? i18n.t('lesson.continue') : i18n.t('lesson.start') }}
+          <svg lucideChevronRight [size]="18"></svg>
+        </a>
+      }
+      <div><app-download-button variant="full" [lessonId]="l.id" /></div>
+    </header>
+
+    <ol class="space-y-3">
+      @for (row of rows(); track row.block.id) {
+        <li>
+          @if (row.route) {
+            <a
+              [routerLink]="row.route"
+              class="flex items-center gap-4 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand"
+            >
+              <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand-text">
+                <svg [lucideIcon]="row.icon" [size]="22"></svg>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-semibold text-fg">{{ i18n.t(row.label) }}</span>
+                <span class="block text-sm text-fg-muted">{{ row.meta }}</span>
+              </span>
+              @if (row.done) {
+                <span class="inline-flex items-center gap-1 text-sm font-medium text-ok">
+                  <svg lucideCircleCheck [size]="18"></svg>
+                  {{ i18n.t('block.done') }}
+                </span>
+              } @else {
+                <svg lucideChevronRight [size]="20" class="text-fg-subtle"></svg>
+              }
+            </a>
+          } @else {
+            <div class="flex items-center gap-4 rounded-xl border border-dashed border-line bg-surface p-4 opacity-70">
+              <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-fg-subtle">
+                <svg [lucideIcon]="row.icon" [size]="22"></svg>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-semibold text-fg">{{ i18n.t(row.label) }}</span>
+                <span class="block text-sm text-fg-muted">{{ row.meta }}</span>
+              </span>
+              <span class="text-xs font-medium text-fg-subtle">{{ i18n.t('lesson.soon') }}</span>
+            </div>
+          }
+        </li>
+      }
+      @if (pronounce(); as p) {
+        <li>
+          <a
+            [routerLink]="p.route"
+            class="flex items-center gap-4 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand"
+          >
+            <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand-text">
+              <svg lucideMic [size]="22"></svg>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block font-semibold text-fg">{{ i18n.t('pron.title') }}</span>
+              <span class="block text-sm text-fg-muted">{{ i18n.t('lesson.meta.pronounce') }}</span>
+            </span>
+            @if (p.done) {
+              <span class="inline-flex items-center gap-1 text-sm font-medium text-ok">
+                <svg lucideCircleCheck [size]="18"></svg>
+                {{ i18n.t('block.done') }}
+              </span>
+            } @else {
+              <svg lucideChevronRight [size]="20" class="text-fg-subtle"></svg>
+            }
+          </a>
+        </li>
+      }
+    </ol>
+  }
+</div>
