@@ -43,6 +43,7 @@ describe('LearnerBackupService', () => {
       dailyNew: 10,
       dialogue: { hanzi: true, pinyin: true, meaning: false },
       offlineScope: 'lesson',
+      listenSpeed: 1,
     });
     progress.restore({ blocksDone: {}, daily: {}, mockAttempts: [], pronounced: [] });
     srs.restore({ cards: {} });

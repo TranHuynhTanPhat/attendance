@@ -62,6 +62,9 @@ export const vi = {
   'settings.language': 'Ngôn ngữ giao diện',
   'settings.learning': 'Học tập',
   'settings.dailyNew': 'Số thẻ mới mỗi ngày',
+  'settings.listenSpeed': 'Tốc độ nghe trong bài tập và thi thử',
+  'settings.listenSpeed.hint':
+    'Chậm hơn giúp nghe rõ từng âm. Bạn cũng đổi được ngay tại câu hỏi nghe; 1× là tốc độ giọng đọc chuẩn.',
   'settings.targetBand': 'Cấp HSK mục tiêu',
   'settings.account': 'Tài khoản',
   'settings.deviceNote': 'Tiến độ học được lưu trên thiết bị này.',
@@ -191,6 +194,7 @@ export const vi = {
   'ex.choose': 'Chọn một đáp án',
   'ex.listen.prompt': 'Bấm để nghe rồi chọn đáp án đúng',
   'ex.listen.subject': 'đoạn âm thanh',
+  'ex.listen.speed': 'Tốc độ nghe',
   'ex.fill.prompt': 'Điền từ còn thiếu',
   'ex.fill.placeholder': 'Gõ chữ Hán hoặc pinyin',
   'ex.fill.answerLabel': 'Đáp án của bạn',

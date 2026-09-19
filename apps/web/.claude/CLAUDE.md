@@ -16,7 +16,7 @@ Package manager là **bun**. Chạy từ `apps/web`:
 ```bash
 bun run dev             # ng serve → http://localhost:4200 (cần API local :3000 để đăng nhập; service worker KHÔNG chạy ở dev)
 bun run build           # ng build (production, có SSR + tạo ngsw.json)
-bun run test            # vitest + jsdom, chạy một lần (≈ 335 test / 35 file)
+bun run test            # vitest + jsdom, chạy một lần (≈ 350 test / 38 file)
 bun run test:watch
 bun run lint            # eslint "src/**/*.ts" --fix — SỬA FILE THẬT (định dạng); chỉ quét .ts
 bun run format          # prettier --write src/**/*.{ts,html,css}
@@ -112,7 +112,7 @@ Thêm màn mới: `features/<nhóm>/<màn>/`, lazy `loadComponent`, đặt trong
 
 **Nội dung.** `ContentService` (abstract) ← `StaticContentService` đọc JSON dưới `public/content`, mọi phản hồi qua validator (schema **và content-type**: rewrite của Vercel trả HTML 200 cho file không tồn tại). URL gắn `?v=CONTENT_VERSION`. Mô hình chia block (vocabulary/grammar/dialogue/writing/exercises) để CMS map 1-1. Thêm/sửa nội dung: sửa JSON → `bun run content:strokes` → **tăng `CONTENT_VERSION`** (`core/content/content.version.ts`; đó cũng là thứ khiến gói offline thành "có bản mới") → `bun run test` (spec `content.lint` đọc file thật, bắt lệch pinyin/id/đáp án/thiếu nét). Dữ liệu nét là **Arphic Public License** (kèm `ARPHICPL.TXT`, cần rà pháp lý trước khi phát hành). **Nội dung mẫu do AI soạn — cần giáo viên tiếng Trung rà soát** trước khi dùng với học sinh thật. Chuyển sang backend/CMS = thêm `HttpContentService` + đổi provider ở `app.config.ts`.
 
-**Âm thanh.** `AudioService`: có `url` thì phát file (qua `AUDIO_SOURCE_RESOLVER` → blob URL nếu bản đã tải), không có thì TTS zh-CN của trình duyệt; trạng thái theo từng `key` (idle/loading/playing/error). Bài mẫu không có file âm thanh, chỉ TTS (iOS Safari/thiết bị thiếu giọng zh-CN thì nút loa bị khoá + gợi ý).
+**Âm thanh.** `AudioService`: có `url` thì phát file (qua `AUDIO_SOURCE_RESOLVER` → blob URL nếu bản đã tải), không có thì TTS zh-CN của trình duyệt; trạng thái theo từng `key` (idle/loading/playing/error). Bài mẫu không có file âm thanh, chỉ TTS (iOS Safari/thiết bị thiếu giọng zh-CN thì nút loa bị khoá + gợi ý). **Tốc độ nghe** của câu hỏi nghe (luyện tập + thi thử dùng chung `ChoiceExercise`) chọn ngay tại câu, lưu theo tài khoản ở `LearnerSettings.listenSpeed` (0.6 / 0.75 / 0.9 / 1×, mặc định 1×; giá trị lạ hoặc hỏng tự rơi về 1×; cũng chỉnh được ở Cài đặt). `AudioButton` nhận `[speed]` → `AudioService.play({ speed })` đặt `utterance.rate` (TTS) hoặc `playbackRate` + `preservesPitch` (file). Đổi tốc độ khi đang phát → phát lại từ đầu ở mức mới (TTS không đổi giữa chừng); khi đang im thì KHÔNG tự phát (tránh bật tiếng bất ngờ giữa giờ thi). Nút "chậm" (🐢) có tốc độ riêng nên bỏ qua `speed`. Màn hội thoại có bộ chọn riêng 0.75/1/1.25× và không lưu.
 
 **SRS / bài tập / thi thử.** SRS là hàm thuần kiểu Anki (SM-2 + learning steps) ở `core/learning/srs/`; **mọi thứ phụ thuộc `clock()` (số thẻ đến hạn, ngân sách thẻ mới) phải là phương thức, không phải `computed`** (đã có lỗi cache cũ qua nửa đêm). `gradeExercise` chấm chung cho luyện tập và thi thử; `ExercisePlayer` có `mode: 'practice'|'exam'`. Thi thử lưu `endsAt` (mốc kết thúc cố định) vào localStorage nên tiếp tục được sau reload, hết giờ tự nộp; thoát giữa chừng bị `pendingChangesGuard` + `beforeunload` chặn.
 
@@ -182,7 +182,7 @@ Học sinh **không** gọi API nào cho phần học tiếng Trung (chưa có).
 
 ### Kiểm thử
 
-vitest + jsdom **không có** `MediaRecorder`, `AudioContext`, `speechSynthesis`, `IndexedDB`, canvas → đặt sau port mỏng và test bằng fake (đã có `MemoryOfflineStore`, micro giả trong `recorder.service.spec`). Hàm thuần (SRS, chấm, DSP, streak, asset-refs…) test kỹ nhất. Spec đọc file thật cần `/// <reference types="node" />`.
+vitest + jsdom **không có** `MediaRecorder`, `AudioContext`, `speechSynthesis`, `IndexedDB`, canvas → đặt sau port mỏng và test bằng fake (đã có `MemoryOfflineStore`, micro giả trong `recorder.service.spec`). Hàm thuần (SRS, chấm, DSP, streak, asset-refs…) test kỹ nhất. Spec đọc file thật cần `/// <reference types="node" />`. `app.spec` nâng timeout của `beforeEach` lên 30 giây: dựng `App` cùng toàn bộ bảng route tốn ~6 giây ngay cả khi chạy riêng, nên chạy song song với các spec khác thì vượt ngưỡng mặc định 10 giây và fail chập chờn. Khi giả lập `speechSynthesis`/`Audio`, nhớ `TestBed.resetTestingModule()` TRƯỚC `vi.unstubAllGlobals()` (lúc huỷ, `AudioService` còn gọi `speechSynthesis.cancel()`); store lưu localStorage qua `effect` nên cần `TestBed.tick()` trước khi đọc.
 
 **Kiểm tra trình duyệt thật** (unit test đã bỏ sót lỗi thật nhiều lần — focus bị mất, 504 của service worker, race lúc khởi động): build production, phục vụ tĩnh với rewrite về `index.csr.html`, điều khiển bằng `playwright-core` + Chromium đi kèm (Chrome hệ thống có thể treo lúc khởi động). Micro giả: `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream --use-file-for-fake-audio-capture=<wav>%noloop`. Service worker chỉ chạy ở bản build; `ctx.setOffline(true)` cho thấy đúng hành vi 504. Trang không HTTPS thật: mở bằng IP LAN.
 

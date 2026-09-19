@@ -64,6 +64,17 @@
           (valueChange)="setDaily($event)"
         />
       </div>
+
+      <div>
+        <p class="text-sm font-medium text-fg">{{ i18n.t('settings.listenSpeed') }}</p>
+        <p class="mb-2 text-xs text-fg-muted">{{ i18n.t('settings.listenSpeed.hint') }}</p>
+        <app-segmented
+          [options]="listenSpeedOptions"
+          [value]="learner.listenSpeed()"
+          [ariaLabel]="i18n.t('settings.listenSpeed')"
+          (valueChange)="setListenSpeed($event)"
+        />
+      </div>
     </div>
 
     <p class="mt-6 text-xs text-fg-subtle">{{ i18n.t('settings.deviceNote') }}</p>

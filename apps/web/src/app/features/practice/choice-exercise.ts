@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { LucideCheck, LucideX } from '@lucide/angular';
+import { AudioService } from '../../core/audio/audio.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { hasHan } from '../../core/learning/exercise-text';
 import {
@@ -9,8 +10,10 @@ import {
   ListeningChoiceExercise,
   MultipleChoiceExercise,
 } from '../../core/models/learning/exercise.model';
+import { LISTEN_SPEEDS, LearnerSettingsStore } from '../../core/settings/learner-settings.store';
 import { AudioButton } from '../../shared/ui/learning/audio-button';
 import { HanziText } from '../../shared/ui/learning/hanzi-text';
+import { Segmented, SegmentedOption } from '../../shared/ui/segmented/segmented';
 
 type OptionState = 'idle' | 'selected' | 'correct' | 'wrong' | 'dim';
 
@@ -25,11 +28,12 @@ const OPTION_CLASS: Record<OptionState, string> = {
 
 /**
  * Trắc nghiệm và nghe-chọn (cùng thao tác chọn một đáp án). Nút lựa chọn to, xếp DỌC trên mobile.
- * Nghe-chọn: nút phát to ở giữa; đáp án có thể là ảnh.
+ * Nghe-chọn: nút phát to ở giữa kèm bộ chọn tốc độ nghe (lưu theo tài khoản, dùng chung luyện tập và thi thử);
+ * đáp án có thể là ảnh.
  */
 @Component({
   selector: 'app-choice-exercise',
-  imports: [AudioButton, HanziText, LucideCheck, LucideX],
+  imports: [AudioButton, HanziText, Segmented, LucideCheck, LucideX],
   template: `
     @let ex = exercise();
     @if (ex.type === 'listen') {
@@ -37,10 +41,20 @@ const OPTION_CLASS: Record<OptionState, string> = {
         <app-audio-button
           [ref]="ex.audio"
           [audioKey]="'ex:' + ex.id"
+          [speed]="speed()"
           size="lg"
           [subject]="i18n.t('ex.listen.subject')"
         />
         <p class="text-sm text-fg-muted">{{ i18n.t('ex.listen.prompt') }}</p>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <span class="text-sm text-fg-muted">{{ i18n.t('ex.listen.speed') }}</span>
+          <app-segmented
+            [options]="speedOptions"
+            [value]="speed()"
+            [ariaLabel]="i18n.t('ex.listen.speed')"
+            (valueChange)="setSpeed($event)"
+          />
+        </div>
       </div>
     } @else {
       <p class="text-lg font-medium text-fg">{{ ex.stem }}</p>
@@ -91,6 +105,14 @@ const OPTION_CLASS: Record<OptionState, string> = {
 })
 export class ChoiceExercise implements OnInit {
   protected readonly i18n = inject(I18nService);
+  private readonly learner = inject(LearnerSettingsStore);
+  private readonly audio = inject(AudioService);
+
+  protected readonly speed = this.learner.listenSpeed;
+  protected readonly speedOptions: SegmentedOption<number>[] = LISTEN_SPEEDS.map((s) => ({
+    value: s,
+    label: `${s}×`,
+  }));
 
   readonly exercise = input.required<MultipleChoiceExercise | ListeningChoiceExercise>();
   /** true sau khi đã chấm (luyện tập): khoá lựa chọn và tô đúng/sai. */
@@ -116,6 +138,19 @@ export class ChoiceExercise implements OnInit {
       return option.id === this.selected() ? 'wrong' : 'dim';
     }
     return this.selected() === option.id ? 'selected' : 'idle';
+  }
+
+  protected setSpeed(speed: number): void {
+    if (speed === this.speed()) return;
+    this.learner.setListenSpeed(speed);
+    const ex = this.exercise();
+    if (ex.type !== 'listen') return;
+    // Đang phát mà đổi tốc độ: phát lại từ đầu ở tốc độ mới (giọng TTS không đổi được tốc độ giữa chừng).
+    // Đang im thì KHÔNG tự phát — tránh bật tiếng bất ngờ giữa giờ thi.
+    const key = `ex:${ex.id}`;
+    const status = this.audio.statusOf(key);
+    if (status === 'playing' || status === 'loading')
+      void this.audio.play(key, ex.audio, { speed });
   }
 
   protected choose(option: ExerciseOption): void {

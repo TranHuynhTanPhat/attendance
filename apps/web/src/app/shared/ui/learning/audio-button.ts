@@ -72,6 +72,8 @@ export class AudioButton {
   readonly ref = input.required<AudioRef>();
   readonly audioKey = input.required<string>();
   readonly slow = input(false);
+  /** Hệ số tốc độ khi KHÔNG phải nút "chậm" (0.75 = chậm hơn 25%). Nút "chậm" có tốc độ riêng nên bỏ qua giá trị này. */
+  readonly speed = input(1);
   readonly size = input<AudioButtonSize>('md');
   /** Nhãn đọc cho trình đọc màn hình, vd tên từ đang phát. */
   readonly subject = input('');
@@ -95,7 +97,7 @@ export class AudioButton {
     if (this.status() === 'playing' || this.status() === 'loading') {
       this.audio.stop();
     } else {
-      void this.audio.play(this.fullKey(), this.ref(), { slow: this.slow() });
+      void this.audio.play(this.fullKey(), this.ref(), { slow: this.slow(), speed: this.speed() });
     }
   }
 }

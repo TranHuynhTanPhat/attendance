@@ -5,6 +5,7 @@ import { HSK_BANDS, HskBand, Lang } from '../../core/models/learning/hsk.model';
 import { DevicePrefsStore, HanziSize, ThemePref } from '../../core/settings/device-prefs.store';
 import {
   DAILY_NEW_OPTIONS,
+  LISTEN_SPEEDS,
   LearnerSettingsStore,
 } from '../../core/settings/learner-settings.store';
 import { BackupError, LearnerBackupService } from '../../core/learning/backup.service';
@@ -53,6 +54,10 @@ export class Settings {
     value: n,
     label: String(n),
   }));
+  protected readonly listenSpeedOptions: SegmentedOption<number>[] = LISTEN_SPEEDS.map((s) => ({
+    value: s,
+    label: `${s}×`,
+  }));
   protected readonly bandOptions: SegmentedOption<HskBand>[] = HSK_BANDS.map((b) => ({
     value: b,
     label: String(b),
@@ -60,6 +65,10 @@ export class Settings {
 
   protected setDaily(n: number): void {
     this.learner.update({ dailyNew: n });
+  }
+
+  protected setListenSpeed(speed: number): void {
+    this.learner.setListenSpeed(speed);
   }
 
   protected setBand(band: HskBand): void {

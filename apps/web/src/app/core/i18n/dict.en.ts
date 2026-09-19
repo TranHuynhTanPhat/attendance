@@ -58,6 +58,9 @@ export const en: Record<I18nKey, string> = {
   'settings.language': 'Interface language',
   'settings.learning': 'Learning',
   'settings.dailyNew': 'New cards per day',
+  'settings.listenSpeed': 'Listening speed in exercises and mock tests',
+  'settings.listenSpeed.hint':
+    'Slower makes each sound easier to hear. You can also change it right at a listening question; 1× is the standard voice speed.',
   'settings.targetBand': 'Target HSK level',
   'settings.account': 'Account',
   'settings.deviceNote': 'Your learning progress is stored on this device.',
@@ -187,6 +190,7 @@ export const en: Record<I18nKey, string> = {
   'ex.choose': 'Choose one answer',
   'ex.listen.prompt': 'Tap to listen, then choose the right answer',
   'ex.listen.subject': 'audio clip',
+  'ex.listen.speed': 'Listening speed',
   'ex.fill.prompt': 'Fill in the missing word',
   'ex.fill.placeholder': 'Type hanzi or pinyin',
   'ex.fill.answerLabel': 'Your answer',
