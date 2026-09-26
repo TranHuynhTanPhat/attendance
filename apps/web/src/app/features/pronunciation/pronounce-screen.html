@@ -1,13 +1,31 @@
 <app-state-block
   [loading]="loading()"
   [error]="error()"
-  [empty]="!loading() && !error() && words().length === 0"
-  [emptyText]="i18n.t('pron.noWords')"
   [loadingText]="i18n.t('common.loading')"
   (retry)="load()"
 />
 
-@if (word(); as w) {
+@if (!loading() && !error()) {
+  @if (stage() === 'tones') {
+    @if (currentTone(); as tone) {
+      <div class="space-y-6">
+        <app-tone-reference-card [card]="tone" />
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button appButton variant="ghost" type="button" (click)="skipTones()">
+            {{ i18n.t('pron.tones.skip') }}
+          </button>
+          <button appButton type="button" (click)="nextTone()">
+            {{ isLastTone() ? i18n.t('pron.tones.start') : i18n.t('common.next') }}
+            <svg lucideChevronRight [size]="18"></svg>
+          </button>
+        </div>
+      </div>
+    }
+  } @else if (words().length === 0) {
+    <div class="rounded-xl border border-line bg-surface p-6 text-center text-fg-muted">
+      {{ i18n.t('pron.noWords') }}
+    </div>
+  } @else if (word(); as w) {
   <div class="space-y-6">
     <app-card padding="lg">
       <div class="text-center">
@@ -165,4 +183,5 @@
       <p class="text-center text-xs text-fg-subtle">{{ i18n.t('pron.disclaimer') }}</p>
     }
   </div>
+  }
 }

@@ -17,14 +17,16 @@
     @if (revealed()) {
       <div class="flex items-center justify-center gap-2">
         <p class="text-center font-medium text-fg">{{ i18n.loc(word().meaning) }}</p>
-        <button
-          type="button"
-          (click)="toggleMeaning.emit()"
-          class="rounded-md p-1.5 text-fg-subtle transition-colors hover:bg-surface-muted hover:text-fg"
-          [attr.aria-label]="i18n.t('vocab.hideMeaning')"
-        >
-          <svg lucideEyeOff [size]="16"></svg>
-        </button>
+        @if (!hideToggle()) {
+          <button
+            type="button"
+            (click)="toggleMeaning.emit()"
+            class="rounded-md p-1.5 text-fg-subtle transition-colors hover:bg-surface-muted hover:text-fg"
+            [attr.aria-label]="i18n.t('vocab.hideMeaning')"
+          >
+            <svg lucideEyeOff [size]="16"></svg>
+          </button>
+        }
       </div>
     } @else {
       <button

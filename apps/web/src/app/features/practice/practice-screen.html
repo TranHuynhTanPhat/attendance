@@ -11,12 +11,80 @@
   @if (summary(); as s) {
     <div class="space-y-6">
       <section class="rounded-xl border border-line bg-surface p-6 text-center">
-        <p class="text-sm font-medium text-fg-muted">{{ i18n.t('practice.result.title') }}</p>
-        <p class="mt-2 text-5xl font-semibold tabular-nums text-fg">{{ s.correct }}/{{ s.total }}</p>
-        <p class="mt-2 text-fg-muted">
-          {{ s.percent >= 80 ? i18n.t('practice.result.great') : s.percent >= 50 ? i18n.t('practice.result.good') : i18n.t('practice.result.keep') }}
+        <p class="text-4xl" aria-hidden="true">🎉</p>
+        @if (lesson(); as l) {
+          <h1 class="mt-2 text-xl font-semibold text-fg">
+            {{ i18n.t('practice.result.congrats', { title: i18n.loc(l.title) }) }}
+          </h1>
+        }
+        <div
+          class="mx-auto mt-4 flex h-28 w-28 flex-col items-center justify-center rounded-full border-4 border-brand bg-brand-soft"
+        >
+          <span class="text-3xl font-semibold tabular-nums text-brand-text">{{ s.percent }}%</span>
+          <span class="text-xs text-brand-text">{{ i18n.t('practice.result.score') }}</span>
+        </div>
+        <p class="mt-3 text-fg-muted">
+          {{
+            s.percent >= 80
+              ? i18n.t('practice.result.great')
+              : s.percent >= 50
+                ? i18n.t('practice.result.good')
+                : i18n.t('practice.result.keep')
+          }}
         </p>
       </section>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <section class="rounded-xl border border-line bg-surface p-4">
+          <h2 class="mb-3 font-semibold text-fg">{{ i18n.t('practice.result.learned') }}</h2>
+          <ul class="space-y-2 text-sm text-fg">
+            @if (learned().words > 0) {
+              <li class="flex items-center gap-2">
+                <svg [lucideIcon]="icons.words" [size]="18" class="shrink-0 text-brand-text"></svg>
+                {{ i18n.t('practice.result.learned.words', { n: learned().words }) }}
+              </li>
+            }
+            @if (learned().grammar > 0) {
+              <li class="flex items-center gap-2">
+                <svg [lucideIcon]="icons.grammar" [size]="18" class="shrink-0 text-brand-text"></svg>
+                {{ i18n.t('practice.result.learned.grammar', { n: learned().grammar }) }}
+              </li>
+            }
+            @if (learned().dialogueLines > 0) {
+              <li class="flex items-center gap-2">
+                <svg [lucideIcon]="icons.dialogue" [size]="18" class="shrink-0 text-brand-text"></svg>
+                {{ i18n.t('practice.result.learned.dialogue', { n: learned().dialogueLines }) }}
+              </li>
+            }
+            @if (learned().chars > 0) {
+              <li class="flex items-center gap-2">
+                <svg [lucideIcon]="icons.writing" [size]="18" class="shrink-0 text-brand-text"></svg>
+                {{ i18n.t('practice.result.learned.chars', { n: learned().chars }) }}
+              </li>
+            }
+          </ul>
+        </section>
+
+        <section class="rounded-xl border border-line bg-surface p-4">
+          <h2 class="mb-3 font-semibold text-fg">{{ i18n.t('practice.result.title') }}</h2>
+          <p class="text-2xl font-semibold tabular-nums text-fg">{{ s.correct }}/{{ s.total }}</p>
+          @if (s.wrongGroups.length > 0) {
+            <div class="mt-3">
+              <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-fg-subtle">
+                {{ i18n.t('practice.result.reviewNeeded') }}
+              </p>
+              <ul class="space-y-1.5 text-sm text-fg-muted">
+                @for (group of s.wrongGroups; track group.skill) {
+                  <li class="flex items-center gap-2">
+                    <svg [lucideIcon]="group.icon" [size]="16" class="shrink-0"></svg>
+                    {{ i18n.t('practice.result.wrongItem', { n: group.count, skill: i18n.t(group.label) }) }}
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </section>
+      </div>
 
       @if (s.wrong.length > 0) {
         <section>
@@ -36,8 +104,18 @@
       }
 
       <div class="flex flex-wrap gap-3">
-        <button appButton type="button" (click)="retry()">{{ i18n.t('practice.retry') }}</button>
-        <a appButton variant="secondary" [routerLink]="['/learn', lessonId]">{{ i18n.t('practice.backToLesson') }}</a>
+        <button appButton variant="secondary" type="button" (click)="retry()">
+          <svg lucideRotateCcw [size]="16"></svg>
+          {{ i18n.t('practice.retry') }}
+        </button>
+        @if (nextLessonId(); as nextId) {
+          <a appButton [routerLink]="['/learn', nextId]">
+            {{ i18n.t('practice.result.nextLesson') }}
+            <svg lucideChevronRight [size]="18"></svg>
+          </a>
+        } @else {
+          <a appButton [routerLink]="['/learn', lessonId]">{{ i18n.t('practice.backToLesson') }}</a>
+        }
       </div>
     </div>
   } @else {

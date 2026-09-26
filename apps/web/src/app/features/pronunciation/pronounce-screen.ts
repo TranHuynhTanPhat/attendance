@@ -40,12 +40,18 @@ import { contentErrorMessage } from '../learn/shared/lesson-screen';
 import { CalibrationPanel } from './calibration-panel';
 import { RecordButton } from './record-button';
 import { ToneContourChart } from './tone-contour-chart';
+import { TONE_REFERENCE } from './tone-reference';
+import { ToneReferenceCardView } from './tone-reference-card';
 import { WaveCompare } from './wave-compare';
 
 /** v1 chỉ chấm từ 1–2 âm tiết: tách âm tiết bằng đoạn hữu thanh kém tin cậy hơn nhiều với cụm dài. */
 const MAX_SYLLABLES = 2;
 const MAX_RECORD_MS = 6000;
 const WAVE_BUCKETS = 32;
+
+/** `tones`: ôn nhanh 4 thanh điệu (dữ liệu chung, không phụ thuộc bài) trước khi vào `practice` — luyện
+ * nói với từ vựng thật của bài (giữ nguyên toàn bộ luồng chấm điểm cũ). */
+type Stage = 'tones' | 'practice';
 
 type Verdict = 'good' | 'close' | 'wrong' | 'neutral';
 
@@ -115,6 +121,7 @@ const VERDICT_CLASS: Record<Verdict, string> = {
     ProgressBar,
     RecordButton,
     ToneContourChart,
+    ToneReferenceCardView,
     WaveCompare,
     CalibrationPanel,
     LucideChevronRight,
@@ -146,6 +153,14 @@ export class PronounceScreen {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly words = signal<Word[]>([]);
+
+  // --- Thanh điệu: ôn nhanh trước khi vào luyện nói (bỏ qua được) ---
+  protected readonly toneReference = TONE_REFERENCE;
+  protected readonly stage = signal<Stage>('tones');
+  protected readonly toneIndex = signal(0);
+  protected readonly currentTone = computed(() => this.toneReference[this.toneIndex()] ?? null);
+  protected readonly isLastTone = computed(() => this.toneIndex() >= this.toneReference.length - 1);
+
   protected readonly index = signal(0);
   protected readonly playing = signal(false);
   /** Id các từ đã được chấm ít nhất một lần (để biết có nên đánh dấu hoàn thành). */
@@ -239,6 +254,14 @@ export class PronounceScreen {
     inject(DestroyRef).onDestroy(() => this.stopPlayback());
 
     effect(() => {
+      if (this.stage() === 'tones') {
+        const toneTotal = this.toneReference.length;
+        this.chrome.progress.set((this.toneIndex() + 1) / toneTotal);
+        this.chrome.trailing.set(
+          this.i18n.t('pron.toneOf', { n: this.toneIndex() + 1, total: toneTotal }),
+        );
+        return;
+      }
       const total = this.words().length;
       const hasResult = this.view() !== null;
       this.chrome.progress.set(total === 0 ? 0 : (this.index() + (hasResult ? 1 : 0)) / total);
@@ -286,6 +309,20 @@ export class PronounceScreen {
           this.loading.set(false);
         },
       });
+  }
+
+  protected nextTone(): void {
+    if (!this.isLastTone()) {
+      this.toneIndex.update((i) => i + 1);
+      return;
+    }
+    this.audio.stop();
+    this.stage.set('practice');
+  }
+
+  protected skipTones(): void {
+    this.audio.stop();
+    this.stage.set('practice');
   }
 
   protected async toggleRecord(): Promise<void> {

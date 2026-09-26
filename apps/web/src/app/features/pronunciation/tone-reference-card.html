@@ -1,0 +1,21 @@
+<app-card padding="lg">
+  <div class="text-center">
+    <p class="text-sm font-semibold uppercase tracking-wide" [class]="toneColorClass()">
+      {{ i18n.t('pron.tones.label', { n: card().tone }) }}
+    </p>
+    <app-hanzi [text]="card().hanzi" size="2xl" class="mt-1 block text-fg" />
+    <p class="mt-1 text-xl"><app-tone-pinyin [pinyin]="card().pinyin" /></p>
+    <p class="text-sm text-fg-muted">{{ i18n.loc(card().meaning) }}</p>
+    <div class="mt-3 flex items-center justify-center gap-2">
+      <app-audio-button [ref]="audio()" [audioKey]="'tone-ref:' + card().tone" [subject]="card().hanzi" />
+    </div>
+  </div>
+
+  <p class="mt-4 text-center text-fg">{{ i18n.loc(card().description) }}</p>
+
+  <div class="mt-4 flex items-center justify-center gap-2 border-t border-line pt-4">
+    <app-hanzi [text]="card().example.hanzi" size="sm" class="text-fg" />
+    <span class="text-sm text-fg-muted"><app-tone-pinyin [pinyin]="card().example.pinyin" /></span>
+    <app-audio-button [ref]="exampleAudio()" [audioKey]="'tone-ref-ex:' + card().tone" size="sm" [subject]="card().example.hanzi" />
+  </div>
+</app-card>

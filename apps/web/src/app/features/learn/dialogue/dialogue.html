@@ -12,6 +12,9 @@
 
   @if (lesson(); as l) {
     @if (!loading() && !error() && block(); as b) {
+      @if (stage() === 'roleplay') {
+        <app-role-play [lines]="b.lines" [speakers]="b.speakers" (back)="backFromRolePlay()" />
+      } @else {
       <div>
         <p class="mb-2 text-sm text-fg-muted">{{ i18n.t('dialogue.hint') }}</p>
         <div class="flex flex-wrap gap-2" role="group" [attr.aria-label]="i18n.t('dialogue.toggles')">
@@ -98,6 +101,13 @@
             }
           </button>
 
+          @if (canRolePlay()) {
+            <button appButton variant="secondary" type="button" (click)="startRolePlay()">
+              <svg lucideMic [size]="18"></svg>
+              {{ i18n.t('dialogue.roleplay.start') }}
+            </button>
+          }
+
           <app-segmented
             [options]="speedOptions"
             [value]="speed()"
@@ -124,6 +134,7 @@
       </div>
 
       <app-block-footer [lesson]="l" [block]="b" />
+      }
     }
   }
 </div>

@@ -1,0 +1,96 @@
+@if (stage() === 'pick') {
+  <div class="mx-auto max-w-md space-y-4 text-center">
+    <p class="font-medium text-fg">{{ i18n.t('dialogue.roleplay.pickRole') }}</p>
+    <div class="flex flex-col gap-3">
+      @for (speaker of speakers(); track speaker.id) {
+        <button appButton variant="secondary" type="button" size="lg" (click)="pickRole(speaker.id)">
+          <span aria-hidden="true">{{ speaker.avatar }}</span>
+          {{ i18n.t('dialogue.roleplay.playAs', { name: speaker.name }) }}
+        </button>
+      }
+    </div>
+    <button appButton variant="ghost" type="button" (click)="exit()">
+      <svg lucideX [size]="16"></svg>
+      {{ i18n.t('dialogue.roleplay.exit') }}
+    </button>
+  </div>
+} @else if (stage() === 'lines') {
+  <div class="mx-auto max-w-md space-y-5">
+    <div class="flex items-center justify-between gap-3">
+      <p class="text-sm font-medium text-fg-muted">{{ i18n.t('dialogue.roleplay.title') }}</p>
+      <span class="text-sm tabular-nums text-fg-muted">{{ lineIndex() + 1 }}/{{ lines().length }}</span>
+    </div>
+    <app-progress-bar [value]="progressPercent()" [label]="i18n.t('dialogue.roleplay.title')" />
+
+    @if (currentLine(); as line) {
+      @if (!isYourLine()) {
+        <app-card padding="lg">
+          <p class="text-sm font-medium text-fg-muted">{{ currentSpeaker()?.name }}</p>
+          <app-hanzi [text]="line.hanzi" size="xl" class="mt-2 block text-fg" />
+          <p class="mt-1 text-lg"><app-tone-pinyin [pinyin]="line.pinyin" /></p>
+          <p class="mt-1 text-sm text-fg-muted">{{ i18n.loc(line.meaning) }}</p>
+          <div class="mt-3 flex justify-center">
+            <app-audio-button [ref]="line.audio" [audioKey]="lineKey(lineIndex())" [subject]="line.hanzi" />
+          </div>
+        </app-card>
+
+        <button appButton type="button" size="lg" [block]="true" (click)="nextLine()">
+          {{ isLastLine() ? i18n.t('dialogue.roleplay.finish') : i18n.t('common.next') }}
+          <svg lucideChevronRight [size]="18"></svg>
+        </button>
+      } @else {
+        <app-card padding="lg">
+          <p class="text-sm font-medium text-fg-muted">{{ i18n.t('dialogue.roleplay.yourTurn') }}</p>
+          <app-hanzi [text]="line.hanzi" size="xl" class="mt-2 block text-fg" />
+          <p class="mt-1 text-lg"><app-tone-pinyin [pinyin]="line.pinyin" /></p>
+        </app-card>
+
+        <div class="flex flex-col items-center gap-3">
+          <app-record-button
+            [state]="recorder.state()"
+            [levels]="recorder.recent()"
+            [disabled]="micBlocked()"
+            (pressed)="toggleRecord()"
+          />
+
+          @if (overall(); as score) {
+            <div class="w-full max-w-xs">
+              <app-progress-bar [value]="score" [tone]="overallTone()" [label]="i18n.t('pron.overall')" />
+              <p class="mt-1 text-center text-sm tabular-nums text-fg-muted">{{ score }}/100</p>
+            </div>
+          } @else if (analysisUnreliable()) {
+            <p class="text-center text-sm text-fg-muted">{{ i18n.t('dialogue.roleplay.noScore') }}</p>
+          }
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          @if (recorder.recording()) {
+            <button appButton variant="secondary" type="button" (click)="retryLine()">
+              <svg lucideRotateCcw [size]="16"></svg>
+              {{ i18n.t('pron.retry') }}
+            </button>
+          }
+          <button appButton type="button" (click)="nextLine()">
+            {{ isLastLine() ? i18n.t('dialogue.roleplay.finish') : i18n.t('common.next') }}
+            <svg lucideChevronRight [size]="18"></svg>
+          </button>
+        </div>
+      }
+    }
+
+    <p class="text-center text-xs text-fg-subtle">{{ i18n.t('pron.disclaimer') }}</p>
+  </div>
+} @else {
+  <div class="mx-auto max-w-md space-y-4 rounded-xl border border-line bg-surface p-6 text-center">
+    <p class="text-lg font-semibold text-fg">{{ i18n.t('dialogue.roleplay.done') }}</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <button appButton variant="secondary" type="button" (click)="restart()">
+        <svg lucideRotateCcw [size]="16"></svg>
+        {{ i18n.t('dialogue.roleplay.again') }}
+      </button>
+      <button appButton type="button" (click)="exit()">
+        {{ i18n.t('dialogue.roleplay.back') }}
+      </button>
+    </div>
+  </div>
+}

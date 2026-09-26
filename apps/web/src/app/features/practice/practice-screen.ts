@@ -1,20 +1,64 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import {
+  LucideBookText,
+  LucideChevronRight,
+  LucideDynamicIcon,
+  LucideHeadphones,
+  LucideLightbulb,
+  LucideMessageCircle,
+  LucideMic,
+  LucidePenLine,
+  LucideRotateCcw,
+  type LucideIcon,
+} from '@lucide/angular';
 import { ContentService } from '../../core/content/content.service';
+import { I18nKey } from '../../core/i18n/dict.vi';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { FocusChrome } from '../../core/layout/focus-chrome';
 import { exercisePrompt } from '../../core/learning/exercise-text';
 import { ProgressStore } from '../../core/learning/progress.store';
 import { Lesson } from '../../core/models/learning/content.model';
+import { ExerciseSkill } from '../../core/models/learning/exercise.model';
 import { Button } from '../../shared/ui/button/button';
 import { StateBlock } from '../../shared/ui/state-block/state-block';
 import { contentErrorMessage } from '../learn/shared/lesson-screen';
 import { ExercisePlayer, PlayerOutcome } from './exercise-player';
 
-/** Bài tập tổng hợp của một bài: chạy bộ phát bài tập rồi tổng kết + xem lại câu sai. */
+const SKILL_ICON: Record<ExerciseSkill, LucideIcon> = {
+  reading: LucideBookText,
+  listening: LucideHeadphones,
+  writing: LucidePenLine,
+  speaking: LucideMic,
+  grammar: LucideLightbulb,
+};
+const SKILL_LABEL: Record<ExerciseSkill, I18nKey> = {
+  reading: 'ex.skill.reading',
+  listening: 'ex.skill.listening',
+  writing: 'ex.skill.writing',
+  speaking: 'ex.skill.speaking',
+  grammar: 'ex.skill.grammar',
+};
+
+interface WrongGroup {
+  skill: ExerciseSkill;
+  icon: LucideIcon;
+  label: I18nKey;
+  count: number;
+}
+
+/** Bài tập tổng hợp của một bài: chạy bộ phát bài tập rồi tổng kết (điểm, đã học được gì, cần ôn lại gì). */
 @Component({
   selector: 'app-practice-screen',
-  imports: [ExercisePlayer, StateBlock, Button, RouterLink],
+  imports: [
+    ExercisePlayer,
+    StateBlock,
+    Button,
+    RouterLink,
+    LucideDynamicIcon,
+    LucideRotateCcw,
+    LucideChevronRight,
+  ],
   templateUrl: './practice-screen.html',
 })
 export class PracticeScreen {
@@ -30,12 +74,29 @@ export class PracticeScreen {
   protected readonly outcome = signal<PlayerOutcome | null>(null);
   /** Tăng mỗi lần làm lại để tạo mới bộ phát bài tập. */
   protected readonly attempt = signal(0);
+  /** Bài kế tiếp theo `order` trong cùng cấp (hoặc bài đầu cấp sau); null nếu đã là bài cuối cùng. */
+  protected readonly nextLessonId = signal<string | null>(null);
 
   protected readonly block = computed(() => {
     const block = this.lesson()?.blocks.find((b) => b.type === 'exercises');
     return block?.type === 'exercises' ? block : null;
   });
   protected readonly attempts = computed(() => [this.attempt()]);
+
+  /** Những gì bài này đã dạy, đếm thẳng từ các block — không cần tải thêm dữ liệu. */
+  protected readonly learned = computed(() => {
+    const lesson = this.lesson();
+    const words = lesson?.blocks.find((b) => b.type === 'vocabulary');
+    const grammar = lesson?.blocks.find((b) => b.type === 'grammar');
+    const dialogue = lesson?.blocks.find((b) => b.type === 'dialogue');
+    const writing = lesson?.blocks.find((b) => b.type === 'writing');
+    return {
+      words: words?.type === 'vocabulary' ? words.wordIds.length : 0,
+      grammar: grammar?.type === 'grammar' ? grammar.points.length : 0,
+      dialogueLines: dialogue?.type === 'dialogue' ? dialogue.lines.length : 0,
+      chars: writing?.type === 'writing' ? writing.chars.length : 0,
+    };
+  });
 
   protected readonly summary = computed(() => {
     const outcome = this.outcome();
@@ -49,13 +110,32 @@ export class PracticeScreen {
         prompt: exercisePrompt(exercise),
       }))
       .filter((row) => !row.result.correct);
+
+    const bySkill = new Map<ExerciseSkill, number>();
+    for (const row of wrong)
+      bySkill.set(row.exercise.skill, (bySkill.get(row.exercise.skill) ?? 0) + 1);
+    const wrongGroups: WrongGroup[] = [...bySkill.entries()].map(([skill, count]) => ({
+      skill,
+      count,
+      icon: SKILL_ICON[skill],
+      label: SKILL_LABEL[skill],
+    }));
+
     return {
       correct,
       total,
       percent: total === 0 ? 0 : Math.round((correct / total) * 100),
       wrong,
+      wrongGroups,
     };
   });
+
+  protected readonly icons: Record<'words' | 'grammar' | 'dialogue' | 'writing', LucideIcon> = {
+    words: LucideBookText,
+    grammar: LucideLightbulb,
+    dialogue: LucideMessageCircle,
+    writing: LucidePenLine,
+  };
 
   constructor() {
     this.chrome.configure({ closeTo: `/learn/${this.lessonId}` });
@@ -90,10 +170,37 @@ export class PracticeScreen {
     this.chrome.progress.set(1);
     this.chrome.trailing.set('');
     this.outcome.set(outcome);
+    const lesson = this.lesson();
+    if (lesson) this.loadNextLessonId(lesson);
   }
 
   protected retry(): void {
     this.outcome.set(null);
     this.attempt.update((n) => n + 1);
+  }
+
+  /** Bài kế tiếp theo `order`: cùng cấp trước, hết cấp thì bài đầu của cấp kế (theo `band` tăng dần). */
+  private loadNextLessonId(lesson: Lesson): void {
+    this.content.levels().subscribe((levels) => {
+      const sorted = [...levels].sort((a, b) => a.band - b.band);
+      const levelIndex = sorted.findIndex((lv) => lv.band === lesson.band);
+      if (levelIndex < 0) return;
+
+      const lessons = [...sorted[levelIndex].lessons].sort((a, b) => a.order - b.order);
+      const lessonIndex = lessons.findIndex((l) => l.id === lesson.id);
+      if (lessonIndex >= 0 && lessonIndex < lessons.length - 1) {
+        this.nextLessonId.set(lessons[lessonIndex + 1].id);
+        return;
+      }
+
+      for (let i = levelIndex + 1; i < sorted.length; i++) {
+        const first = [...sorted[i].lessons].sort((a, b) => a.order - b.order)[0];
+        if (first) {
+          this.nextLessonId.set(first.id);
+          return;
+        }
+      }
+      this.nextLessonId.set(null);
+    });
   }
 }

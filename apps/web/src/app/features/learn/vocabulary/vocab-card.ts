@@ -26,7 +26,8 @@ const POS_KEY: Record<PartOfSpeech, I18nKey> = {
 
 /**
  * Thẻ từ vựng. Nghĩa (và bản dịch câu ví dụ) ẨN mặc định để người học tự kiểm tra trí nhớ trước khi xem
- * đáp án. Khu "Bộ thủ + nét viết" mở rộng ngay trong thẻ, animation nạp lười.
+ * đáp án — trừ khi `hideToggle` bật (màn Học, xem `nghĩa` ngay, không cần bấm). Khu "Bộ thủ + nét viết"
+ * mở rộng ngay trong thẻ, animation nạp lười.
  */
 @Component({
   selector: 'app-vocab-card',
@@ -51,6 +52,8 @@ export class VocabCard {
   readonly word = input.required<Word>();
   /** Nghĩa đang hiện? Do màn cha quản lý để nút "Hiện/Ẩn tất cả" điều khiển được mọi thẻ. */
   readonly revealed = input(false);
+  /** true: ẩn nút hiện/ẩn nghĩa (màn Học — nghĩa luôn hiện, xem `revealed`). */
+  readonly hideToggle = input(false);
   readonly toggleMeaning = output<void>();
 
   protected readonly expanded = signal(false);

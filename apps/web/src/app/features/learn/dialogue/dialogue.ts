@@ -1,6 +1,6 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { TrackList } from '../../../shared/ui/learning/track-list';
-import { LucidePause, LucidePlay } from '@lucide/angular';
+import { LucideMic, LucidePause, LucidePlay } from '@lucide/angular';
 import { AudioService } from '../../../core/audio/audio.service';
 import {
   DIALOGUE_SPEEDS,
@@ -16,11 +16,15 @@ import { ToggleChip } from '../../../shared/ui/toggle-chip/toggle-chip';
 import { BlockFooter } from '../shared/block-footer';
 import { LessonHeader } from '../shared/lesson-header';
 import { LessonScreen } from '../shared/lesson-screen';
+import { RolePlay } from './role-play';
+
+type Stage = 'listen' | 'roleplay';
 
 /**
  * Màn Hội thoại: bong bóng chat trái/phải, 3 công tắc độc lập (Hán / pinyin / nghĩa) để một hội thoại
  * phục vụ cả luyện nghe, luyện đọc và tra nghĩa. Bấm câu → phát + highlight; có "phát tất cả",
- * tốc độ 0.75×/1×/1.25× (được nhớ trong cài đặt) và thanh tua theo chỉ số câu.
+ * tốc độ 0.75×/1×/1.25× (được nhớ trong cài đặt) và thanh tua theo chỉ số câu. Nút "🎤 Luyện nói theo
+ * vai" chuyển sang `RolePlay` — hoạt động THÊM (không chặn hoàn thành khối, giống Luyện phát âm).
  */
 @Component({
   selector: 'app-dialogue',
@@ -34,8 +38,10 @@ import { LessonScreen } from '../shared/lesson-screen';
     ToggleChip,
     Segmented,
     Button,
+    RolePlay,
     LucidePlay,
     LucidePause,
+    LucideMic,
   ],
   templateUrl: './dialogue.html',
 })
@@ -45,11 +51,13 @@ export class Dialogue extends LessonScreen<'dialogue'> {
   private readonly audio = inject(AudioService);
   private readonly learner = inject(LearnerSettingsStore);
 
+  protected readonly stage = signal<Stage>('listen');
   protected readonly toggles = this.learner.dialogue;
   protected readonly block = computed(() => this.blockOf(this.lesson()));
   protected readonly speakers = computed(
     () => new Map((this.block()?.speakers ?? []).map((s) => [s.id, s])),
   );
+  protected readonly canRolePlay = computed(() => (this.block()?.speakers.length ?? 0) >= 2);
 
   protected readonly speed = this.learner.dialogueSpeed;
   protected readonly speedOptions: SegmentedOption<number>[] = DIALOGUE_SPEEDS.map((s) => ({
@@ -113,6 +121,16 @@ export class Dialogue extends LessonScreen<'dialogue'> {
 
   protected override onLoaded(): void {
     this.activeLine.set(-1);
+    this.stage.set('listen');
+  }
+
+  protected startRolePlay(): void {
+    this.stopAll();
+    this.stage.set('roleplay');
+  }
+
+  protected backFromRolePlay(): void {
+    this.stage.set('listen');
   }
 
   private startFrom(index: number): void {
