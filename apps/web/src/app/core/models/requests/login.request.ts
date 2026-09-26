@@ -1,4 +1,1 @@
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
+export type { LoginRequest } from '@attendx/shared-types';

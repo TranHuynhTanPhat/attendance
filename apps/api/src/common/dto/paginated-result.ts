@@ -1,6 +1,1 @@
-export interface PaginatedResult<T> {
-  items: T[];
-  total: number;
-  page: number;
-  limit: number;
-}
+export type { Paginated as PaginatedResult } from '@attendx/shared-types';

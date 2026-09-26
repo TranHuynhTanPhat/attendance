@@ -1,3 +1,1 @@
-export interface ForgotPasswordRequest {
-  email: string;
-}
+export type { ForgotPasswordRequest } from '@attendx/shared-types';

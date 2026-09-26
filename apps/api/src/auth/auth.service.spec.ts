@@ -169,14 +169,14 @@ describe('AuthService', () => {
       const after = Date.now();
 
       expect(usersService.setResetToken).toHaveBeenCalledTimes(1);
-      const [userId, tokenHash, expiresAt] =
-        usersService.setResetToken.mock.calls[0];
+      const [userId, tokenHash, expiresAt] = usersService.setResetToken.mock
+        .calls[0] as [string, string, Date];
       expect(userId).toBe(mockUser.id);
       expect(tokenHash).toEqual(expect.any(String));
       expect(tokenHash).toHaveLength(64); // sha256 hex digest
       expect(expiresAt).toBeInstanceOf(Date);
       // TTL phải xấp xỉ 30 phút
-      const ttlMs = (expiresAt as Date).getTime() - before;
+      const ttlMs = expiresAt.getTime() - before;
       expect(ttlMs).toBeGreaterThan(29 * 60 * 1000);
       expect(ttlMs).toBeLessThanOrEqual(30 * 60 * 1000 + (after - before));
 

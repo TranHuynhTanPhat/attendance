@@ -22,6 +22,8 @@ bun run dev:web          # chỉ frontend
 bun run build            # build cả hai, có cache của turbo
 bun run test             # test cả hai
 bun run lint             # lint api và web (cả hai đều có script `lint` chạy `--fix` → SỬA FILE THẬT)
+bun run lint:check       # như `lint` nhưng KHÔNG sửa file — dùng cho CI và trước khi commit
+bun run typecheck        # tsc --noEmit (api, gồm cả spec — nơi `contract.spec.ts` kiểm hợp đồng với shared-types); shared-types tự build trước
 bun run clean            # xoá dist/.turbo/node_modules
 ```
 
@@ -31,11 +33,14 @@ Chạy lệnh cho riêng một app: `bunx turbo run <task> --filter=attendance-w
 
 ```
 attendance/
-├── package.json          # workspaces ["apps/*"], scripts turbo, trustedDependencies
-├── turbo.json            # định nghĩa task build/dev/test/lint/format/clean
+├── package.json          # workspaces ["apps/*", "packages/*"], scripts turbo, trustedDependencies
+├── turbo.json            # định nghĩa task build/dev/test/lint/lint:check/typecheck/format/clean
+├── .gitlab-ci.yml        # CI: lint:check + typecheck + test + build qua turbo
 ├── bun.lock              # lockfile DUY NHẤT của cả repo
 ├── .nvmrc                # 20.19.5
 ├── .gitignore
+├── packages/
+│   └── shared-types/     # @attendx/shared-types — kiểu dùng chung API ↔ Web (chỉ kiểu, build ra dist/*.d.ts)
 └── apps/
     ├── api/              # NestJS — có .claude/CLAUDE.md riêng
     └── web/              # Angular — có .claude/CLAUDE.md riêng
@@ -47,14 +52,17 @@ Task định nghĩa trong [turbo.json](turbo.json):
 
 | Task | Cache | Ghi chú |
 |---|---|---|
-| `build` | có, `outputs: dist/**` | `dependsOn: ["^build"]` — sẵn sàng cho package dùng chung sau này |
+| `build` | có, `outputs: dist/**` | `dependsOn: ["^build"]` — `shared-types` build trước mọi app |
 | `dev` | không | `persistent: true` |
 | `start` | không | `dependsOn: ["build"]`, persistent |
 | `test` | có | không khai báo outputs (test không sinh artifact) |
 | `test:cov` | có, `outputs: coverage/**` | |
-| `lint` / `format` / `clean` | | |
+| `lint:check` / `typecheck` | có | `dependsOn: ["^build"]` (cần `dist/*.d.ts` của shared-types) |
+| `lint` / `format` / `clean` | | `lint` `dependsOn: ["^build"]`; `lint` chạy `--fix` nên **không dùng cho CI** |
 
-Hai app **chưa phụ thuộc nhau** nên `^build` hiện chưa kích hoạt gì; nó có sẵn để khi tách package dùng chung (ví dụ `packages/shared-types` chứa model dùng chung giữa API và Web) thì thứ tự build tự đúng.
+`dev`, `test`, `test:cov` cũng `dependsOn: ["^build"]` vì mọi app import kiểu từ `@attendx/shared-types` qua `dist/`. Chạy lệnh trực tiếp trong một app (`cd apps/web && bun run dev`) mà chưa build package chung thì lỗi "Cannot find module '@attendx/shared-types'" — chạy `bun run build --filter=@attendx/shared-types` (hoặc `cd packages/shared-types && bun run build`) trước.
+
+Hai app **không phụ thuộc nhau** nhưng cùng phụ thuộc `packages/shared-types` (xem mục riêng ở dưới), nên `^build` có việc thật để làm.
 
 Turbo cache nằm ở `.turbo/`. Build lần hai không đổi code sẽ ra `>>> FULL TURBO`.
 
@@ -86,7 +94,7 @@ git subtree push --prefix=apps/api git@gitlab.com:tranhuynhtanphat/attendance-ap
 git subtree push --prefix=apps/web git@gitlab.com:tranhuynhtanphat/attendance-fe.git main
 ```
 
-Repo monorepo **chưa có remote** — cần tạo repo GitLab mới rồi `git remote add origin <url>`.
+Remote `origin` = `git@gitlab.com:tranhuynhtanphat/attendance.git`; CI ở [.gitlab-ci.yml](.gitlab-ci.yml).
 
 ## Lộ trình tính năng mới — 6 tính năng, đã triển khai 2026-07-30
 
@@ -133,7 +141,7 @@ bun run migration:revert                                # rollback migration g�
 
 - **Backend**: 10 module NestJS (9 feature + Mail), **56 endpoint** nghiệp vụ, **16 bảng** (14 entity + 2 bảng nối `class_students`, `exam_topics`), **7 migration**, 2 cron (quét vắng mặt mỗi 5 phút, dọn token quên mật khẩu 3h sáng). Quan hệ, luật xoá, bảng endpoint và quy ước chống đua: `apps/api/.claude/CLAUDE.md`; sơ đồ ERD dựng từ schema thật: `apps/api/ERD.md`.
 - **Frontend**: hai khu — học tiếng Trung (nội dung tĩnh; tiến độ ở máy **và đồng bộ lên tài khoản** qua `/learning/state`) và lớp học/quản trị (gọi API). Use case theo tác nhân: `apps/web/.claude/CLAUDE.md` § "Use case theo tác nhân".
-- **Số liệu kiểm chứng**: API 127 unit test / 11 suite; web 519 test / 57 file, `eslint "src/**/*.{ts,html}"` = 0 lỗi, initial bundle 402,20 kB. Kiểm tra trên API + Postgres thật: 43 (vá toàn vẹn) + 71 (đợt 2) + 22 (đồng bộ) + script đua chấm điểm 80 request song song; Chromium thật: 71 (luồng admin) + 12 (thi thử offline) + 6 (hiệu chỉnh phát âm) + 25 (đồng bộ hai máy); axe-core tương phản 0 vi phạm ở cả hai giao diện.
+- **Số liệu kiểm chứng**: API 129 unit test / 12 suite (2 test mới là `contract.spec.ts`, đối chiếu 2026-09-26); web 519 test / 57 file, `eslint "src/**/*.{ts,html}"` = 0 lỗi, initial bundle 402,20 kB. Kiểm tra trên API + Postgres thật: 43 (vá toàn vẹn) + 71 (đợt 2) + 22 (đồng bộ) + script đua chấm điểm 80 request song song; Chromium thật: 71 (luồng admin) + 12 (thi thử offline) + 6 (hiệu chỉnh phát âm) + 25 (đồng bộ hai máy); axe-core tương phản 0 vi phạm ở cả hai giao diện.
 - **Bẫy ở mức dữ liệu (đã xác minh)**: schema vẫn `CASCADE` — xoá `topics` xoá luôn `schedules` + `points` gắn với nó, xoá `classes` xoá luôn `schedules` + `exams` (và bài nộp); **API chặn bằng 409 kèm `dependents` trừ khi `?force=true`**. UNIQUE đã có cho `(user_id, schedule_id)` ở `attendances` và `(exam_id, student_id, attempt_number)` ở `exam_submissions`; **`points` vẫn không có UNIQUE** (một dòng điểm mỗi (học sinh, đề, topic) chỉ được giữ bằng advisory lock trong `syncBestPoints`). `documents.topic` là chuỗi tự do (không FK); `schedules.class_id` nullable (buổi học cũ).
 - **Đã sửa cho khớp mã**: `Document.id` là uuid; đủ 7 migration; `apps/api/ERD.md` viết lại 2026-09-19; `exams-admin` đã có sửa đề; địa chỉ API production là `attendance-rzaq.onrender.com` (theo `environment.ts`), `attendance-api-mauve.vercel.app` ở tài liệu cũ là địa chỉ đã bỏ.
 
@@ -168,12 +176,22 @@ Chốt cùng người dùng: làm cả bốn nhóm; điểm khi làm lại đề
 4. Render tự chạy 3 migration khi khởi động; sau đó `SELECT name FROM migrations ORDER BY id` phải đủ 7 dòng.
 5. Việc cần con người: giáo viên rà nội dung HSK 1 (bảng CSV), rà pháp lý Arphic, thu mẫu giọng để hiệu chỉnh phát âm, thử iOS/thiết bị thật, âm thanh thật, tên và biểu tượng PWA thật.
 
+## Kiểu dùng chung — `packages/shared-types` (2026-09-26)
+
+`@attendx/shared-types` là hợp đồng kiểu giữa API và Web: model response (`User`, `Exam`, `Schedule`…), request (`CreateExamRequest`…), `Paginated<T>`, và helper `Serialized<T>` (Date → string). Cả hai app khai báo `"@attendx/shared-types": "workspace:*"`.
+
+- **Chỉ có kiểu, không có mã chạy** (mọi thứ `export type`). Package build bằng `tsc` ra `dist/*.d.ts` chứ **không** trỏ thẳng vào `src/*.ts`: API là CommonJS build bằng `tsc`, nếu resolve vào source `.ts` ngoài `rootDir` thì `nest build` kéo file đó vào chương trình và đổi cấu trúc `dist/`. Hệ quả: sửa kiểu xong phải build lại package (turbo `^build` tự làm; `bun run dev` ở gốc còn chạy `tsc --watch` cho package). Hằng số/hàm cần lúc chạy (nhãn, `MAX_IMPORT_QUESTIONS`…) **không** đặt ở đây.
+- **Web** giữ nguyên đường import cũ: `core/models/**` chỉ re-export từ package (kèm hằng số riêng của web). Thêm/đổi kiểu → sửa ở `packages/shared-types/src/{models,requests}.ts`.
+- **API kiểm hợp đồng bằng `apps/api/src/contract.spec.ts`** — entity (qua `Serialized<>`) phải gán được cho kiểu chung, và mỗi `XxxRequest` phải có **cùng tập key** với `XxxDto` (API bật `forbidNonWhitelisted`). **Spec này chỉ đỏ khi chạy `bun run typecheck`** (jest `isolatedModules` không kiểm kiểu; `nest build` loại spec) — CI chạy nó. Thêm DTO/entity mới có đối ứng trong package thì thêm một dòng vào spec.
+- **Lệch thật mà spec đã lộ ra khi dựng (đã sửa kiểu chung theo API)**: `User.phone` là `string | null` (web khai `string | undefined`); `answers[].question` là entity thô **không có `options`** (chỉ `GET /exams/:id` ghép `options` vào `questions[]`) — web từng khai là có.
+- Chưa chuyển: `core/models/learning/*` (không có đối ứng ở API — học tiếng Trung là dữ liệu tĩnh + JSON đồng bộ), `PutLearningStateDto`, các `*QueryDto`, `UploadDocumentDto` (upload Cloudinary), `PaginationParams`-dạng query.
+
 ## Vấn đề đã biết
 
-1. **`bun run lint` (api) — 7 lỗi + 2 cảnh báo có sẵn từ trước** (đối chiếu 2026-09-19), đều ở file không bị đụng tới trong đợt hoàn thiện: `auth.service.spec.ts`, `current-user.decorator.ts`, `roles.guard.ts` (`no-unsafe-*`), `user.entity.ts` (import thừa), cảnh báo floating-promise `main.ts:85`. Script chạy `--fix` nên **sửa file thật**. Chi tiết ở `apps/api/.claude/CLAUDE.md` nợ #17.
+1. ~~`bun run lint` (api) còn 7 lỗi + 2 cảnh báo~~ — **đã sạch (2026-09-26)**: `eslint` = 0 lỗi, 0 cảnh báo (kiểu hoá `request` ở `current-user.decorator.ts`/`roles.guard.ts`, `Error` thật cho `reject` ở `cloudinary.service.ts`, bỏ import thừa, `void bootstrap()`, prettier `postgres-options.ts`). Script `lint` vẫn chạy `--fix`; CI dùng `lint:check`.
 2. **`apps/web` lint sạch (0 lỗi)**: script `lint` giờ là `eslint "src/**/*.{ts,html}" --fix` — quét cả template nên lỗi a11y `label-has-associated-control` không tái phát. (Các ghi chú cũ "≈ 49 lỗi label" và "1 lỗi `Router` thừa" đã lỗi thời; số thật từng là 41 lỗi ở 11 template + 1 lỗi TS, đã sửa hết.)
 3. **`apps/api/.env` không nằm trong git** (bị `.gitignore`), đã được copy tay từ repo cũ sang khi gộp. Máy khác clone về phải tự tạo từ `apps/api/.env.example`.
-4. Chưa có `packages/` dùng chung. Model của API và interface của Web đang định nghĩa trùng nhau hai nơi (đợt này thêm nhiều DTO/model mới nên độ trùng lặp tăng) — ứng viên tốt nhất để tách thành `packages/shared-types` khi hợp đồng API đã ổn định.
-5. Chưa cấu hình remote cache của Turborepo (đang `Remote caching disabled`), chưa có CI. Kịch bản kiểm tra trình duyệt thật/API thật của đợt hoàn thiện nằm ở scratchpad của phiên làm việc, **chưa nằm trong repo**.
+4. ~~Chưa có `packages/` dùng chung~~ — **đã có `packages/shared-types` (2026-09-26)**, xem mục "Kiểu dùng chung" bên dưới. Còn thiếu: kiểu của `learning`/`content` phía web (`core/models/learning/*`) chưa chuyển sang (không có đối ứng ở API), và đối chiếu response chỉ ở mức kiểu — không kiểm gì lúc chạy.
+5. ~~Chưa có CI / remote cache~~ — **đã có `.gitlab-ci.yml` (2026-09-26)**, chưa từng chạy trên GitLab thật (đã chạy đúng các lệnh đó ở máy local: xanh, lần hai `FULL TURBO`). **Remote cache của Turborepo chưa bật**: cần `TURBO_TOKEN` + `TURBO_TEAM` (Vercel Remote Cache) đặt ở GitLab → Settings → CI/CD → Variables — việc của bạn vì cần đăng nhập tài khoản. Trong lúc đó CI dùng cache cục bộ `.turbo/cache` theo nhánh. Kịch bản kiểm tra trình duyệt thật/API thật của đợt hoàn thiện nằm ở scratchpad của phiên làm việc, **chưa nằm trong repo**.
 6. **Migration trên Neon**: 4 migration đầu đã chạy (2026-07-30, tự động qua `migrationsRun: true` khi deploy Render, không qua backup + review tay; nên xác minh bằng `SELECT * FROM migrations`, đặc biệt catch-up đổi `documents.id` int → uuid trên bảng có dữ liệu thật). **3 migration mới của đợt 2026-09-19 chưa chạy** — xem khối cảnh báo ở § "Migration TypeORM" và checklist ở § "Đợt hoàn thiện".
 7. **Chưa commit / chưa deploy (đối chiếu 2026-09-19)**: toàn bộ đợt hoàn thiện (api + web + docs) đang nằm trong working tree, chưa có commit nào và chưa lên Render/Vercel. Xoá dòng này khi đã commit.

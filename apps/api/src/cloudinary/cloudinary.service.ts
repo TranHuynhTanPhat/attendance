@@ -66,12 +66,17 @@ export class CloudinaryService {
             unique_filename: false,
             use_filename: false,
           },
-          (err, res) => (err || !res ? reject(err) : resolve(res)),
+          (err, res) =>
+            err || !res
+              ? reject(
+                  new Error(err?.message ?? 'Cloudinary không trả về kết quả'),
+                )
+              : resolve(res),
         )
         .end(buffer);
     }).catch((err: unknown) => {
       throw new InternalServerErrorException(
-        `Tải lên Cloudinary thất bại: ${(err as Error)?.message ?? 'lỗi không rõ'}`,
+        `Tải lên Cloudinary thất bại: ${err instanceof Error ? err.message : 'lỗi không rõ'}`,
       );
     });
     return {

@@ -1,4 +1,1 @@
-export interface ResetPasswordRequest {
-  token: string;
-  password: string;
-}
+export type { ResetPasswordRequest } from '@attendx/shared-types';

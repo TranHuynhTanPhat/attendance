@@ -1,0 +1,43 @@
+# CI cho monorepo AttendX: lint (không --fix) → typecheck → test → build, chạy qua Turborepo.
+# Phiên bản Node lấy theo .nvmrc (Angular CLI cần ≥ 20.19); bun ghim theo "packageManager" ở package.json gốc.
+#
+# Remote cache của Turborepo (tuỳ chọn): đặt hai biến ở Settings → CI/CD → Variables
+#   TURBO_TOKEN  (Masked, Protected nếu cần)  — token Vercel Remote Cache
+#   TURBO_TEAM   — slug team, ví dụ "team_xxx" hoặc tên team
+# Không đặt thì turbo chỉ dùng cache cục bộ (.turbo/cache) mà GitLab lưu theo nhánh ở dưới.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+variables:
+  CI: "true"
+  NG_CLI_ANALYTICS: "false"
+  TURBO_TELEMETRY_DISABLED: "1"
+  BUN_INSTALL_CACHE_DIR: $CI_PROJECT_DIR/.bun-cache
+
+default:
+  image: node:20.19.5
+  interruptible: true
+  cache:
+    - key:
+        files:
+          - bun.lock
+      paths:
+        - .bun-cache/
+    - key: turbo-$CI_COMMIT_REF_SLUG
+      fallback_keys:
+        - turbo-$CI_DEFAULT_BRANCH
+      paths:
+        - .turbo/cache/
+
+verify:
+  stage: test
+  before_script:
+    - npm install --global bun@1.3.14
+    - bun install --frozen-lockfile
+  script:
+    # `lint:check` không --fix (script `lint` của từng app sẽ sửa file thật rồi vẫn báo xanh).
+    - bunx turbo run lint:check typecheck test build
+  timeout: 20 minutes

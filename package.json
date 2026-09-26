@@ -5,7 +5,8 @@
   "description": "Monorepo hệ thống điểm danh AttendX — API (NestJS) và Web (Angular)",
   "packageManager": "bun@1.3.14",
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
     "dev": "turbo run dev",
@@ -14,6 +15,8 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "lint": "turbo run lint",
+    "lint:check": "turbo run lint:check",
+    "typecheck": "turbo run typecheck",
     "format": "turbo run format",
     "clean": "turbo run clean && rm -rf node_modules .turbo"
   },

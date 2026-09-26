@@ -1,25 +1,6 @@
-import { User } from './user.model';
-import { Schedule } from './schedule.model';
+import type { AttendanceStatus } from '@attendx/shared-types';
 
-export type AttendanceStatus = 'present' | 'absent' | 'late';
-
-export interface Attendance {
-  id: string;
-  user: User;
-  status: AttendanceStatus;
-  /** null khi buổi học gốc đã bị xóa (FK onDelete: SET NULL) — vẫn giữ lại lịch sử điểm danh. */
-  schedule: Schedule | null;
-  note?: string | null;
-  createdAt: string;
-}
-
-/** Kết quả của GET /attendance/stats */
-export interface AttendanceStats {
-  total: number;
-  present: number;
-  absent: number;
-  late: number;
-}
+export type { Attendance, AttendanceStats, AttendanceStatus } from '@attendx/shared-types';
 
 export const ATTENDANCE_STATUS_LABEL: Record<AttendanceStatus, string> = {
   present: 'Có mặt',

@@ -12,6 +12,7 @@
       "name": "attendance-api",
       "version": "0.0.1",
       "dependencies": {
+        "@attendx/shared-types": "workspace:*",
         "@neondatabase/serverless": "^1.1.0",
         "@nestjs/common": "^11.0.1",
         "@nestjs/config": "^4.0.3",
@@ -80,6 +81,7 @@
         "@angular/router": "^21.2.0",
         "@angular/service-worker": "^21.2.0",
         "@angular/ssr": "^21.2.5",
+        "@attendx/shared-types": "workspace:*",
         "@lucide/angular": "^1.7.0",
         "express": "^5.1.0",
         "hanzi-writer": "^3.7.3",
@@ -107,6 +109,13 @@
         "typescript": "~5.9.2",
         "typescript-eslint": "^8.20.0",
         "vitest": "^4.0.8",
+      },
+    },
+    "packages/shared-types": {
+      "name": "@attendx/shared-types",
+      "version": "0.0.0",
+      "devDependencies": {
+        "typescript": "~5.9.2",
       },
     },
   },
@@ -209,6 +218,8 @@
     "@asamuzakjp/generational-cache": ["@asamuzakjp/generational-cache@1.0.1", "", {}, "sha512-wajfB8KqzMCN2KGNFdLkReeHncd0AslUSrvHVvvYWuU8ghncRJoA50kT3zP9MVL0+9g4/67H+cdvBskj9THPzg=="],
 
     "@asamuzakjp/nwsapi": ["@asamuzakjp/nwsapi@2.3.9", "", {}, "sha512-n8GuYSrI9bF7FFZ/SjhwevlHc8xaVlb/7HmHelnc/PZXBD2ZR49NnN9sMMuDdEGPeeRQ5d0hqlSlEpgCX3Wl0Q=="],
+
+    "@attendx/shared-types": ["@attendx/shared-types@workspace:packages/shared-types"],
 
     "@babel/code-frame": ["@babel/code-frame@7.29.7", "", { "dependencies": { "@babel/helper-validator-identifier": "^7.29.7", "js-tokens": "^4.0.0", "picocolors": "^1.1.1" } }, "sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw=="],
 

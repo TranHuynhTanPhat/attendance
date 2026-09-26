@@ -1,4 +1,1 @@
-/** Khớp với ManageStudentsDto của attendance-api. */
-export interface ManageClassStudentsRequest {
-  userIds: string[];
-}
+export type { ManageClassStudentsRequest } from '@attendx/shared-types';

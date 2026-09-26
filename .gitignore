@@ -23,3 +23,6 @@ coverage/
 # OS / editor
 .DS_Store
 *.log
+
+# Cache của bun trong CI
+.bun-cache/

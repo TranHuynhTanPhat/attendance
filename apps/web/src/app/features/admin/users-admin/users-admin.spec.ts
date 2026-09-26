@@ -1,11 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { UsersService } from '../../../core/services/users.service';
-import { User } from '../../../core/models/user.model';
+import { User, UserRole } from '../../../core/models/user.model';
 import { UsersAdmin } from './users-admin';
 
-const user = (id: string, role = 'student') =>
-  ({ id, fullName: `Người ${id}`, email: `${id}@x.vn`, role, createdAt: new Date() }) as User;
+const user = (id: string, role: UserRole = 'student') =>
+  ({
+    id,
+    fullName: `Người ${id}`,
+    email: `${id}@x.vn`,
+    role,
+    createdAt: new Date().toISOString(),
+  }) as User;
 
 describe('UsersAdmin', () => {
   let list: ReturnType<typeof vi.fn>;

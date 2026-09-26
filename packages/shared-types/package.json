@@ -1,0 +1,21 @@
+{
+  "name": "@attendx/shared-types",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Hợp đồng kiểu dùng chung giữa attendance-api và attendance-web (chỉ có kiểu, không có mã chạy)",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.2"
+  }
+}

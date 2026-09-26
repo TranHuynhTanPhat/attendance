@@ -72,7 +72,7 @@ src/
     │   │   └── sync/     # learning-merge (hàm gộp thuần), learning-sync.service, provide-learning-sync (bootstrap lười)
     │   ├── speech/       # pitch (YIN), tone (đường chuẩn/biến điệu/chấm), waveform, recorder.service
     │   ├── offline/      # offline-store (IndexedDB), download-manager, asset-refs, offline-content.interceptor, online.service, network-errors
-    │   ├── models/       # models cũ (user, class, exam…) + models/requests/* + models/learning/* (hsk, content, exercise, mock-test)
+    │   ├── models/       # models/*.model.ts và models/requests/* CHỈ re-export từ `@attendx/shared-types` (giữ nguyên đường import cũ; hằng số riêng của web như nhãn/class Tailwind, `MAX_IMPORT_QUESTIONS` vẫn ở đây) + models/learning/* (hsk, content, exercise, mock-test — chưa chuyển sang shared)
     │   ├── services/     # gọi API cho khu lớp học (attendance, points, schedules, documents, classes, exams, users)
     │   └── utils/        # date/date.util (datetime-local ⇄ ISO), clock (token CLOCK), pinyin, chart, format-bytes, http-error (apiErrorMessage), jwt, paged-list (danh sách phân trang + tìm kiếm), pagination.util (toPaginationParams, fetchAllPages)
     ├── shared/ui/        # button, card, badge, hsk-badge, stat-tile, progress-bar, segmented, toggle-chip, modal, confirm-dialog (+ confirm-fallback, cascade-delete),
@@ -229,7 +229,7 @@ vitest + jsdom **không có** `MediaRecorder`, `AudioContext`, `speechSynthesis`
 6. Signal Forms (`@angular/forms/signals`) là API experimental; nâng Angular minor có thể breaking.
 7. Phân trang server đã xác nhận cho: mọi màn admin, `exam-list`, `document-list` (lọc loại ở server). **Chưa xác nhận** các màn học sinh còn lại (`schedules`, lịch sử điểm danh…) có phân trang server hay tải hết rồi lọc client.
 8. Khu lớp học/admin vẫn tiếng Việt cứng (chưa i18n); nhãn nút huỷ chưa thống nhất ("Huỷ" ở `ConfirmHost`, "Hủy" ở modal cũ).
-9. Chưa có CI. Test màn hình (component) còn ít — có cho `exam-list`, `exam-take`, `exam-form-modal`, `exam-attempts-panel`, `question-import*`, `users-admin`, `calibration*`, nhưng phần lớn màn khu lớp học (check-in, roster, schedules-admin, documents-admin…) vẫn chưa có. Kịch bản trình duyệt thật chưa nằm trong repo (xem § Kiểm thử).
+9. CI có ở gốc repo (`.gitlab-ci.yml`, chưa chạy trên GitLab thật). Test màn hình (component) còn ít — có cho `exam-list`, `exam-take`, `exam-form-modal`, `exam-attempts-panel`, `question-import*`, `users-admin`, `calibration*`, nhưng phần lớn màn khu lớp học (check-in, roster, schedules-admin, documents-admin…) vẫn chưa có. Kịch bản trình duyệt thật chưa nằm trong repo (xem § Kiểm thử).
 10. **Deploy**: API phải lên **trước** web (3 endpoint danh sách đổi hình dạng); FE cũ không xoá cưỡng bức được lớp/topic còn dữ liệu (không gửi `force`) cho tới khi FE mới lên.
 
 ## Bàn giao backend (phần học tiếng Trung — nội dung vẫn FE-first)

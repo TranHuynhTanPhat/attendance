@@ -14,7 +14,14 @@ export function buildPostgresOptions(
   env: EnvReader,
 ): Pick<
   PostgresConnectionOptions,
-  'type' | 'url' | 'host' | 'port' | 'username' | 'password' | 'database' | 'ssl'
+  | 'type'
+  | 'url'
+  | 'host'
+  | 'port'
+  | 'username'
+  | 'password'
+  | 'database'
+  | 'ssl'
 > {
   const url = env('DATABASE_URL');
   const needsSsl =

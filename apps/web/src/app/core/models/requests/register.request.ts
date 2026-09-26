@@ -1,6 +1,1 @@
-export interface RegisterRequest {
-  fullName: string;
-  email: string;
-  phone?: string;
-  password: string;
-}
+export type { RegisterRequest } from '@attendx/shared-types';

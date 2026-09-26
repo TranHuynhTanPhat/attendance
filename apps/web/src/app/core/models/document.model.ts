@@ -1,19 +1,6 @@
-import { User } from './user.model';
+import type { DocumentType } from '@attendx/shared-types';
 
-export type DocumentType = 'slide' | 'video' | 'pdf' | 'link' | 'other';
-
-export interface Document {
-  id: string;
-  title: string;
-  description?: string | null;
-  url: string;
-  type: DocumentType;
-  /** Chuỗi tự do, không phải quan hệ tới bảng topics. */
-  topic?: string | null;
-  createdBy?: User | null;
-  createdAt: string;
-  updatedAt: string;
-}
+export type { Document, DocumentType } from '@attendx/shared-types';
 
 export const DOCUMENT_TYPE_LABEL: Record<DocumentType, string> = {
   slide: 'Slide',
