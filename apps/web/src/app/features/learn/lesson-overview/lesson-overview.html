@@ -96,5 +96,52 @@
         </li>
       }
     </ol>
+
+    @if (media(); as m) {
+      <section class="space-y-3" [attr.aria-label]="i18n.t('lesson.media.title')">
+        <h2 class="text-lg font-semibold text-fg">{{ i18n.t('lesson.media.title') }}</h2>
+        @if (m.slides; as slidesUrl) {
+          <a
+            [href]="slidesUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center gap-4 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand"
+          >
+            <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand-text">
+              <svg lucidePresentation [size]="22"></svg>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block font-semibold text-fg">{{ i18n.t('lesson.media.slides') }}</span>
+              <span class="block text-sm text-fg-muted">{{ i18n.t('lesson.media.slidesHint') }}</span>
+            </span>
+            <span class="inline-flex items-center gap-1 text-sm font-medium text-brand-text">
+              <svg lucideDownload [size]="18"></svg>
+              {{ i18n.t('lesson.media.open') }}
+            </span>
+          </a>
+        }
+        <app-track-list [tracks]="m.tracks" group="dialogue" [title]="i18n.t('lesson.audio.dialogueTitle')" />
+        <app-track-list [tracks]="m.tracks" group="other" [title]="i18n.t('lesson.audio.otherTitle')" />
+        @if (m.images.length > 0) {
+          <div>
+            <h3 class="mb-2 text-sm font-medium text-fg-muted">{{ i18n.t('lesson.media.images') }}</h3>
+            <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              @for (image of m.images; track image.url) {
+                <li>
+                  <a [href]="full(image.url)" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-xl border border-line bg-surface-muted">
+                    <img
+                      [src]="thumb(image.url)"
+                      [alt]="image.alt ?? ''"
+                      loading="lazy"
+                      class="aspect-4/3 h-full w-full object-cover"
+                    />
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
+    }
   }
 </div>

@@ -1,0 +1,185 @@
+import Ajv, { type ErrorObject } from 'ajv';
+import type { ImportIssue, Lesson } from '@attendx/shared-types';
+import { lessonSchema } from './schemas/hsk-lesson.schema';
+import { wordSchema } from './schemas/hsk-word.schema';
+
+const ajv = new Ajv({ allErrors: true, strict: false });
+const validateLessonFn = ajv.compile(lessonSchema);
+const validateWordFn = ajv.compile(wordSchema);
+
+const fmt = (e: ErrorObject) =>
+  `${e.instancePath || '/'} ${e.message ?? 'không hợp lệ'}${e.params && 'allowedValues' in e.params ? ` (${(e.params.allowedValues as unknown[]).join(', ')})` : ''}`;
+
+function schemaIssues(
+  errors: ErrorObject[] | null | undefined,
+  prefix: string,
+): ImportIssue[] {
+  const seen = new Set<string>();
+  const issues: ImportIssue[] = [];
+  for (const e of errors ?? []) {
+    // `oneOf` sinh rất nhiều lỗi con vô nghĩa (mỗi nhánh một lỗi) — chỉ giữ lỗi ở chính nhánh khớp `type` gần nhất.
+    if (
+      e.keyword === 'oneOf' ||
+      (e.keyword === 'const' && e.instancePath.endsWith('/type'))
+    )
+      continue;
+    const message = `${prefix}${fmt(e)}`;
+    if (!seen.has(message)) {
+      seen.add(message);
+      issues.push({ level: 'error', message, path: e.instancePath });
+    }
+    if (issues.length >= 25) break;
+  }
+  if (issues.length === 0 && (errors?.length ?? 0) > 0)
+    issues.push({ level: 'error', message: `${prefix}không đúng schema` });
+  return issues;
+}
+
+export function validateLessonSchema(json: unknown): ImportIssue[] {
+  return validateLessonFn(json)
+    ? []
+    : schemaIssues(validateLessonFn.errors, 'lesson.json: ');
+}
+
+export function validateWordSchema(json: unknown, label = ''): ImportIssue[] {
+  return validateWordFn(json)
+    ? []
+    : schemaIssues(validateWordFn.errors, `words.json${label}: `);
+}
+
+const err = (message: string): ImportIssue => ({ level: 'error', message });
+const warn = (message: string): ImportIssue => ({ level: 'warning', message });
+
+/** Kiểm chéo những điều schema không diễn đạt được. Giả định `lesson` đã qua schema. */
+export function crossCheckLesson(lesson: Lesson): ImportIssue[] {
+  const issues: ImportIssue[] = [];
+  const idMatch = /^hsk(\d+)-l(\d+)$/.exec(lesson.id);
+  if (
+    idMatch &&
+    (Number(idMatch[1]) !== lesson.band || Number(idMatch[2]) !== lesson.order)
+  ) {
+    issues.push(
+      err(
+        `id "${lesson.id}" không khớp band=${lesson.band}, order=${lesson.order}.`,
+      ),
+    );
+  }
+
+  const ids = new Set<string>();
+  const dup = (id: string, what: string) => {
+    if (ids.has(id)) issues.push(err(`Id trùng trong bài: "${id}" (${what}).`));
+    ids.add(id);
+  };
+  const prefix = (id: string) => /^l(\d+)-/.exec(id)?.[1];
+
+  const seenTypes = new Set<string>();
+  for (const block of lesson.blocks) {
+    dup(block.id, 'block');
+    if (seenTypes.has(block.type))
+      issues.push(
+        err(
+          `Bài có hơn một block "${block.type}" — mỗi loại chỉ được một block.`,
+        ),
+      );
+    seenTypes.add(block.type);
+    if (
+      prefix(block.id) !== undefined &&
+      Number(prefix(block.id)) !== lesson.order
+    )
+      issues.push(
+        warn(`Block "${block.id}" có số bài khác order=${lesson.order}.`),
+      );
+
+    if (block.type === 'vocabulary') {
+      if (new Set(block.wordIds).size !== block.wordIds.length)
+        issues.push(err(`Block "${block.id}" có wordId lặp.`));
+    } else if (block.type === 'grammar') {
+      for (const p of block.points) dup(p.id, 'điểm ngữ pháp');
+    } else if (block.type === 'dialogue') {
+      const speakers = new Set(block.speakers.map((s) => s.id));
+      if (speakers.size !== block.speakers.length)
+        issues.push(err(`Block "${block.id}" có speaker id lặp.`));
+      block.lines.forEach((l, i) => {
+        if (!speakers.has(l.speakerId))
+          issues.push(
+            err(
+              `Block "${block.id}" dòng ${i}: speakerId "${l.speakerId}" không có trong speakers.`,
+            ),
+          );
+      });
+    } else if (block.type === 'writing') {
+      for (const ch of block.chars)
+        if ([...ch].length !== 1)
+          issues.push(
+            warn(`Block "${block.id}": "${ch}" không phải một chữ Hán đơn.`),
+          );
+    } else if (block.type === 'exercises') {
+      for (const ex of block.items) {
+        dup(ex.id, 'bài tập');
+        if (ex.type === 'mc' || ex.type === 'listen') {
+          const optionIds = ex.options.map((o) => o.id);
+          if (new Set(optionIds).size !== optionIds.length)
+            issues.push(err(`Bài tập ${ex.id}: id lựa chọn lặp.`));
+          if (!optionIds.includes(ex.answerId))
+            issues.push(
+              err(
+                `Bài tập ${ex.id}: answerId "${ex.answerId}" không nằm trong options.`,
+              ),
+            );
+        } else if (ex.type === 'order') {
+          const a = [...ex.tokens].sort().join('\u0000');
+          const b = [...ex.answer].sort().join('\u0000');
+          if (a !== b)
+            issues.push(
+              err(`Bài tập ${ex.id}: answer phải là hoán vị của tokens.`),
+            );
+        } else if (ex.type === 'matching') {
+          if (new Set(ex.pairs.map((p) => p.left)).size !== ex.pairs.length)
+            issues.push(err(`Bài tập ${ex.id}: cột trái có mục lặp.`));
+          if (new Set(ex.pairs.map((p) => p.right)).size !== ex.pairs.length)
+            issues.push(
+              err(
+                `Bài tập ${ex.id}: cột phải có mục lặp (không thể ghép duy nhất).`,
+              ),
+            );
+        } else if (ex.type === 'fill-in') {
+          if (!ex.sentence.includes('___'))
+            issues.push(
+              warn(`Bài tập ${ex.id}: câu điền từ không có chỗ trống "___".`),
+            );
+        }
+      }
+    }
+  }
+  return issues;
+}
+
+/** Mọi id bền vững mà tiến độ/thống kê của học sinh có thể tham chiếu: block, điểm ngữ pháp, bài tập. */
+export function collectStableIds(lesson: Lesson): string[] {
+  const out: string[] = [];
+  for (const block of lesson.blocks) {
+    out.push(block.id);
+    if (block.type === 'grammar') block.points.forEach((p) => out.push(p.id));
+    if (block.type === 'exercises') block.items.forEach((i) => out.push(i.id));
+  }
+  return out;
+}
+
+export function wordIdsOf(lesson: Lesson): string[] {
+  return lesson.blocks.flatMap((b) =>
+    b.type === 'vocabulary' ? b.wordIds : [],
+  );
+}
+
+/** Ước lượng thời gian học (phút, làm tròn lên bội của 5, tối thiểu 10). */
+export function estimateMinutes(lesson: Lesson): number {
+  let min = 3;
+  for (const b of lesson.blocks) {
+    if (b.type === 'vocabulary') min += b.wordIds.length * 0.5;
+    else if (b.type === 'grammar') min += b.points.length * 3;
+    else if (b.type === 'dialogue') min += b.lines.length * 0.4;
+    else if (b.type === 'writing') min += b.chars.length * 0.7;
+    else min += b.items.length * 0.7;
+  }
+  return Math.max(10, Math.ceil(min / 5) * 5);
+}

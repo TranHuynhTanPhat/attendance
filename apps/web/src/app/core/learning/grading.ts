@@ -10,6 +10,7 @@ const isLatin = (s: string) => /^[\p{Script=Latin}\d:'\s̀-ͯ]+$/u.test(s);
  * - Điền từ: so sau khi chuẩn hoá (bỏ khoảng trắng/dấu câu cuối, ni3→nǐ). Với `toneless`, đáp án pinyin
  *   được chấp nhận dù thiếu/sai dấu thanh; đáp án chữ Hán luôn phải khớp chính xác.
  * - Sắp xếp câu: đúng khi thứ tự token khớp `answer`.
+ * - Nối cặp: đúng khi MỌI cặp nối đúng (không có điểm từng phần); đúng/sai: khớp `answer`.
  * Câu trả lời sai dạng (vd trả lời text cho câu trắc nghiệm) luôn bị tính sai, không ném lỗi.
  */
 export function gradeExercise(exercise: Exercise, answer: Answer): GradeResult {
@@ -45,5 +46,18 @@ export function gradeExercise(exercise: Exercise, answer: Answer): GradeResult {
         answer.tokens.every((token, i) => token === exercise.answer[i]);
       return { correct, expected };
     }
+    case 'matching': {
+      const expected = exercise.pairs.map((p) => `${p.left} — ${p.right}`).join('；');
+      const correct =
+        answer.k === 'pairs' &&
+        answer.pairs.length === exercise.pairs.length &&
+        answer.pairs.every((right, i) => right === exercise.pairs[i].right);
+      return { correct, expected };
+    }
+    case 'true-false':
+      return {
+        correct: answer.k === 'bool' && answer.v === exercise.answer,
+        expected: exercise.answer ? '✓' : '✗',
+      };
   }
 }

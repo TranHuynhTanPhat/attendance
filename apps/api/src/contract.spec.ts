@@ -11,6 +11,8 @@ import type {
   CreateTopicRequest,
   ForgotPasswordRequest,
   GradeExamRequest,
+  ImportCommitRequest,
+  ImportPlanRequest,
   ImportQuestionsRequest,
   LoginRequest,
   ManageClassStudentsRequest,
@@ -63,6 +65,10 @@ import { CreatePointDto } from './points/dto/create-point.dto';
 import { CreateTopicDto } from './points/dto/create-topic.dto';
 import { CreateScheduleDto } from './schedules/dto/create-schedule.dto';
 import { CreateStudentDto } from './users/dto/create-student.dto';
+import {
+  ImportCommitDto,
+  ImportPlanDto,
+} from './lessons/dto/import-bundle.dto';
 
 /**
  * Kiểm tra lúc biên dịch: entity TypeORM (sau khi qua JSON) phải gán được cho kiểu trong
@@ -132,7 +138,9 @@ describe('request: @attendx/shared-types → DTO của API', () => {
       request<CreateTopicRequest, CreateTopicDto>((r) => r),
       request<CreateScheduleRequest, CreateScheduleDto>((r) => r),
       request<CreateStudentRequest, CreateStudentDto>((r) => r),
+      request<ImportPlanRequest, ImportPlanDto>((r) => r),
+      request<ImportCommitRequest, ImportCommitDto>((r) => r),
     ];
-    expect(checks).toHaveLength(20);
+    expect(checks).toHaveLength(22);
   });
 });

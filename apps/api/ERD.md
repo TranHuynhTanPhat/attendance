@@ -1,6 +1,6 @@
 # ERD — Attendance API
 
-Sơ đồ quan hệ thực thể của `attendance-api`. **Nguồn: schema thật của Postgres sau khi chạy đủ 7 migration** (không phải suy từ entity), đối chiếu ngày 2026-09-19. Khi đổi schema, cập nhật lại file này cùng lúc với migration.
+Sơ đồ quan hệ thực thể của `attendance-api`. **Nguồn: schema thật của Postgres sau khi chạy đủ migration** (sơ đồ chính vẽ tới migration thứ 7; 3 bảng nội dung HSK của migration `1790410779435` ở mục riêng bên dưới) (không phải suy từ entity), đối chiếu ngày 2026-09-19. Khi đổi schema, cập nhật lại file này cùng lúc với migration.
 
 Quy ước chung: mọi khoá chính là `uuid` (`uuid_generate_v4()`) trừ `learning_states` (khoá chính = `user_id`) và hai bảng nối (khoá chính kép). Timestamp mặc định `now()`. Entity dùng camelCase, DB dùng snake_case.
 
@@ -194,6 +194,56 @@ erDiagram
 ```
 
 (Không vẽ `exams.created_by`, `exam_submissions.graded_by` để sơ đồ khỏi rối — cả hai là FK tới `users`, `SET NULL`.)
+
+---
+
+---
+
+## Nội dung HSK (thêm 2026-09-26 — migration `1790410779435-CreateHskContentTables`)
+
+```mermaid
+erDiagram
+    LESSONS {
+        varchar id PK "hsk1-l01"
+        int band
+        int order "UNIQUE cùng band"
+        jsonb title
+        jsonb summary
+        jsonb content "nguyên lesson.json (đã điền media)"
+        int schema_version "default 1"
+        enum status "draft | published, default draft"
+        int word_count "default 0"
+        text_array block_types "default {}"
+        int est_minutes "default 0"
+        uuid created_by FK "SET NULL"
+    }
+    LESSON_ASSETS {
+        uuid id PK
+        varchar lesson_id FK "CASCADE"
+        enum kind "pptx | image | audio"
+        varchar ref "khoá audio-map, null với pptx/ảnh"
+        text url
+        varchar public_id "index"
+        varchar resource_type
+        varchar file_hash
+        int bytes "default 0"
+    }
+    WORDS {
+        varchar id PK "w-..."
+        varchar hanzi
+        varchar pinyin
+        int band "index"
+        varchar part_of_speech "nullable"
+        jsonb meaning
+        jsonb example "nullable"
+        text audio_url "nullable"
+        varchar audio_public_id "nullable"
+    }
+    LESSONS ||--o{ LESSON_ASSETS : "có"
+    USERS ||--o{ LESSONS : "created_by"
+```
+
+`words` KHÔNG có FK tới `lessons`: từ dùng chung giữa các bài, bài chỉ tham chiếu bằng `wordIds` bên trong `content` (kiểm lúc import). `UNIQUE (lesson_id, kind, ref)` — `ref` null với pptx/ảnh nên Postgres không ràng buộc hai dòng đó.
 
 ---
 

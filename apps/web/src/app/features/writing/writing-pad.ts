@@ -2,6 +2,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  OnInit,
   afterNextRender,
   computed,
   effect,
@@ -19,6 +20,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { DevicePrefsStore } from '../../core/settings/device-prefs.store';
 import { Button } from '../../shared/ui/button/button';
 import { applyThemeColors, createHanziWriter } from '../../shared/ui/learning/hanzi-writer.factory';
+import { HanziText } from '../../shared/ui/learning/hanzi-text';
 import { Segmented, SegmentedOption } from '../../shared/ui/segmented/segmented';
 
 export type WritingMode = 'trace' | 'free';
@@ -39,16 +41,20 @@ const FRAME_CLASS = {
  */
 @Component({
   selector: 'app-writing-pad',
-  imports: [Segmented, Button, LucidePlay, LucideRotateCcw, LucideLoaderCircle],
+  imports: [Segmented, Button, HanziText, LucidePlay, LucideRotateCcw, LucideLoaderCircle],
   templateUrl: './writing-pad.html',
   host: { class: 'block' },
 })
-export class WritingPad {
+export class WritingPad implements OnInit {
   protected readonly i18n = inject(I18nService);
   private readonly content = inject(ContentService);
   private readonly prefs = inject(DevicePrefsStore);
 
   readonly char = input.required<string>();
+  /** Chế độ lúc mở: `trace` (nét mờ) hoặc `free` (không nét mờ). Người học vẫn đổi được bằng bộ chọn. */
+  readonly startMode = input<WritingMode>('trace');
+  /** Hiện chữ mẫu lớn phía trên khung (chế độ chép lại). */
+  readonly showModel = input(false);
   /** Phát ra tổng số lần viết sai khi hoàn thành chữ. */
   readonly completed = output<number>();
 
@@ -81,6 +87,10 @@ export class WritingPad {
         return this.i18n.t('writing.start');
     }
   });
+
+  ngOnInit(): void {
+    this.mode.set(this.startMode());
+  }
 
   constructor() {
     afterNextRender(() => void this.init());

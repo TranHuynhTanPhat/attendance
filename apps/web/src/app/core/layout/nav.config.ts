@@ -2,6 +2,7 @@ import {
   type LucideIcon,
   LucideAward,
   LucideBookOpen,
+  LucideBookOpenText,
   LucideCalendar,
   LucideChartLine,
   LucideClipboardCheck,
@@ -61,6 +62,7 @@ export const NAV_GROUPS: NavGroup[] = [
     adminOnly: true,
     items: [
       { path: '/admin/schedules', label: 'nav.admin.schedules', icon: LucideCalendar },
+      { path: '/admin/lessons', label: 'nav.admin.lessons', icon: LucideBookOpenText },
       { path: '/admin/documents', label: 'nav.admin.documents', icon: LucideBookOpen },
       { path: '/admin/topics', label: 'nav.admin.topics', icon: LucideGraduationCap },
       { path: '/admin/grading', label: 'nav.admin.grading', icon: LucideAward },

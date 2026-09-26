@@ -1,12 +1,16 @@
 import { Localized } from './hsk.model';
 import type { AudioRef } from './content.model';
 
+/** Kỹ năng của một phần thi thử (Nghe – Đọc – Viết). */
 export type Skill = 'listening' | 'reading' | 'writing';
+
+/** Kỹ năng gắn với một bài tập trong bài học (schema HSK mở rộng thêm nói và ngữ pháp). */
+export type ExerciseSkill = Skill | 'speaking' | 'grammar';
 
 /** Trường chung của mọi dạng bài tập. */
 interface ExerciseBase {
   id: string;
-  skill: Skill;
+  skill: ExerciseSkill;
   explanation: Localized;
   points: number;
 }
@@ -52,14 +56,37 @@ export interface ListeningChoiceExercise extends ExerciseBase {
   answerId: string;
 }
 
+/** Nối cặp: cột trái cố định, cột phải do trình render xáo (dữ liệu không lưu sẵn xáo). */
+export interface MatchingExercise extends ExerciseBase {
+  type: 'matching';
+  pairs: { left: string; right: string }[];
+}
+
+/** Đúng/sai: một mệnh đề, chọn Đúng hoặc Sai. */
+export interface TrueFalseExercise extends ExerciseBase {
+  type: 'true-false';
+  statement: string;
+  answer: boolean;
+}
+
 export type Exercise =
-  MultipleChoiceExercise | FillInExercise | SentenceOrderExercise | ListeningChoiceExercise;
+  | MultipleChoiceExercise
+  | FillInExercise
+  | SentenceOrderExercise
+  | ListeningChoiceExercise
+  | MatchingExercise
+  | TrueFalseExercise;
 
 export type ExerciseType = Exercise['type'];
 
 /** Câu trả lời của người học, theo dạng bài. */
 export type Answer =
-  { k: 'choice'; id: string } | { k: 'text'; v: string } | { k: 'order'; tokens: string[] };
+  | { k: 'choice'; id: string }
+  | { k: 'text'; v: string }
+  | { k: 'order'; tokens: string[] }
+  /** Nối cặp: `pairs[i]` là mục cột phải đã nối với mục cột trái thứ i (đúng thứ tự `exercise.pairs`). */
+  | { k: 'pairs'; pairs: string[] }
+  | { k: 'bool'; v: boolean };
 
 export interface GradeResult {
   correct: boolean;

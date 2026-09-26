@@ -62,10 +62,13 @@ export function scoreAttempt(
     const got = results[i]?.correct ? exercise.points : 0;
     earned += got;
     max += exercise.points;
-    const cell = bySkill.get(exercise.skill) ?? { earned: 0, max: 0 };
+    // Phần thi thử chỉ có Nghe – Đọc – Viết; kỹ năng khác (nói/ngữ pháp) chỉ có ở bài học, không tính vào đây.
+    const skill = exercise.skill as Skill;
+    if (!SKILLS.includes(skill)) return;
+    const cell = bySkill.get(skill) ?? { earned: 0, max: 0 };
     cell.earned += got;
     cell.max += exercise.points;
-    bySkill.set(exercise.skill, cell);
+    bySkill.set(skill, cell);
   });
 
   const percentOf = (e: number, m: number) => (m === 0 ? 0 : Math.round((e / m) * 100));

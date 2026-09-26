@@ -12,6 +12,7 @@ import { DocumentsModule } from './documents/documents.module';
 import { ClassesModule } from './classes/classes.module';
 import { ExamsModule } from './exams/exams.module';
 import { LearningModule } from './learning/learning.module';
+import { LessonsModule } from './lessons/lessons.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { buildPostgresOptions } from './config/postgres-options';
 import { DatabaseModule } from './database/database.module';
@@ -53,6 +54,7 @@ import { DatabaseModule } from './database/database.module';
     ClassesModule,
     ExamsModule,
     LearningModule,
+    LessonsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

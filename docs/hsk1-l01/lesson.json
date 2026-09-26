@@ -1,0 +1,560 @@
+{
+  "schemaVersion": 1,
+  "id": "hsk1-l01",
+  "band": 1,
+  "order": 1,
+  "title": {
+    "vi": "Xin chào",
+    "en": "Hello"
+  },
+  "summary": {
+    "vi": "Học cách chào hỏi cơ bản (你好, 您好, 你们好), nói xin lỗi và đáp lại, cùng nền tảng phát âm: thanh mẫu, vận mẫu, bốn thanh điệu, biến điệu thanh 3 và các nét chữ Hán đầu tiên.",
+    "en": "Learn basic greetings (你好, 您好, 你们好), how to apologize and reply, plus pronunciation foundations: initials, finals, the four tones, third-tone sandhi and the first Chinese strokes."
+  },
+  "media": {
+    "pptxUrl": null,
+    "images": []
+  },
+  "blocks": [
+    {
+      "id": "l01-vocab",
+      "type": "vocabulary",
+      "wordIds": [
+        "w-ni",
+        "w-hao-1",
+        "w-nin",
+        "w-nimen",
+        "w-duibuqi",
+        "w-meiguanxi"
+      ]
+    },
+    {
+      "id": "l01-grammar",
+      "type": "grammar",
+      "points": [
+        {
+          "id": "l01-g-four-tones",
+          "title": {
+            "vi": "Bốn thanh điệu của tiếng Trung",
+            "en": "The four tones of Mandarin"
+          },
+          "pattern": [
+            {
+              "role": "subject",
+              "text": "你",
+              "gloss": {
+                "vi": "bạn",
+                "en": "you"
+              }
+            },
+            {
+              "role": "adjective",
+              "text": "好",
+              "gloss": {
+                "vi": "khỏe, tốt",
+                "en": "well, good"
+              }
+            }
+          ],
+          "explanation": {
+            "vi": "Tiếng Trung có 4 thanh điệu cơ bản: thanh 1 (55, cao và bằng), thanh 2 (35, đi lên), thanh 3 (214, xuống rồi lên), thanh 4 (51, đi xuống dứt khoát). Thanh điệu phân biệt nghĩa của từ: mā (mẹ), má (cây gai), mǎ (ngựa), mà (mắng).",
+            "en": "Mandarin has four basic tones: tone 1 (55, high and level), tone 2 (35, rising), tone 3 (214, falling then rising) and tone 4 (51, sharply falling). Tones distinguish meaning: mā (mother), má (hemp), mǎ (horse), mà (to scold)."
+          },
+          "vsVietnamese": {
+            "vi": "Tiếng Việt có 6 thanh nhưng phân biệt bằng cả độ cao lẫn nét giọng; thanh điệu tiếng Trung nhìn chung 'sạch' hơn: thanh 1 giống thanh ngang cao, thanh 2 giống thanh sắc, thanh 4 giống thanh nặng-huyền kéo dứt khoát. Thanh 3 không có thanh tương ứng hoàn toàn: hãy nghĩ tới giọng hỏi kéo dài xuống thấp rồi lên nhẹ.",
+            "en": "Vietnamese has six tones distinguished by both pitch and voice quality, while Mandarin tones are purely pitch contours: tone 1 is like a high level tone, tone 2 like a rising (sắc) tone, tone 4 like a sharp falling tone. Tone 3 has no exact Vietnamese match — think of a dipping tone that goes low and then rises slightly."
+          },
+          "commonMistakes": [
+            {
+              "vi": "Đọc thanh 1 không đủ cao và không giữ bằng (đọc giống thanh ngang thấp của tiếng Việt), khiến người nghe nhầm sang thanh khác.",
+              "en": "Reading tone 1 too low or not holding it level (like a low Vietnamese ngang tone), so listeners hear another tone."
+            },
+            {
+              "vi": "Đọc thanh 3 thành giọng hỏi đi xuống rồi dừng, quên phần đi lên (214).",
+              "en": "Pronouncing tone 3 as a simple falling tone and forgetting the final rise (214)."
+            }
+          ],
+          "examples": [
+            {
+              "level": 1,
+              "hanzi": "妈",
+              "pinyin": "mā",
+              "meaning": {
+                "vi": "mẹ",
+                "en": "mother"
+              }
+            },
+            {
+              "level": 1,
+              "hanzi": "麻",
+              "pinyin": "má",
+              "meaning": {
+                "vi": "cây gai (cây gai dầu)",
+                "en": "hemp"
+              }
+            },
+            {
+              "level": 1,
+              "hanzi": "马",
+              "pinyin": "mǎ",
+              "meaning": {
+                "vi": "con ngựa",
+                "en": "horse"
+              }
+            },
+            {
+              "level": 1,
+              "hanzi": "骂",
+              "pinyin": "mà",
+              "meaning": {
+                "vi": "mắng",
+                "en": "to scold"
+              }
+            }
+          ]
+        },
+        {
+          "id": "l01-g-third-tone-sandhi",
+          "title": {
+            "vi": "Biến điệu khi hai thanh 3 đi liền nhau",
+            "en": "Tone change when two third tones meet"
+          },
+          "pattern": [
+            {
+              "role": "subject",
+              "text": "你",
+              "gloss": {
+                "vi": "bạn (đọc ní)",
+                "en": "you (read as ní)"
+              }
+            },
+            {
+              "role": "adjective",
+              "text": "好",
+              "gloss": {
+                "vi": "khỏe (đọc hǎo)",
+                "en": "well (read as hǎo)"
+              }
+            }
+          ],
+          "explanation": {
+            "vi": "Khi hai âm tiết thanh 3 đứng liền nhau, âm tiết đầu đọc thành thanh 2 (3+3 → 2+3). Tuy nhiên trong phiên âm vẫn ghi thanh gốc: viết nǐ hǎo nhưng đọc ní hǎo.",
+            "en": "When two third-tone syllables come together, the first is pronounced as tone 2 (3+3 → 2+3). In pinyin, however, the original tone is still written: nǐ hǎo is written with 3+3 but pronounced ní hǎo."
+          },
+          "vsVietnamese": {
+            "vi": "Tiếng Việt không có quy tắc biến điệu bắt buộc như vậy, nên người học thường đọc đúng từng thanh riêng lẻ rồi ghép lại — nghe cứng và thiếu tự nhiên.",
+            "en": "Vietnamese has no comparable obligatory tone-change rule, so learners tend to pronounce each tone in isolation, which sounds stiff and unnatural."
+          },
+          "commonMistakes": [
+            {
+              "vi": "Đọc 你好 thành nǐ hǎo (hai thanh 3 đầy đủ) thay vì ní hǎo.",
+              "en": "Reading 你好 as nǐ hǎo with two full third tones instead of ní hǎo."
+            },
+            {
+              "vi": "Ghi phiên âm theo cách đọc (viết ní hǎo) — quy tắc là vẫn ghi thanh gốc nǐ hǎo.",
+              "en": "Writing the pinyin as pronounced (ní hǎo) — the rule is to keep the original tone mark: nǐ hǎo."
+            }
+          ],
+          "examples": [
+            {
+              "level": 1,
+              "hanzi": "你好",
+              "pinyin": "nǐ hǎo (đọc: ní hǎo)",
+              "meaning": {
+                "vi": "xin chào",
+                "en": "hello"
+              }
+            },
+            {
+              "level": 2,
+              "hanzi": "可以",
+              "pinyin": "kěyǐ (đọc: kéyǐ)",
+              "meaning": {
+                "vi": "có thể, được",
+                "en": "can, may"
+              }
+            },
+            {
+              "level": 2,
+              "hanzi": "辅导",
+              "pinyin": "fǔdǎo (đọc: fúdǎo)",
+              "meaning": {
+                "vi": "phụ đạo, kèm cặp",
+                "en": "to tutor"
+              }
+            }
+          ]
+        },
+        {
+          "id": "l01-g-syllable-structure",
+          "title": {
+            "vi": "Cấu tạo âm tiết và quy tắc y/w",
+            "en": "Syllable structure and the y/w spelling rules"
+          },
+          "pattern": [
+            {
+              "role": "subject",
+              "text": "您",
+              "gloss": {
+                "vi": "ông/bà (nín)",
+                "en": "you, polite (nín)"
+              }
+            },
+            {
+              "role": "adjective",
+              "text": "好",
+              "gloss": {
+                "vi": "khỏe (hǎo)",
+                "en": "well (hǎo)"
+              }
+            }
+          ],
+          "explanation": {
+            "vi": "Một âm tiết tiếng Trung gồm thanh mẫu (phụ âm đầu), vận mẫu (vần) và thanh điệu. Có thể không có thanh mẫu nhưng bắt buộc có vận mẫu và thanh điệu. Khi i, ü tự thành âm tiết thì thêm y phía trước (ü bỏ hai chấm); khi u tự thành âm tiết thì thêm w.",
+            "en": "A Mandarin syllable consists of an initial, a final and a tone. The initial may be absent, but the final and the tone are compulsory. When i or ü stand alone as a syllable, y is added in front (ü loses its two dots); when u stands alone, w is added."
+          },
+          "vsVietnamese": {
+            "vi": "Cấu trúc gần với âm tiết tiếng Việt (phụ âm đầu + vần + thanh), nên dễ làm quen; điểm mới là các quy tắc chính tả như yī, wǔ, yú.",
+            "en": "The structure is close to a Vietnamese syllable (onset + rime + tone), so it is easy to grasp; the new part is the spelling conventions such as yī, wǔ, yú."
+          },
+          "commonMistakes": [
+            {
+              "vi": "Viết i tự thành âm tiết là 'i' thay vì 'yī' (đúng: yī = một).",
+              "en": "Writing standalone i instead of yī (correct: yī = one)."
+            },
+            {
+              "vi": "Giữ hai chấm trên ü sau khi đã thêm y (viết yǘ thay vì yú).",
+              "en": "Keeping the two dots on ü after adding y (writing yǘ instead of yú)."
+            }
+          ],
+          "examples": [
+            {
+              "level": 1,
+              "hanzi": "猫",
+              "pinyin": "māo (m + ao, thanh 1)",
+              "meaning": {
+                "vi": "con mèo",
+                "en": "cat"
+              }
+            },
+            {
+              "level": 1,
+              "hanzi": "鱼",
+              "pinyin": "yú (ü → yu, thanh 2)",
+              "meaning": {
+                "vi": "con cá",
+                "en": "fish"
+              }
+            },
+            {
+              "level": 1,
+              "hanzi": "姐",
+              "pinyin": "jiě (j + ie, thanh 3)",
+              "meaning": {
+                "vi": "chị",
+                "en": "older sister"
+              }
+            },
+            {
+              "level": 1,
+              "hanzi": "二",
+              "pinyin": "èr (er, thanh 4)",
+              "meaning": {
+                "vi": "hai",
+                "en": "two"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l01-dialogue",
+      "type": "dialogue",
+      "speakers": [
+        {
+          "id": "a",
+          "name": "A",
+          "avatar": "🧑",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "name": "B",
+          "avatar": "👩",
+          "side": "right"
+        }
+      ],
+      "lines": [
+        {
+          "speakerId": "a",
+          "hanzi": "你好！",
+          "pinyin": "Nǐ hǎo!",
+          "meaning": {
+            "vi": "Chào anh!",
+            "en": "Hello!"
+          }
+        },
+        {
+          "speakerId": "b",
+          "hanzi": "你好！",
+          "pinyin": "Nǐ hǎo!",
+          "meaning": {
+            "vi": "Chào anh!",
+            "en": "Hello!"
+          }
+        },
+        {
+          "speakerId": "a",
+          "hanzi": "您好！",
+          "pinyin": "Nín hǎo!",
+          "meaning": {
+            "vi": "Chào ông!",
+            "en": "Hello! (polite)"
+          }
+        },
+        {
+          "speakerId": "b",
+          "hanzi": "你们好！",
+          "pinyin": "Nǐmen hǎo!",
+          "meaning": {
+            "vi": "Chào anh chị!",
+            "en": "Hello, everyone!"
+          }
+        },
+        {
+          "speakerId": "a",
+          "hanzi": "对不起！",
+          "pinyin": "Duìbuqǐ!",
+          "meaning": {
+            "vi": "Xin lỗi!",
+            "en": "I'm sorry!"
+          }
+        },
+        {
+          "speakerId": "b",
+          "hanzi": "没关系！",
+          "pinyin": "Méi guānxi!",
+          "meaning": {
+            "vi": "Không sao đâu!",
+            "en": "It doesn't matter!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "l01-writing",
+      "type": "writing",
+      "chars": [
+        "一",
+        "二",
+        "三",
+        "十",
+        "八",
+        "六"
+      ],
+      "mode": "trace"
+    },
+    {
+      "id": "l01-exercises",
+      "type": "exercises",
+      "items": [
+        {
+          "id": "l01-e1",
+          "type": "mc",
+          "skill": "reading",
+          "points": 1,
+          "stem": "\"你好\" có nghĩa là gì?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Tạm biệt"
+            },
+            {
+              "id": "b",
+              "text": "Xin chào"
+            },
+            {
+              "id": "c",
+              "text": "Xin lỗi"
+            },
+            {
+              "id": "d",
+              "text": "Cảm ơn"
+            }
+          ],
+          "answerId": "b",
+          "explanation": {
+            "vi": "你好 (nǐ hǎo) là lời chào thông dụng nhất khi gặp mặt.",
+            "en": "你好 (nǐ hǎo) is the most common greeting when meeting someone."
+          }
+        },
+        {
+          "id": "l01-e2",
+          "type": "listen",
+          "skill": "listening",
+          "points": 1,
+          "audio": {
+            "tts": {
+              "text": "对不起",
+              "lang": "zh-CN"
+            }
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "Xin chào"
+            },
+            {
+              "id": "b",
+              "text": "Xin lỗi"
+            },
+            {
+              "id": "c",
+              "text": "Không sao đâu"
+            }
+          ],
+          "answerId": "b",
+          "explanation": {
+            "vi": "对不起 (duìbuqǐ) nghĩa là xin lỗi.",
+            "en": "对不起 (duìbuqǐ) means sorry."
+          }
+        },
+        {
+          "id": "l01-e3",
+          "type": "matching",
+          "skill": "reading",
+          "points": 2,
+          "pairs": [
+            {
+              "left": "你",
+              "right": "bạn"
+            },
+            {
+              "left": "您",
+              "right": "ông/bà (lịch sự)"
+            },
+            {
+              "left": "你们",
+              "right": "các bạn"
+            },
+            {
+              "left": "没关系",
+              "right": "không sao đâu"
+            }
+          ],
+          "explanation": {
+            "vi": "Ôn lại các đại từ và câu đáp trong bài bằng cách nối đúng nghĩa.",
+            "en": "Review the pronouns and set phrases of the lesson by matching each to its meaning."
+          }
+        },
+        {
+          "id": "l01-e4",
+          "type": "mc",
+          "skill": "speaking",
+          "points": 1,
+          "stem": "Khi ai đó nói 对不起！, bạn đáp lại thế nào?",
+          "options": [
+            {
+              "id": "a",
+              "text": "你好！"
+            },
+            {
+              "id": "b",
+              "text": "没关系！"
+            },
+            {
+              "id": "c",
+              "text": "再见！"
+            },
+            {
+              "id": "d",
+              "text": "你们好！"
+            }
+          ],
+          "answerId": "b",
+          "explanation": {
+            "vi": "Đáp lại lời xin lỗi 对不起 là 没关系 (không sao đâu).",
+            "en": "The natural reply to an apology 对不起 is 没关系 (never mind)."
+          }
+        },
+        {
+          "id": "l01-e5",
+          "type": "fill-in",
+          "skill": "writing",
+          "points": 1,
+          "sentence": "A：对不起！　B：没___！",
+          "pinyinHint": "guānxi",
+          "accepted": [
+            "关系"
+          ],
+          "toneless": false,
+          "explanation": {
+            "vi": "没关系 (méi guānxi) là câu đáp cho lời xin lỗi.",
+            "en": "没关系 (méi guānxi) is the standard reply to an apology."
+          }
+        },
+        {
+          "id": "l01-e6",
+          "type": "order",
+          "skill": "grammar",
+          "points": 1,
+          "tokens": [
+            "好",
+            "你们"
+          ],
+          "answer": [
+            "你们",
+            "好"
+          ],
+          "explanation": {
+            "vi": "Cấu trúc chào hỏi: đại từ + 好. 你们好 = chào các bạn.",
+            "en": "Greeting pattern: pronoun + 好. 你们好 means hello to several people."
+          }
+        },
+        {
+          "id": "l01-e7",
+          "type": "mc",
+          "skill": "grammar",
+          "points": 1,
+          "stem": "Hai chữ 你好 (nǐ hǎo) thực tế được đọc thế nào?",
+          "options": [
+            {
+              "id": "a",
+              "text": "nǐ hǎo"
+            },
+            {
+              "id": "b",
+              "text": "ní hǎo"
+            },
+            {
+              "id": "c",
+              "text": "nì hǎo"
+            },
+            {
+              "id": "d",
+              "text": "nī hǎo"
+            }
+          ],
+          "answerId": "b",
+          "explanation": {
+            "vi": "Hai thanh 3 đi liền nhau: âm tiết đầu biến thành thanh 2, đọc là ní hǎo.",
+            "en": "With two third tones in a row the first becomes tone 2, so it is read ní hǎo."
+          }
+        },
+        {
+          "id": "l01-e8",
+          "type": "true-false",
+          "skill": "reading",
+          "points": 1,
+          "statement": "您 là cách nói lịch sự của 你, dùng với người lớn tuổi hoặc cần tôn trọng.",
+          "answer": true,
+          "explanation": {
+            "vi": "Đúng — 您 (nín) là dạng lịch sự của 你.",
+            "en": "True — 您 (nín) is the polite form of 你."
+          }
+        }
+      ]
+    }
+  ]
+}

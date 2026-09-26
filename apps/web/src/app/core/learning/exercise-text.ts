@@ -11,6 +11,10 @@ export function exercisePrompt(exercise: Exercise): string {
       return exercise.tokens.join(' / ');
     case 'listen':
       return exercise.audio.tts?.text ?? '🔊';
+    case 'matching':
+      return exercise.pairs.map((p) => p.left).join(' / ');
+    case 'true-false':
+      return exercise.statement;
   }
 }
 

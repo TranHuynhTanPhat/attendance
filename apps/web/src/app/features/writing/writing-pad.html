@@ -1,11 +1,23 @@
 <div class="mx-auto w-full max-w-sm">
+  @if (showModel()) {
+    <div
+      class="mb-3 flex items-center justify-center gap-3 rounded-xl border border-line bg-surface-muted px-4 py-2"
+    >
+      <span class="text-sm text-fg-muted">{{ i18n.t('writing.copy.model') }}</span>
+      <app-hanzi [text]="char()" size="2xl" />
+    </div>
+  }
   <div
     class="relative aspect-square w-full rounded-2xl border-4 bg-surface transition-colors"
     [class]="frameClass()"
     [class.animate-shake]="flash() === 'bad'"
   >
     <!-- Lưới mờ (米 字格) làm chuẩn tỷ lệ -->
-    <svg class="pointer-events-none absolute inset-0 h-full w-full text-line-strong" viewBox="0 0 100 100" aria-hidden="true">
+    <svg
+      class="pointer-events-none absolute inset-0 h-full w-full text-line-strong"
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+    >
       <g stroke="currentColor" stroke-width="0.4" stroke-dasharray="2 2">
         <line x1="50" y1="0" x2="50" y2="100" />
         <line x1="0" y1="50" x2="100" y2="50" />
@@ -15,7 +27,11 @@
     </svg>
 
     <!-- touch-none: chạm vào khung là để viết, không cuộn trang -->
-    <div #host class="absolute inset-0 touch-none" [attr.aria-label]="i18n.t('writing.canvas')"></div>
+    <div
+      #host
+      class="absolute inset-0 touch-none"
+      [attr.aria-label]="i18n.t('writing.canvas')"
+    ></div>
 
     @if (state() === 'loading') {
       <span class="absolute inset-0 grid place-items-center text-fg-subtle">
@@ -29,7 +45,9 @@
     }
   </div>
 
-  <p class="mt-3 min-h-6 text-center text-sm text-fg-muted" role="status" aria-live="polite">{{ message() }}</p>
+  <p class="mt-3 min-h-6 text-center text-sm text-fg-muted" role="status" aria-live="polite">
+    {{ message() }}
+  </p>
 
   <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
     <app-segmented
@@ -40,11 +58,25 @@
     />
   </div>
   <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
-    <button appButton variant="secondary" size="sm" type="button" [disabled]="state() !== 'ready'" (click)="replay()">
+    <button
+      appButton
+      variant="secondary"
+      size="sm"
+      type="button"
+      [disabled]="state() !== 'ready'"
+      (click)="replay()"
+    >
       <svg lucidePlay [size]="16"></svg>
       {{ i18n.t('writing.replay') }}
     </button>
-    <button appButton variant="ghost" size="sm" type="button" [disabled]="state() !== 'ready'" (click)="restart()">
+    <button
+      appButton
+      variant="ghost"
+      size="sm"
+      type="button"
+      [disabled]="state() !== 'ready'"
+      (click)="restart()"
+    >
       <svg lucideRotateCcw [size]="16"></svg>
       {{ i18n.t('writing.restart') }}
     </button>

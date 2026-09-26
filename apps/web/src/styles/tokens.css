@@ -66,6 +66,8 @@
   --role-measure-soft: #ccfbf1;
   --role-adjective: #a21caf;
   --role-adjective-soft: #fae8ff;
+  --role-classifier: #4d7c0f;
+  --role-classifier-soft: #ecfccb;
 
   /* HSK band 1–9: 3 họ màu × 3 sắc độ; nền đậm + chữ trắng đều đạt AA ở cả hai theme. */
   --band-1: #0369a1;
@@ -133,6 +135,8 @@
   --role-measure-soft: #0c2b28;
   --role-adjective: #f0abfc;
   --role-adjective-soft: #3a1442;
+  --role-classifier: #bef264;
+  --role-classifier-soft: #1c2e08;
 }
 
 @theme inline {
@@ -189,6 +193,8 @@
   --color-role-measure-soft: var(--role-measure-soft);
   --color-role-adjective: var(--role-adjective);
   --color-role-adjective-soft: var(--role-adjective-soft);
+  --color-role-classifier: var(--role-classifier);
+  --color-role-classifier-soft: var(--role-classifier-soft);
 
   --color-band-1: var(--band-1);
   --color-band-2: var(--band-2);

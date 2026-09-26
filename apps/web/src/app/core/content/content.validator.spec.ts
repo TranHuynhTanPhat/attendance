@@ -1,8 +1,10 @@
 import {
   ContentError,
+  parseApiIndex,
   parseIndex,
   parseLesson,
   parseStrokeData,
+  parseWordList,
   parseWords,
 } from './content.validator';
 
@@ -76,5 +78,50 @@ describe('content.validator', () => {
   it('parseStrokeData yêu cầu strokes và medians', () => {
     expect(() => parseStrokeData({ strokes: [] })).toThrow(ContentError);
     expect(parseStrokeData({ strokes: [], medians: [] })).toBeTruthy();
+  });
+
+  it('parseWords dùng audioUrl (mp3) làm nguồn chính, TTS làm dự phòng', () => {
+    const file = parseWords({
+      schemaVersion: 1,
+      words: [
+        { ...validWord, audioUrl: 'https://res.cloudinary.com/x/a.mp3' },
+        { ...validWord, id: 'w2', audioUrl: null },
+      ],
+    });
+    expect(file.words[0].audio).toEqual({
+      url: 'https://res.cloudinary.com/x/a.mp3',
+      tts: { text: '你', lang: 'zh-CN' },
+    });
+    expect(file.words[1].audio).toEqual({ tts: { text: '你', lang: 'zh-CN' } });
+  });
+
+  it('parseWordList nhận mảng từ API; parseApiIndex điền file rỗng', () => {
+    expect(parseWordList([validWord]).words).toHaveLength(1);
+    expect(() => parseWordList({ words: [] })).toThrow(ContentError);
+    const index = parseApiIndex({
+      levels: [
+        { band: 1, title: { vi: 'HSK 1' }, lessons: [{ id: 'hsk1-l01', title: { vi: 'Chào' } }] },
+      ],
+    });
+    expect(index.levels[0].wordsFile).toBe('');
+    expect(index.levels[0].lessons[0].file).toBe('');
+    expect(() => parseApiIndex({ levels: 'x' })).toThrow(ContentError);
+  });
+
+  it('parseWords chuẩn hoá bộ thủ dạng chuỗi (schema mới) và giữ dạng {char, meaning} (nội dung cũ)', () => {
+    const file = parseWords({
+      schemaVersion: 1,
+      words: [
+        { ...validWord, radicals: ['亻', '尔'] },
+        { ...validWord, id: 'w2', radicals: [{ char: '女', meaning: { vi: 'nữ' } }] },
+        { ...validWord, id: 'w3', radicals: 'sai' },
+      ],
+    });
+    expect(file.words[0].radicals).toEqual([
+      { char: '亻', meaning: { vi: '' } },
+      { char: '尔', meaning: { vi: '' } },
+    ]);
+    expect(file.words[1].radicals).toEqual([{ char: '女', meaning: { vi: 'nữ' } }]);
+    expect(file.words[2].radicals).toBeUndefined();
   });
 });

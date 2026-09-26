@@ -2,6 +2,7 @@ import {
   CONTENT_SCHEMA_VERSION,
   ContentIndex,
   Lesson,
+  LevelSummary,
   WordsFile,
 } from '../models/learning/content.model';
 import { MockTest } from '../models/learning/mock-test.model';
@@ -33,9 +34,14 @@ function checkVersion(raw: unknown, what: string): Rec {
 
 const tts = (text: string) => ({ tts: { text, lang: 'zh-CN' as const } });
 
-/** Nội dung JSON được phép bỏ `audio`; điền TTS từ chữ Hán để JSON gọn mà UI luôn có nguồn âm thanh. */
+/**
+ * Nội dung JSON được phép bỏ `audio`; điền TTS từ chữ Hán để JSON gọn mà UI luôn có nguồn âm thanh.
+ * Từ vựng theo schema mới chỉ có `audioUrl` (mp3, có thể null): có URL thì dùng file thật kèm TTS dự phòng.
+ */
 function fillAudio(item: Rec | undefined, hanzi: unknown): void {
-  if (item && !item['audio'] && typeof hanzi === 'string') item['audio'] = tts(hanzi);
+  if (!item || item['audio'] || typeof hanzi !== 'string') return;
+  const url = item['audioUrl'];
+  item['audio'] = typeof url === 'string' && url ? { url, ...tts(hanzi) } : tts(hanzi);
 }
 
 export function parseIndex(raw: unknown): ContentIndex {
@@ -63,6 +69,25 @@ export function parseIndex(raw: unknown): ContentIndex {
   return json as unknown as ContentIndex;
 }
 
+/**
+ * Bộ thủ: nội dung tĩnh cũ là `{char, meaning}`, bản soạn theo schema mới là mảng chuỗi (`["亻","尔"]`, không có nghĩa).
+ * Chuẩn hoá về `{char, meaning}` (nghĩa rỗng thì giao diện chỉ hiện chữ).
+ */
+function normalizeRadicals(word: Rec): void {
+  const radicals = word['radicals'];
+  if (!Array.isArray(radicals)) {
+    delete word['radicals'];
+    return;
+  }
+  word['radicals'] = radicals.flatMap((r: unknown) =>
+    typeof r === 'string' && r
+      ? [{ char: r, meaning: { vi: '' } }]
+      : isRec(r) && typeof r['char'] === 'string'
+        ? [r]
+        : [],
+  );
+}
+
 export function parseWords(raw: unknown): WordsFile {
   const json = checkVersion(raw, 'words.json');
   need(Array.isArray(json['words']), 'words.json thiếu words');
@@ -76,6 +101,7 @@ export function parseWords(raw: unknown): WordsFile {
       `từ không hợp lệ: ${String((word as Rec)?.['id'])}`,
     );
     fillAudio(word, word['hanzi']);
+    normalizeRadicals(word);
     if (isRec(word['example'])) fillAudio(word['example'], word['example']['hanzi']);
   }
   return json as unknown as WordsFile;
@@ -141,4 +167,32 @@ export function parseMockTest(raw: unknown): MockTest {
   }
   json['passPercent'] ??= 60;
   return json as unknown as MockTest;
+}
+
+/** Mục lục từ API (`GET /content/index`): chỉ có `levels`, không có file/đề thi thử. */
+export function parseApiIndex(raw: unknown): { levels: LevelSummary[] } {
+  need(isRec(raw) && Array.isArray(raw['levels']), 'mục lục thiếu levels');
+  for (const level of raw['levels'] as Rec[]) {
+    need(isRec(level) && typeof level['band'] === 'number', 'level thiếu band');
+    need(Array.isArray(level['lessons']), `level ${String(level['band'])} thiếu lessons`);
+    for (const lesson of level['lessons'] as Rec[]) {
+      need(
+        typeof lesson['id'] === 'string' && isRec(lesson['title']),
+        'bài trong mục lục thiếu id/title',
+      );
+    }
+  }
+  // API không có file tĩnh: điền chuỗi rỗng để dùng chung kiểu với nội dung tĩnh.
+  const levels = (raw['levels'] as Rec[]).map((level) => ({
+    ...level,
+    wordsFile: '',
+    lessons: (level['lessons'] as Rec[]).map((lesson) => ({ ...lesson, file: '' })),
+  }));
+  return { levels } as unknown as { levels: LevelSummary[] };
+}
+
+/** Danh sách từ từ API (`GET /content/words`): một mảng, được bọc để dùng chung `parseWords`. */
+export function parseWordList(raw: unknown): WordsFile {
+  need(Array.isArray(raw), 'danh sách từ vựng không phải mảng');
+  return parseWords({ schemaVersion: CONTENT_SCHEMA_VERSION, words: raw });
 }

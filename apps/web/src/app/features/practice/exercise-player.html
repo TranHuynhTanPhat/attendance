@@ -22,6 +22,10 @@
         />
       } @else if (item.type === 'order') {
         <app-order-exercise [exercise]="item" [initial]="savedAnswer()" [locked]="locked()" [result]="result()" (answerChange)="onAnswer($event)" />
+      } @else if (item.type === 'matching') {
+        <app-matching-exercise [exercise]="item" [initial]="savedAnswer()" [locked]="locked()" [result]="result()" (answerChange)="onAnswer($event)" />
+      } @else if (item.type === 'true-false') {
+        <app-true-false-exercise [exercise]="item" [initial]="savedAnswer()" [locked]="locked()" [result]="result()" (answerChange)="onAnswer($event)" />
       }
     }
 
@@ -49,8 +53,8 @@
                 <svg lucideCircleX [size]="20"></svg>
                 {{ i18n.t('practice.wrong') }}
               </p>
-              @if (res?.expected) {
-                <p class="mt-2 text-sm text-fg">{{ i18n.t('practice.answerWas', { answer: res?.expected ?? '' }) }}</p>
+              @if (expectedLabel(ex, res); as expected) {
+                <p class="mt-2 text-sm text-fg">{{ i18n.t('practice.answerWas', { answer: expected }) }}</p>
               }
               <p class="mt-1 text-sm text-fg">{{ i18n.loc(ex.explanation) }}</p>
             </div>

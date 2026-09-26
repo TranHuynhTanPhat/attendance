@@ -3,9 +3,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ContentIndex, Lesson, WordsFile } from '../models/learning/content.model';
 import { MockTest } from '../models/learning/mock-test.model';
+import { environment } from '../../../environments/environment';
 import {
+  apiLessonAssetRefs,
   collectAudioUrls,
+  contentApiUrl,
   contentKey,
+  isApiContentUrl,
   isContentUrl,
   lessonAssetRefs,
   mockAssetRefs,
@@ -131,5 +135,67 @@ describe('mockAssetRefs (đề thi thử mẫu thật)', () => {
     expect(out).toContainEqual({ url: '/content/audio/q1.mp3' });
     expect(out).toContainEqual({ url: '/content/audio/q1-slow.mp3' });
     expect(out.filter((r) => r.url.includes('audio')).every((r) => !r.optional)).toBe(true);
+  });
+});
+
+describe('URL nội dung từ API', () => {
+  it('nhận diện URL API, khoá giữ query khác `v`', () => {
+    const words = contentApiUrl('words?band=2');
+    expect(words).toBe(`${environment.apiUrl}content/words?band=2`);
+    expect(isApiContentUrl(words)).toBe(true);
+    expect(isContentUrl(words)).toBe(true);
+    expect(isContentUrl(`${environment.apiUrl}users`)).toBe(false);
+    expect(contentKey(`${words}&v=3`)).toBe(words);
+    expect(contentKey(contentApiUrl('words?band=1'))).not.toBe(contentKey(words));
+  });
+
+  it('apiLessonAssetRefs: mục lục, bài, từ các band ≤ band bài, nét chữ, mp3', () => {
+    const lesson = {
+      schemaVersion: 1,
+      id: 'hsk2-l01',
+      band: 2,
+      order: 1,
+      title: { vi: 'x' },
+      blocks: [
+        { id: 'l01-writing', type: 'writing', chars: ['你'], mode: 'trace' },
+        {
+          id: 'l01-dialogue',
+          type: 'dialogue',
+          speakers: [],
+          lines: [
+            {
+              speakerId: 'a',
+              hanzi: '你好',
+              pinyin: 'nǐ hǎo',
+              meaning: { vi: 'x' },
+              audio: { url: 'https://res.cloudinary.com/x/d0.mp3' },
+            },
+          ],
+        },
+      ],
+    } as Lesson;
+    lesson.media = {
+      pptxUrl: 'https://res.cloudinary.com/x/slides.pptx',
+      audioTracks: [
+        { group: 'dialogue', index: 1, url: 'https://res.cloudinary.com/x/01-1.mp3' },
+        { group: 'other', index: 1, url: 'https://res.cloudinary.com/x/01-4.mp3' },
+      ],
+    };
+    const refs = apiLessonAssetRefs(lesson, []);
+    const urls = refs.map((r) => r.url);
+    expect(urls).toContain(contentApiUrl('index'));
+    expect(urls).toContain(contentApiUrl('lessons/hsk2-l01'));
+    expect(urls).toContain(contentApiUrl('words?band=1'));
+    expect(urls).toContain(contentApiUrl('words?band=2'));
+    expect(urls).not.toContain(contentApiUrl('words?band=3'));
+    expect(urls).toContain('/content/strokes/4f60.json');
+    expect(urls).toContain('https://res.cloudinary.com/x/d0.mp3');
+    // bản ghi âm nguyên đoạn có trong gói; PowerPoint thì không
+    expect(urls).toContain('https://res.cloudinary.com/x/01-1.mp3');
+    expect(urls).toContain('https://res.cloudinary.com/x/01-4.mp3');
+    expect(urls).not.toContain('https://res.cloudinary.com/x/slides.pptx');
+    // âm thanh KHÔNG optional, nét chữ optional
+    expect(refs.find((r) => r.url.endsWith('d0.mp3'))?.optional).toBeUndefined();
+    expect(refs.find((r) => r.url.includes('strokes'))?.optional).toBe(true);
   });
 });

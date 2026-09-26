@@ -46,13 +46,15 @@ export class CloudinaryService {
   }
 
   /**
-   * Tải buffer lên với `publicId` cố định (băm nội dung) và `overwrite: false`: hai lần tải cùng nội dung
-   * — kể cả song song — cùng trỏ về một asset, không sinh bản sao.
+   * Tải buffer lên với `publicId` cố định. Mặc định `overwrite: false` (dùng với `publicId` = băm nội dung): hai lần
+   * tải cùng nội dung — kể cả song song — cùng trỏ về một asset, không sinh bản sao. `overwrite: true` cho asset đặt
+   * tên theo người soạn (import bài HSK): tải lại file đã sửa thì thay nội dung.
    */
   async upload(
     buffer: Buffer,
     publicId: string,
     folder: string,
+    options: { overwrite?: boolean } = {},
   ): Promise<StoredFile> {
     this.assertConfigured();
     const result = await new Promise<UploadApiResponse>((resolve, reject) => {
@@ -62,7 +64,9 @@ export class CloudinaryService {
             folder,
             public_id: publicId,
             resource_type: 'auto',
-            overwrite: false,
+            overwrite: options.overwrite ?? false,
+            // Ghi đè thì làm mới cache CDN, nếu không người học vẫn nhận bản cũ.
+            invalidate: options.overwrite ?? false,
             unique_filename: false,
             use_filename: false,
           },
@@ -84,6 +88,16 @@ export class CloudinaryService {
       publicId: result.public_id,
       resourceType: result.resource_type as CloudinaryResourceType,
     };
+  }
+
+  /** URL + publicId có đúng là asset của cloud mình cấu hình không (chặn client nhét URL tuỳ ý vào DB). */
+  isOwnAsset(url: string, publicId: string): boolean {
+    const cloudName = cloudinary.config().cloud_name;
+    if (!this.configured || !cloudName) return false;
+    return (
+      url.startsWith(`https://res.cloudinary.com/${cloudName}/`) &&
+      url.includes(publicId)
+    );
   }
 
   async destroy(

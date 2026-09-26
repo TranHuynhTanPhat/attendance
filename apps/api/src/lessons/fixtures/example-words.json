@@ -1,0 +1,94 @@
+[
+  {
+    "id": "w-nihao",
+    "hanzi": "你好",
+    "pinyin": "nǐ hǎo",
+    "band": 1,
+    "partOfSpeech": "phrase",
+    "meaning": { "vi": "xin chào", "en": "hello" },
+    "audioUrl": null
+  },
+  {
+    "id": "w-xiexie",
+    "hanzi": "谢谢",
+    "pinyin": "xièxie",
+    "band": 1,
+    "partOfSpeech": "phrase",
+    "meaning": { "vi": "cảm ơn", "en": "thank you" },
+    "audioUrl": null
+  },
+  {
+    "id": "w-zaijian",
+    "hanzi": "再见",
+    "pinyin": "zàijiàn",
+    "band": 1,
+    "partOfSpeech": "phrase",
+    "meaning": { "vi": "tạm biệt", "en": "goodbye" },
+    "audioUrl": null
+  },
+  {
+    "id": "w-qingwen",
+    "hanzi": "请问",
+    "pinyin": "qǐngwèn",
+    "band": 1,
+    "partOfSpeech": "phrase",
+    "meaning": { "vi": "xin hỏi", "en": "excuse me, may I ask" },
+    "audioUrl": null
+  },
+  {
+    "id": "w-wo",
+    "hanzi": "我",
+    "pinyin": "wǒ",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": { "vi": "tôi", "en": "I, me" },
+    "audioUrl": null
+  },
+  {
+    "id": "w-ni",
+    "hanzi": "你",
+    "pinyin": "nǐ",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": { "vi": "bạn", "en": "you" },
+    "audioUrl": null,
+    "radicals": ["亻", "尔"]
+  },
+  {
+    "id": "w-jiao",
+    "hanzi": "叫",
+    "pinyin": "jiào",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": { "vi": "tên là, gọi là", "en": "to be called" },
+    "audioUrl": null
+  },
+  {
+    "id": "w-mingzi",
+    "hanzi": "名字",
+    "pinyin": "míngzi",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": { "vi": "tên", "en": "name" },
+    "audioUrl": null
+  },
+  {
+    "id": "w-hen",
+    "hanzi": "很",
+    "pinyin": "hěn",
+    "band": 1,
+    "partOfSpeech": "adverb",
+    "meaning": { "vi": "rất", "en": "very" },
+    "audioUrl": null,
+    "radicals": ["彳", "艮"]
+  },
+  {
+    "id": "w-gaoxing",
+    "hanzi": "高兴",
+    "pinyin": "gāoxìng",
+    "band": 1,
+    "partOfSpeech": "adjective",
+    "meaning": { "vi": "vui", "en": "happy, glad" },
+    "audioUrl": null
+  }
+]

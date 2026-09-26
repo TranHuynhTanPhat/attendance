@@ -1,4 +1,5 @@
 import { ContentIndex, Lesson, LessonSummary, Word } from '../models/learning/content.model';
+import { environment } from '../../../environments/environment';
 import { HskBand } from '../models/learning/hsk.model';
 import { MockTest, MockTestSummary } from '../models/learning/mock-test.model';
 
@@ -18,10 +19,27 @@ export const strokePath = (char: string): string | null => {
   return code === undefined ? null : contentPath(`strokes/${code.toString(16)}.json`);
 };
 
-/** Khoá lưu trữ của một URL nội dung: bỏ query (`?v=`) để đổi phiên bản không làm mất khớp. */
-export const contentKey = (url: string): string => url.split('?')[0];
+/** URL của API nội dung học (bài, từ vựng, mục lục lưu ở CSDL) — cần token, khác file tĩnh `/content/**`. */
+export const contentApiUrl = (path: string): string => `${environment.apiUrl}content/${path}`;
 
-export const isContentUrl = (url: string): boolean => contentKey(url).startsWith('/content/');
+export const isApiContentUrl = (url: string): boolean =>
+  url.startsWith(`${environment.apiUrl}content/`);
+
+/**
+ * Khoá lưu trữ của một URL nội dung: bỏ tham số `v` (phiên bản) để đổi phiên bản không làm mất khớp,
+ * GIỮ các tham số khác (API: `words?band=1` và `words?band=2` là hai file khác nhau).
+ */
+export const contentKey = (url: string): string => {
+  const [path, query] = url.split('?');
+  if (!query) return path;
+  const params = new URLSearchParams(query);
+  params.delete('v');
+  const rest = params.toString();
+  return rest ? `${path}?${rest}` : path;
+};
+
+export const isContentUrl = (url: string): boolean =>
+  url.split('?')[0].startsWith('/content/') || isApiContentUrl(url);
 
 /** Mọi `url`/`slowUrl` của các trường `audio` ở bất kỳ độ sâu nào trong dữ liệu bài học. */
 export function collectAudioUrls(value: unknown, out = new Set<string>()): string[] {
@@ -86,5 +104,36 @@ export function mockAssetRefs(summary: MockTestSummary, test: MockTest): AssetRe
   const refs: AssetRef[] = [{ url: contentPath('index.json') }, { url: contentPath(summary.file) }];
   // Âm thanh KHÔNG optional: đề báo "sẵn sàng" mà thiếu tiếng thì thí sinh mất câu nghe giữa giờ thi.
   for (const url of collectAudioUrls(test)) refs.push({ url });
+  return refs;
+}
+
+/**
+ * Như `lessonAssetRefs` nhưng cho bài lấy từ API: mục lục, bài, từ vựng của các band ≤ band của bài (bài dùng
+ * lại từ ở band thấp hơn), nét chữ (file tĩnh) và mp3 trên Cloudinary. PPTX/ảnh minh hoạ KHÔNG đưa vào gói.
+ */
+export function apiLessonAssetRefs(lesson: Lesson, words: Word[]): AssetRef[] {
+  const chars = new Set<string>();
+  for (const word of words) {
+    hanChars(word.hanzi).forEach((ch) => chars.add(ch));
+    word.radicals?.forEach((r) => hanChars(r.char).forEach((ch) => chars.add(ch)));
+  }
+  for (const block of lesson.blocks) {
+    if (block.type === 'writing') block.chars.forEach((ch) => chars.add(ch));
+  }
+
+  const refs: AssetRef[] = [
+    { url: contentApiUrl('index') },
+    { url: contentApiUrl(`lessons/${lesson.id}`) },
+  ];
+  for (let band = 1; band <= lesson.band; band++) {
+    refs.push({ url: contentApiUrl(`words?band=${band}`) });
+  }
+  for (const ch of chars) {
+    const url = strokePath(ch);
+    if (url) refs.push({ url, optional: true });
+  }
+  for (const url of collectAudioUrls([lesson, words])) refs.push({ url });
+  // Bản ghi âm nguyên đoạn (bài khoá + khác): không nằm dưới khoá `audio` nên liệt kê riêng.
+  for (const track of lesson.media?.audioTracks ?? []) refs.push({ url: track.url });
   return refs;
 }

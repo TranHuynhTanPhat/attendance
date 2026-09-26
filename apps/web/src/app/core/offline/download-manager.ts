@@ -6,7 +6,8 @@ import { ContentService } from '../content/content.service';
 import { CONTENT_VERSION } from '../content/content.version';
 import { ContentError } from '../content/content.validator';
 import { LessonSummary } from '../models/learning/content.model';
-import { AssetRef, contentKey, isContentUrl } from './asset-refs';
+import { AuthService } from '../auth/auth.service';
+import { AssetRef, contentKey, isApiContentUrl, isContentUrl } from './asset-refs';
 import { isNetworkDown } from './network-errors';
 import { OfflineStore, OfflineStoreError, PackMeta } from './offline-store';
 
@@ -27,7 +28,9 @@ const packId = (lessonId: string) => `lesson:${lessonId}`;
 const mockPackId = (testId: string) => `mock:${testId}`;
 const without = <T>(record: Record<string, T>, key: string): Record<string, T> =>
   Object.fromEntries(Object.entries(record).filter(([k]) => k !== key));
-const withVersion = (url: string) => (isContentUrl(url) ? `${url}?v=${CONTENT_VERSION}` : url);
+// API nội dung không nhận tham số lạ (`v`) nên chỉ gắn phiên bản cho file tĩnh.
+const withVersion = (url: string) =>
+  isContentUrl(url) && !isApiContentUrl(url) ? `${url}?v=${CONTENT_VERSION}` : url;
 /** Khoá lưu: nội dung bỏ query `?v=`; URL âm thanh ngoài giữ NGUYÊN (query có thể là chữ ký bắt buộc). */
 const storageKey = (url: string) => (isContentUrl(url) ? contentKey(url) : url);
 
@@ -57,6 +60,7 @@ function classify(error: unknown): DownloadFailure {
 export class DownloadManager {
   private readonly store = inject(OfflineStore);
   private readonly content = inject(ContentService);
+  private readonly auth = inject(AuthService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   private readonly packs = signal<Record<string, PackMeta>>({});
@@ -303,7 +307,12 @@ export class DownloadManager {
     const existing = await this.store.getAsset(key);
     if (existing?.version === CONTENT_VERSION) return existing.data.byteLength;
 
-    const response = await fetch(withVersion(ref.url), { signal });
+    // Nội dung từ API cần token (fetch() không đi qua interceptor).
+    const token = isApiContentUrl(ref.url) ? this.auth.getToken() : null;
+    const response = await fetch(withVersion(ref.url), {
+      signal,
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
     // Có service worker thì mất mạng hiện ra là phản hồi 504 chứ không phải fetch() ném lỗi.
     if (isNetworkDown(response.status)) throw new NetworkDownError(ref.url);
     if (!response.ok || !looksValid(ref.url, response.headers.get('content-type'))) {

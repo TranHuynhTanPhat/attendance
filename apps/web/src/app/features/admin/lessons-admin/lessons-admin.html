@@ -1,0 +1,148 @@
+<section class="space-y-6">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-fg">Quản lý bài học HSK</h1>
+      <p class="mt-1 text-sm text-fg-muted">
+        Tổng cộng {{ total() }} bài (gồm cả bài nháp — học sinh chỉ thấy bài đã đăng).
+      </p>
+    </div>
+    <a
+      routerLink="/admin/lessons/import"
+      class="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-brand-fg transition-colors hover:bg-brand-strong"
+    >
+      <svg lucideFolderInput [size]="18"></svg>
+      Nhập từ thư mục
+    </a>
+  </header>
+
+  <div class="flex flex-wrap items-end gap-3">
+    <div class="relative min-w-56 flex-1 sm:max-w-sm">
+      <label for="lesson-search" class="sr-only">Tìm bài học</label>
+      <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle">
+        <svg lucideSearch [size]="18"></svg>
+      </span>
+      <input
+        id="lesson-search"
+        type="search"
+        [value]="keyword()"
+        (input)="onKeyword($event)"
+        placeholder="Tìm theo mã hoặc tên bài..."
+        class="w-full rounded-lg border border-line bg-surface py-2.5 pl-10 pr-4 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand"
+      />
+    </div>
+    <div>
+      <label for="lesson-band" class="mb-1 block text-xs text-fg-muted">Band</label>
+      <select
+        id="lesson-band"
+        (change)="onBand($event)"
+        class="rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand"
+      >
+        <option value="">Tất cả</option>
+        @for (b of bands; track b) {
+          <option [value]="b">HSK {{ b }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label for="lesson-status" class="mb-1 block text-xs text-fg-muted">Trạng thái</label>
+      <select
+        id="lesson-status"
+        (change)="onStatus($event)"
+        class="rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand"
+      >
+        <option value="">Tất cả</option>
+        <option value="published">Đã đăng</option>
+        <option value="draft">Nháp</option>
+      </select>
+    </div>
+  </div>
+
+  @if (loading() || error()) {
+    <app-state-block
+      [loading]="loading()"
+      [error]="error()"
+      loadingText="Đang tải bài học..."
+      (retry)="load()"
+    />
+  } @else if (!items().length) {
+    <app-state-block
+      [empty]="true"
+      emptyText="Chưa có bài học nào. Bấm “Nhập từ thư mục” để thêm bài soạn."
+    />
+  } @else {
+    <div class="overflow-x-auto rounded-xl border border-line bg-surface">
+      <table class="w-full min-w-176 text-left text-sm">
+        <thead class="border-b border-line text-xs uppercase text-fg-muted">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-medium">Bài</th>
+            <th scope="col" class="px-4 py-3 font-medium">Số từ</th>
+            <th scope="col" class="px-4 py-3 font-medium">Slide</th>
+            <th scope="col" class="px-4 py-3 font-medium">Trạng thái</th>
+            <th scope="col" class="px-4 py-3 font-medium">Cập nhật</th>
+            <th scope="col" class="px-4 py-3 text-right font-medium">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          @for (lesson of items(); track lesson.id) {
+            <tr class="hover:bg-surface-muted">
+              <td class="px-4 py-3">
+                <a
+                  [routerLink]="['/learn', lesson.id]"
+                  class="font-medium text-fg hover:underline"
+                  >{{ lesson.title.vi }}</a
+                >
+                <p class="text-xs text-fg-muted">
+                  {{ lesson.id }} · HSK {{ lesson.band }} · bài {{ lesson.order }}
+                </p>
+              </td>
+              <td class="px-4 py-3 tabular-nums text-fg-muted">{{ lesson.wordCount }}</td>
+              <td class="px-4 py-3 text-fg-muted">{{ lesson.hasSlides ? 'Có' : '—' }}</td>
+              <td class="px-4 py-3">
+                @if (lesson.status === 'published') {
+                  <span class="rounded-full bg-ok-soft px-2.5 py-1 text-xs font-medium text-ok"
+                    >Đã đăng</span
+                  >
+                } @else {
+                  <span
+                    class="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-fg-muted"
+                    >Nháp</span
+                  >
+                }
+              </td>
+              <td class="px-4 py-3 text-fg-muted">
+                {{ lesson.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    (click)="toggle(lesson)"
+                    [disabled]="busyId() === lesson.id"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-brand disabled:opacity-50"
+                  >
+                    @if (lesson.status === 'published') {
+                      <svg lucideEyeOff [size]="14"></svg>
+                      Ẩn
+                    } @else {
+                      <svg lucideEye [size]="14"></svg>
+                      Đăng
+                    }
+                  </button>
+                  <button
+                    type="button"
+                    (click)="remove(lesson)"
+                    class="rounded-lg p-2 text-fg-muted transition-colors hover:bg-danger-soft hover:text-danger"
+                    [attr.aria-label]="'Xóa bài ' + lesson.title.vi"
+                  >
+                    <svg lucideTrash2 [size]="16"></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="load($event)" />
+  }
+</section>

@@ -14,6 +14,7 @@ const BLOCK: Record<GrammarRole, string> = {
   place: 'border-role-place bg-role-place-soft',
   measure: 'border-role-measure bg-role-measure-soft',
   adjective: 'border-role-adjective bg-role-adjective-soft',
+  classifier: 'border-role-classifier bg-role-classifier-soft',
 };
 const LABEL: Record<GrammarRole, string> = {
   subject: 'text-role-subject',
@@ -25,6 +26,7 @@ const LABEL: Record<GrammarRole, string> = {
   place: 'text-role-place',
   measure: 'text-role-measure',
   adjective: 'text-role-adjective',
+  classifier: 'text-role-classifier',
 };
 const NAME_KEY: Record<GrammarRole, I18nKey> = {
   subject: 'grammar.role.subject',
@@ -36,6 +38,7 @@ const NAME_KEY: Record<GrammarRole, I18nKey> = {
   place: 'grammar.role.place',
   measure: 'grammar.role.measure',
   adjective: 'grammar.role.adjective',
+  classifier: 'grammar.role.classifier',
 };
 
 /** Một thành phần trong công thức câu: khối màu theo vai trò + NHÃN CHỮ vai trò (không chỉ dựa màu). */

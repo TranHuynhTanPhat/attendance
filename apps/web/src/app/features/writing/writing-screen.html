@@ -2,7 +2,7 @@
   [loading]="loading()"
   [error]="error()"
   [empty]="!loading() && !error() && chars().length === 0"
-  [emptyText]="i18n.t('writing.noChars')"
+  [emptyText]="identify() ? i18n.t('writing.identify.none') : i18n.t('writing.noChars')"
   [loadingText]="i18n.t('common.loading')"
   (retry)="load()"
 />
@@ -10,11 +10,27 @@
 @if (chars().length > 0) {
   <div class="space-y-6">
     @for (char of currentList(); track char) {
-      <app-writing-pad [char]="char" (completed)="onCompleted($event)" />
+      @if (identify() && currentQuestion(); as question) {
+        <app-writing-identify [question]="question" (completed)="onCompleted($event)" />
+      } @else {
+        <app-writing-pad
+          [char]="char"
+          [startMode]="startMode()"
+          [showModel]="block()?.mode === 'copy' || block()?.mode === 'free'"
+          (completed)="onCompleted($event)"
+        />
+      }
     }
 
     <div class="mx-auto max-w-sm">
-      <button appButton type="button" size="lg" [block]="true" [disabled]="!canAdvance()" (click)="next()">
+      <button
+        appButton
+        type="button"
+        size="lg"
+        [block]="true"
+        [disabled]="!canAdvance()"
+        (click)="next()"
+      >
         {{ isLast() ? i18n.t('writing.finish') : i18n.t('writing.next') }}
       </button>
       @if (!canAdvance()) {

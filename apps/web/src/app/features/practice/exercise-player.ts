@@ -20,7 +20,9 @@ import { Localized } from '../../core/models/learning/hsk.model';
 import { Button } from '../../shared/ui/button/button';
 import { ChoiceExercise } from './choice-exercise';
 import { FillInExercise } from './fill-in-exercise';
+import { MatchingExerciseView } from './matching-exercise';
 import { OrderExercise } from './order-exercise';
+import { TrueFalseExerciseView } from './true-false-exercise';
 
 /** practice: chấm và giải thích ngay sau mỗi câu · exam: không cho biết đúng/sai, chấm cả bài khi nộp. */
 export type ExerciseMode = 'practice' | 'exam';
@@ -50,6 +52,8 @@ export interface PlayerOutcome {
     ChoiceExercise,
     FillInExercise,
     OrderExercise,
+    MatchingExerciseView,
+    TrueFalseExerciseView,
     Button,
     LucideCircleCheck,
     LucideCircleX,
@@ -96,10 +100,10 @@ export class ExercisePlayer implements OnInit {
   protected readonly result = computed(() => this.results()[this.index()] ?? null);
   protected readonly locked = computed(() => this.mode() === 'practice' && this.result() !== null);
   protected readonly isLast = computed(() => this.index() === this.items().length - 1);
-  /** Điền từ / sắp xếp cần bấm "Kiểm tra"; trắc nghiệm và nghe-chọn chấm ngay khi chọn. */
+  /** Điền từ / sắp xếp / nối cặp cần bấm "Kiểm tra"; trắc nghiệm, nghe-chọn và đúng/sai chấm ngay khi chọn. */
   protected readonly needsCheck = computed(() => {
     const type = this.current()?.type;
-    return type === 'fill-in' || type === 'order';
+    return type === 'fill-in' || type === 'order' || type === 'matching';
   });
 
   constructor() {
@@ -132,6 +136,14 @@ export class ExercisePlayer implements OnInit {
     const index = Math.min(Math.max(initial?.index ?? 0, 0), Math.max(items.length - 1, 0));
     this.index.set(index);
     this.draft.set(answers[index] ?? null);
+  }
+
+  /** Đáp án đúng hiển thị khi trả lời sai (đúng/sai cần dịch thành chữ, các dạng khác dùng `expected` của hàm chấm). */
+  protected expectedLabel(exercise: Exercise, result: GradeResult | null): string {
+    if (exercise.type === 'true-false') {
+      return this.i18n.t(exercise.answer ? 'ex.tf.true' : 'ex.tf.false');
+    }
+    return result?.expected ?? '';
   }
 
   protected onAnswer(answer: Answer | null): void {

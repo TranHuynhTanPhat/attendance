@@ -19,6 +19,7 @@ import { AUDIO_SOURCE_RESOLVER } from './core/audio/audio-source';
 import { IndexedDbOfflineStore, OfflineStore } from './core/offline/offline-store';
 import { offlineContentInterceptor } from './core/offline/offline-content.interceptor';
 import { ContentService } from './core/content/content.service';
+import { HttpContentService } from './core/content/http-content.service';
 import { StaticContentService } from './core/content/static-content.service';
 import { provideLearningSync } from './core/learning/sync/provide-learning-sync';
 
@@ -35,8 +36,9 @@ export const appConfig: ApplicationConfig = {
     provideClientHydration(withEventReplay()),
     provideHttpClient(withInterceptors([jwtInterceptor, offlineContentInterceptor]), withFetch()),
     { provide: LOCALE_ID, useValue: 'vi' },
-    // Nguồn nội dung học tập: JSON tĩnh. Đổi sang HttpContentService khi có backend/CMS.
-    { provide: ContentService, useClass: StaticContentService },
+    // Nguồn nội dung học tập: bài + từ vựng từ API (CSDL/Cloudinary); đề thi thử và nét chữ vẫn là file tĩnh.
+    StaticContentService,
+    { provide: ContentService, useClass: HttpContentService },
     // Kho nội dung ngoại tuyến (IndexedDB) + phát âm thanh từ bản đã tải khi có.
     { provide: OfflineStore, useClass: IndexedDbOfflineStore },
     {

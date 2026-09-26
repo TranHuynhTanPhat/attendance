@@ -17,17 +17,18 @@ export interface AudioRef {
   tts?: { text: string; lang: 'zh-CN' };
 }
 
+/** Theo `hsk-word.schema.json`. */
 export type PartOfSpeech =
   | 'noun'
   | 'verb'
-  | 'adj'
-  | 'adv'
-  | 'pron'
-  | 'num'
+  | 'adjective'
+  | 'adverb'
+  | 'pronoun'
+  | 'numeral'
   | 'measure'
   | 'particle'
-  | 'prep'
-  | 'conj'
+  | 'preposition'
+  | 'conjunction'
   | 'phrase';
 
 export interface Radical {
@@ -48,10 +49,14 @@ export interface Word {
   hanzi: string;
   /** Pinyin có dấu thanh, các âm tiết cách nhau bằng dấu cách (vd "xiè xie"). */
   pinyin: string;
-  pos: PartOfSpeech;
+  /** Có thể thiếu (schema cho phép bỏ). */
+  partOfSpeech?: PartOfSpeech;
   band: HskBand;
   meaning: Localized;
+  /** Bộ thủ: schema mới không có, chỉ còn ở nội dung tĩnh cũ — thiếu thì giao diện ẩn mục này. */
   radicals?: Radical[];
+  /** URL mp3 phát âm (từ CSDL); `parseWords` dựng `audio` từ đây, rơi về TTS khi null. */
+  audioUrl?: string | null;
   audio: AudioRef;
   example?: ExampleSentence;
 }
@@ -66,6 +71,7 @@ export type GrammarRole =
   | 'time'
   | 'place'
   | 'measure'
+  | 'classifier'
   | 'adjective';
 
 export interface PatternPart {
@@ -115,11 +121,32 @@ export type LessonBlock = { id: string } & (
   | { type: 'vocabulary'; wordIds: string[] }
   | { type: 'grammar'; points: GrammarPoint[] }
   | { type: 'dialogue'; speakers: DialogueSpeaker[]; lines: DialogueLine[] }
-  | { type: 'writing'; chars: string[]; mode: 'trace' | 'free' }
+  | { type: 'writing'; chars: string[]; mode: WritingMode }
   | { type: 'exercises'; items: Exercise[] }
 );
 
+/**
+ * trace: tô theo nét mờ · copy: chữ mẫu cạnh khung trống, chép lại · identify: cho pinyin + nghĩa, chọn đúng chữ Hán.
+ * `free` là giá trị cũ của nội dung tĩnh (viết không có nét mờ) — coi như `copy`.
+ */
+export type WritingMode = 'trace' | 'copy' | 'identify' | 'free';
+
 export type LessonBlockType = LessonBlock['type'];
+
+/** Bản ghi âm nguyên đoạn của bài (không gắn với từng câu): `dialogue` = bài khoá, `other` = còn lại. */
+export interface AudioTrack {
+  group: 'dialogue' | 'other';
+  /** Thứ tự trong nhóm, từ 1. */
+  index: number;
+  url: string;
+}
+
+/** Tài liệu đính kèm bài (URL Cloudinary do import điền vào). */
+export interface LessonMedia {
+  pptxUrl?: string | null;
+  images?: { url: string; alt?: string }[];
+  audioTracks?: AudioTrack[];
+}
 
 export interface Lesson {
   schemaVersion: number;
@@ -129,6 +156,7 @@ export interface Lesson {
   title: Localized;
   summary?: Localized;
   blocks: LessonBlock[];
+  media?: LessonMedia;
 }
 
 /** Dòng tóm tắt bài trong index.json (không kèm nội dung block). */
@@ -138,8 +166,10 @@ export interface LessonSummary {
   order: number;
   title: Localized;
   summary?: Localized;
-  /** Đường dẫn tương đối dưới /content, vd "hsk1/l01.json". */
+  /** Đường dẫn tương đối dưới /content, vd "hsk1/l01.json". Rỗng với bài lấy từ API (không có file tĩnh). */
   file: string;
+  /** Bài có PowerPoint đính kèm (từ API). */
+  hasSlides?: boolean;
   wordCount: number;
   blockTypes: LessonBlockType[];
   estMinutes: number;
@@ -148,7 +178,7 @@ export interface LessonSummary {
 export interface LevelSummary {
   band: HskBand;
   title: Localized;
-  /** Đường dẫn file từ vựng của cấp, vd "hsk1/words.json". */
+  /** Đường dẫn file từ vựng của cấp, vd "hsk1/words.json". Rỗng với cấp lấy từ API. */
   wordsFile: string;
   lessons: LessonSummary[];
 }

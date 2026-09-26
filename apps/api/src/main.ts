@@ -11,8 +11,8 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  // Mặc định Express chỉ nhận JSON ≤ 100 kB — không đủ cho tiến độ học (PUT /learning/state, tối đa 1 MB sau khi kiểm tra).
-  app.useBodyParser('json', { limit: '2mb' });
+  // Mặc định Express chỉ nhận JSON ≤ 100 kB — không đủ cho tiến độ học (PUT /learning/state, tối đa 1 MB) và import bài (lesson + từ + danh sách file).
+  app.useBodyParser('json', { limit: '4mb' });
 
   // Global prefix
   app.setGlobalPrefix('api/v1');
@@ -64,6 +64,10 @@ async function bootstrap() {
     )
     .addTag('Documents', 'Tài liệu học tập')
     .addTag('Learning', 'Đồng bộ tiến độ học tiếng Trung giữa các thiết bị')
+    .addTag(
+      'Content',
+      'Bài học/từ vựng HSK (CSDL + Cloudinary) và import từ thư mục soạn',
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

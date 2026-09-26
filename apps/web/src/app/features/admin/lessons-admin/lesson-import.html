@@ -1,0 +1,309 @@
+<section class="space-y-6">
+  <header class="space-y-2">
+    <a
+      routerLink="/admin/lessons"
+      class="inline-flex items-center gap-1.5 text-sm text-fg-muted hover:text-fg"
+    >
+      <svg lucideArrowLeft [size]="16"></svg>
+      Quản lý bài học
+    </a>
+    <h1 class="text-2xl font-semibold text-fg">Nhập bài từ thư mục</h1>
+    <p class="max-w-3xl text-sm text-fg-muted">
+      Kéo cả thư mục soạn (gồm <code>hsk1-lNN/lesson.json</code>, <code>words.json</code>,
+      <code>slides.pptx</code>, <code>audio/*.mp3</code>, cùng <code>all-words.json</code> và
+      <code>audio-map.json</code> ở gốc) vào khung dưới. Hệ thống tự nhận diện từng file, tải
+      PowerPoint/ảnh/mp3 lên Cloudinary theo audio-map và điền URL PowerPoint vào
+      <code>lesson.json</code>. Bài nhập xong ở trạng thái <strong>nháp</strong> cho tới khi bạn
+      đăng.
+    </p>
+  </header>
+
+  <div
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave()"
+    (drop)="onDrop($event)"
+    class="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors"
+    [class]="dragging() ? 'border-brand bg-brand-soft' : 'border-line-strong bg-surface'"
+  >
+    <svg lucideFolderInput [size]="36" class="text-fg-subtle"></svg>
+    <p class="text-fg">Thả thư mục vào đây</p>
+    <p class="text-xs text-fg-muted">hoặc</p>
+    <label
+      class="cursor-pointer rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-brand-fg transition-colors hover:bg-brand-strong focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2"
+    >
+      Chọn thư mục
+      <input type="file" webkitdirectory class="sr-only" (change)="onPick($event)" />
+    </label>
+    <p class="text-xs text-fg-subtle">
+      Tối đa {{ maxFiles }} file mỗi lượt; file rác (.DS_Store…) tự bỏ qua.
+    </p>
+  </div>
+
+  @if (readError(); as message) {
+    <p
+      class="rounded-lg border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
+      role="alert"
+    >
+      {{ message }}
+    </p>
+  }
+
+  @if (session.scanning()) {
+    <p class="flex items-center gap-2 text-sm text-fg-muted" role="status">
+      <svg lucideLoaderCircle [size]="16" class="animate-spin"></svg>
+      Đang đọc và phân tích thư mục…
+    </p>
+  }
+
+  @if (session.problems().length > 0) {
+    <div
+      class="rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger"
+      role="alert"
+    >
+      <p class="font-semibold">Vấn đề ở cấp thư mục</p>
+      <ul class="mt-1 list-disc space-y-0.5 pl-5">
+        @for (problem of session.problems(); track problem) {
+          <li>{{ problem }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (session.items().length > 0) {
+    <div
+      class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4"
+    >
+      <div class="space-y-2 text-sm text-fg">
+        <label class="flex items-center gap-2">
+          <input
+            type="checkbox"
+            [checked]="session.overwriteWords()"
+            (change)="setOption('overwrite', $event)"
+            [disabled]="session.running()"
+          />
+          Ghi đè từ vựng đã có trong hệ thống nếu nội dung khác
+        </label>
+        <label class="flex items-center gap-2">
+          <input
+            type="checkbox"
+            [checked]="session.force()"
+            (change)="setOption('force', $event)"
+            [disabled]="session.running()"
+          />
+          Cho phép bài đã đăng mất/đổi id block hoặc bài tập (tiến độ học sinh có thể mất khớp)
+        </label>
+      </div>
+      <button
+        type="button"
+        (click)="session.importSelected()"
+        [disabled]="session.running() || session.selectable().length === 0"
+        class="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-brand-fg transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <svg lucideSave [size]="18"></svg>
+        Nhập {{ session.selectable().length }} bài
+      </button>
+    </div>
+
+    <ul class="space-y-4">
+      @for (item of session.items(); track item.id) {
+        @let report = item.report();
+        <li class="rounded-xl border border-line bg-surface p-4">
+          <div class="flex flex-wrap items-start gap-3">
+            <input
+              type="checkbox"
+              class="mt-1.5"
+              [checked]="item.selected()"
+              [disabled]="item.phase() !== 'ready' || session.running()"
+              (change)="toggleSelected(item, $event)"
+              [attr.aria-label]="'Chọn bài ' + item.id"
+            />
+            <div class="min-w-0 flex-1">
+              <p class="font-semibold text-fg">{{ item.scanned.title || item.id }}</p>
+              <p class="text-xs text-fg-muted">{{ item.id }} · {{ item.scanned.lessonDir }}</p>
+            </div>
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
+              [class]="
+                item.phase() === 'done'
+                  ? 'bg-ok-soft text-ok'
+                  : item.phase() === 'blocked' || item.phase() === 'failed'
+                    ? 'bg-danger-soft text-danger'
+                    : 'bg-surface-muted text-fg-muted'
+              "
+            >
+              @if (item.phase() === 'planning' || item.phase() === 'importing') {
+                <svg lucideLoaderCircle [size]="12" class="animate-spin"></svg>
+              } @else if (item.phase() === 'done') {
+                <svg lucideCircleCheck [size]="12"></svg>
+              }
+              {{ banner[item.phase()] }}
+            </span>
+          </div>
+
+          @if (report) {
+            <dl class="mt-3 grid gap-x-6 gap-y-1 text-sm text-fg-muted sm:grid-cols-2">
+              <div>
+                <dt class="mr-1 inline font-medium text-fg">Từ vựng:</dt>
+                <dd class="inline">{{ wordsSummary(item) }}</dd>
+              </div>
+              <div>
+                <dt class="mr-1 inline font-medium text-fg">Audio:</dt>
+                <dd class="inline">
+                  {{ report.audioMatched }}/{{ report.audioEntries }} bản ghi âm khớp file
+                </dd>
+              </div>
+              <div>
+                <dt class="mr-1 inline font-medium text-fg">Cần tải lên:</dt>
+                <dd class="inline">
+                  {{ report.uploads.length }} file{{ report.mediaChange ? ' (có PowerPoint)' : '' }}
+                </dd>
+              </div>
+              <div>
+                <dt class="mr-1 inline font-medium text-fg">Trong hệ thống:</dt>
+                <dd class="inline">
+                  {{
+                    report.lessonExists
+                      ? report.lessonPublished
+                        ? 'đã đăng — sẽ cập nhật'
+                        : 'bản nháp — sẽ cập nhật'
+                      : 'bài mới'
+                  }}
+                </dd>
+              </div>
+            </dl>
+          }
+
+          @if (
+            item.errors().length > 0 ||
+            item.scanned.problems.length > 0 ||
+            item.warnings().length > 0 ||
+            item.error()
+          ) {
+            <ul class="mt-3 space-y-1 text-sm">
+              @if (item.error(); as message) {
+                <li class="flex gap-2 text-danger">
+                  <svg lucideCircleAlert [size]="16" class="mt-0.5 shrink-0"></svg>{{ message }}
+                </li>
+              }
+              @for (issue of item.errors(); track issue.message) {
+                <li class="flex gap-2 text-danger">
+                  <svg lucideCircleAlert [size]="16" class="mt-0.5 shrink-0"></svg
+                  >{{ issue.message }}
+                </li>
+              }
+              @for (issue of item.warnings(); track issue.message) {
+                <li class="flex gap-2 text-warn">
+                  <svg lucideTriangleAlert [size]="16" class="mt-0.5 shrink-0"></svg
+                  >{{ issue.message }}
+                </li>
+              }
+              @for (problem of item.scanned.problems; track problem) {
+                <li class="flex gap-2 text-warn">
+                  <svg lucideTriangleAlert [size]="16" class="mt-0.5 shrink-0"></svg>{{ problem }}
+                </li>
+              }
+            </ul>
+          }
+
+          @if (item.phase() === 'importing') {
+            <div class="mt-3 space-y-1">
+              <app-progress-bar
+                [value]="item.percent()"
+                tone="ok"
+                [label]="'Tiến độ nhập ' + item.id"
+              />
+              <p class="text-xs text-fg-muted">
+                {{ item.step() }} ({{ item.uploadedCount() }}/{{ item.totalUploads() }} file)
+              </p>
+            </div>
+          }
+
+          @if (item.phase() === 'failed') {
+            <button
+              type="button"
+              (click)="session.retry(item)"
+              [disabled]="session.running()"
+              class="mt-3 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-fg hover:border-brand disabled:opacity-50"
+            >
+              Thử lại
+            </button>
+          }
+
+          @if (item.result(); as result) {
+            <div class="mt-3 space-y-3 rounded-lg bg-surface-muted p-3 text-sm">
+              <p class="text-fg">
+                Đã ghi <strong>{{ result.lessonId }}</strong> · {{ result.wordsCreated }} từ mới,
+                {{ result.wordsUpdated }} từ cập nhật · {{ result.assetsLinked }} file gắn với bài.
+              </p>
+              @if (result.lesson.media?.pptxUrl; as pptx) {
+                <p class="break-all text-fg-muted">
+                  <code>media.pptxUrl</code> đã điền:
+                  <a
+                    [href]="pptx"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-brand-text underline"
+                    >{{ pptx }}</a
+                  >
+                </p>
+              }
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  (click)="session.downloadLesson(item)"
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 font-medium text-fg hover:border-brand"
+                >
+                  <svg lucideDownload [size]="16"></svg>
+                  Tải lesson.json đã cập nhật
+                </button>
+                @if (session.canWriteBack()) {
+                  <button
+                    type="button"
+                    (click)="session.writeBackToFolder(item)"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 font-medium text-fg hover:border-brand"
+                  >
+                    <svg lucideSave [size]="16"></svg>
+                    Ghi đè lại vào thư mục gốc
+                  </button>
+                }
+                @if (!item.published()) {
+                  <button
+                    type="button"
+                    (click)="session.publish(item)"
+                    class="rounded-lg bg-brand px-3 py-1.5 font-medium text-brand-fg hover:bg-brand-strong"
+                  >
+                    Đăng ngay
+                  </button>
+                } @else {
+                  <span class="inline-flex items-center gap-1 font-medium text-ok"
+                    ><svg lucideCircleCheck [size]="16"></svg>Đã đăng</span
+                  >
+                }
+              </div>
+              @switch (item.writeBack()) {
+                @case ('written') {
+                  <p class="text-ok" role="status">Đã ghi đè lesson.json trong thư mục gốc.</p>
+                }
+                @case ('denied') {
+                  <p class="text-danger" role="alert">
+                    Không được cấp quyền ghi vào thư mục — dùng nút tải về.
+                  </p>
+                }
+                @case ('not-found') {
+                  <p class="text-danger" role="alert">
+                    Không tìm thấy lesson.json trong thư mục gốc để ghi đè.
+                  </p>
+                }
+                @case ('unsupported') {
+                  <p class="text-fg-muted" role="status">
+                    Trình duyệt này không hỗ trợ ghi lại vào thư mục — dùng nút tải về.
+                  </p>
+                }
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

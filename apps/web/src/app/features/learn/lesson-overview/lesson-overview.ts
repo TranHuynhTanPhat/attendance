@@ -4,12 +4,14 @@ import {
   LucideBookText,
   LucideChevronRight,
   LucideCircleCheck,
+  LucideDownload,
   LucideLightbulb,
   LucideDynamicIcon,
   LucideListChecks,
   LucideMessageCircle,
   LucideMic,
   LucidePenLine,
+  LucidePresentation,
   type LucideIcon,
 } from '@lucide/angular';
 import { ContentService } from '../../../core/content/content.service';
@@ -24,7 +26,9 @@ import {
 } from '../../../core/learning/lesson-routes';
 import { ProgressStore } from '../../../core/learning/progress.store';
 import { Lesson, LessonBlock, LessonBlockType } from '../../../core/models/learning/content.model';
+import { cloudinaryImage } from '../../../core/utils/cloudinary.util';
 import { HskBadge } from '../../../shared/ui/hsk-badge/hsk-badge';
+import { TrackList } from '../../../shared/ui/learning/track-list';
 import { DownloadButton } from '../../../shared/ui/offline/download-button';
 import { ProgressBar } from '../../../shared/ui/progress-bar/progress-bar';
 import { StateBlock } from '../../../shared/ui/state-block/state-block';
@@ -54,13 +58,16 @@ interface BlockRow {
   imports: [
     RouterLink,
     HskBadge,
+    TrackList,
     DownloadButton,
     ProgressBar,
     StateBlock,
     LucideDynamicIcon,
     LucideChevronRight,
     LucideCircleCheck,
+    LucideDownload,
     LucideMic,
+    LucidePresentation,
   ],
   templateUrl: './lesson-overview.html',
 })
@@ -73,6 +80,17 @@ export class LessonOverview {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly lesson = signal<Lesson | null>(null);
+
+  /** PowerPoint + ảnh minh hoạ đính kèm (URL Cloudinary do import điền vào `lesson.media`). */
+  protected readonly media = computed(() => {
+    const media = this.lesson()?.media;
+    const slides = media?.pptxUrl || null;
+    const images = media?.images ?? [];
+    const tracks = media?.audioTracks ?? [];
+    return slides || images.length > 0 || tracks.length > 0 ? { slides, images, tracks } : null;
+  });
+  protected readonly thumb = (url: string) => cloudinaryImage(url, 480);
+  protected readonly full = (url: string) => cloudinaryImage(url, 1600);
 
   protected readonly rows = computed<BlockRow[]>(() => {
     const lesson = this.lesson();

@@ -33,6 +33,10 @@
         </div>
       </div>
 
+      @if (l.media?.audioTracks; as tracks) {
+        <app-track-list [tracks]="tracks" group="dialogue" [title]="i18n.t('lesson.audio.dialogueTitle')" />
+      }
+
       <ol class="space-y-4">
         @for (line of b.lines; track $index; let i = $index) {
           @let speaker = speakers().get(line.speakerId);

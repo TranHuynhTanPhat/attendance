@@ -1,4 +1,5 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { TrackList } from '../../../shared/ui/learning/track-list';
 import { LucidePause, LucidePlay } from '@lucide/angular';
 import { AudioService } from '../../../core/audio/audio.service';
 import {
@@ -25,6 +26,7 @@ import { LessonScreen } from '../shared/lesson-screen';
   selector: 'app-dialogue',
   imports: [
     LessonHeader,
+    TrackList,
     BlockFooter,
     StateBlock,
     HanziText,

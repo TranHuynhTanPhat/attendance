@@ -103,6 +103,10 @@ export class MockResult {
         return answer.v;
       case 'order':
         return answer.tokens.join('');
+      case 'pairs':
+        return answer.pairs.join(' · ');
+      case 'bool':
+        return this.i18n.t(answer.v ? 'ex.tf.true' : 'ex.tf.false');
     }
   }
 }

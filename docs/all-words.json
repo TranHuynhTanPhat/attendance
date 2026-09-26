@@ -1,0 +1,3849 @@
+[
+  {
+    "id": "w-ni",
+    "hanzi": "你",
+    "pinyin": "nǐ",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "bạn, anh, chị (ngôi thứ hai, số ít)",
+      "en": "you (singular)"
+    },
+    "example": {
+      "hanzi": "你好！",
+      "pinyin": "Nǐ hǎo!",
+      "meaning": {
+        "vi": "Chào bạn!",
+        "en": "Hello!"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "亻",
+      "尔"
+    ]
+  },
+  {
+    "id": "w-hao-1",
+    "hanzi": "好",
+    "pinyin": "hǎo",
+    "band": 1,
+    "partOfSpeech": "adjective",
+    "meaning": {
+      "vi": "khỏe, tốt",
+      "en": "good, well"
+    },
+    "example": {
+      "hanzi": "你好！",
+      "pinyin": "Nǐ hǎo!",
+      "meaning": {
+        "vi": "Chào bạn!",
+        "en": "Hello!"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "女",
+      "子"
+    ]
+  },
+  {
+    "id": "w-nin",
+    "hanzi": "您",
+    "pinyin": "nín",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "ông, bà, ngài (cách nói lịch sự của 你)",
+      "en": "you (polite form)"
+    },
+    "example": {
+      "hanzi": "您好！",
+      "pinyin": "Nín hǎo!",
+      "meaning": {
+        "vi": "Chào ông/bà!",
+        "en": "Hello! (polite)"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "你",
+      "心"
+    ]
+  },
+  {
+    "id": "w-nimen",
+    "hanzi": "你们",
+    "pinyin": "nǐmen",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "các bạn, các anh, các chị",
+      "en": "you (plural)"
+    },
+    "example": {
+      "hanzi": "你们好！",
+      "pinyin": "Nǐmen hǎo!",
+      "meaning": {
+        "vi": "Chào các bạn!",
+        "en": "Hello, everyone!"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-duibuqi",
+    "hanzi": "对不起",
+    "pinyin": "duìbuqǐ",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "xin lỗi",
+      "en": "sorry; to apologize"
+    },
+    "example": {
+      "hanzi": "对不起！",
+      "pinyin": "Duìbuqǐ!",
+      "meaning": {
+        "vi": "Xin lỗi!",
+        "en": "I'm sorry!"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-meiguanxi",
+    "hanzi": "没关系",
+    "pinyin": "méi guānxi",
+    "band": 1,
+    "partOfSpeech": "phrase",
+    "meaning": {
+      "vi": "không sao đâu, không có vấn đề gì đâu",
+      "en": "it doesn't matter; never mind"
+    },
+    "example": {
+      "hanzi": "没关系！",
+      "pinyin": "Méi guānxi!",
+      "meaning": {
+        "vi": "Không sao đâu!",
+        "en": "That's all right!"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-xiexie",
+    "hanzi": "谢谢",
+    "pinyin": "xièxie",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "cảm ơn",
+      "en": "thank you; to thank"
+    },
+    "example": {
+      "hanzi": "谢谢！",
+      "pinyin": "Xièxie!",
+      "meaning": {
+        "vi": "Cảm ơn!",
+        "en": "Thank you!"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-bu",
+    "hanzi": "不",
+    "pinyin": "bù",
+    "band": 1,
+    "partOfSpeech": "adverb",
+    "meaning": {
+      "vi": "không, không cần, đừng",
+      "en": "not; no"
+    },
+    "example": {
+      "hanzi": "不谢！",
+      "pinyin": "Bú xiè!",
+      "meaning": {
+        "vi": "Không cần cảm ơn đâu!",
+        "en": "Don't mention it!"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-bukeqi",
+    "hanzi": "不客气",
+    "pinyin": "bú kèqi",
+    "band": 1,
+    "partOfSpeech": "phrase",
+    "meaning": {
+      "vi": "đừng khách sáo",
+      "en": "you're welcome; don't stand on ceremony"
+    },
+    "example": {
+      "hanzi": "谢谢你！——不客气！",
+      "pinyin": "Xièxie nǐ! — Bú kèqi!",
+      "meaning": {
+        "vi": "Cảm ơn bạn! — Đừng khách sáo!",
+        "en": "Thank you! — You're welcome!"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-zaijian",
+    "hanzi": "再见",
+    "pinyin": "zàijiàn",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "tạm biệt",
+      "en": "goodbye; see you again"
+    },
+    "example": {
+      "hanzi": "再见！",
+      "pinyin": "Zàijiàn!",
+      "meaning": {
+        "vi": "Tạm biệt!",
+        "en": "Goodbye!"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-jiao",
+    "hanzi": "叫",
+    "pinyin": "jiào",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "tên là, gọi là",
+      "en": "to be called; to call"
+    },
+    "example": {
+      "hanzi": "我叫李月。",
+      "pinyin": "Wǒ jiào Lǐ Yuè.",
+      "meaning": {
+        "vi": "Tôi tên là Lý Nguyệt.",
+        "en": "My name is Li Yue."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "口",
+      "丩"
+    ]
+  },
+  {
+    "id": "w-shenme",
+    "hanzi": "什么",
+    "pinyin": "shénme",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "gì, cái gì",
+      "en": "what"
+    },
+    "example": {
+      "hanzi": "你叫什么名字？",
+      "pinyin": "Nǐ jiào shénme míngzi?",
+      "meaning": {
+        "vi": "Bạn tên là gì?",
+        "en": "What is your name?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-mingzi",
+    "hanzi": "名字",
+    "pinyin": "míngzi",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "tên",
+      "en": "name"
+    },
+    "example": {
+      "hanzi": "你叫什么名字？",
+      "pinyin": "Nǐ jiào shénme míngzi?",
+      "meaning": {
+        "vi": "Bạn tên là gì?",
+        "en": "What is your name?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-wo",
+    "hanzi": "我",
+    "pinyin": "wǒ",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "tôi, ta, mình",
+      "en": "I; me"
+    },
+    "example": {
+      "hanzi": "我叫李月。",
+      "pinyin": "Wǒ jiào Lǐ Yuè.",
+      "meaning": {
+        "vi": "Tôi tên là Lý Nguyệt.",
+        "en": "My name is Li Yue."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-shi-1",
+    "hanzi": "是",
+    "pinyin": "shì",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "là",
+      "en": "to be"
+    },
+    "example": {
+      "hanzi": "我是学生。",
+      "pinyin": "Wǒ shì xuésheng.",
+      "meaning": {
+        "vi": "Tôi là học sinh.",
+        "en": "I am a student."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-laoshi",
+    "hanzi": "老师",
+    "pinyin": "lǎoshī",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "thầy giáo, cô giáo",
+      "en": "teacher"
+    },
+    "example": {
+      "hanzi": "你是老师吗？",
+      "pinyin": "Nǐ shì lǎoshī ma?",
+      "meaning": {
+        "vi": "Cô là giáo viên phải không?",
+        "en": "Are you a teacher?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-ma",
+    "hanzi": "吗",
+    "pinyin": "ma",
+    "band": 1,
+    "partOfSpeech": "particle",
+    "meaning": {
+      "vi": "trợ từ nghi vấn đặt cuối câu hỏi có/không",
+      "en": "question particle for yes/no questions"
+    },
+    "example": {
+      "hanzi": "你是老师吗？",
+      "pinyin": "Nǐ shì lǎoshī ma?",
+      "meaning": {
+        "vi": "Cô là giáo viên phải không?",
+        "en": "Are you a teacher?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "口",
+      "马"
+    ]
+  },
+  {
+    "id": "w-xuesheng",
+    "hanzi": "学生",
+    "pinyin": "xuésheng",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "học sinh, sinh viên",
+      "en": "student"
+    },
+    "example": {
+      "hanzi": "我是学生。",
+      "pinyin": "Wǒ shì xuésheng.",
+      "meaning": {
+        "vi": "Tôi là học sinh.",
+        "en": "I am a student."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-ren",
+    "hanzi": "人",
+    "pinyin": "rén",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "người",
+      "en": "person; people"
+    },
+    "example": {
+      "hanzi": "我是美国人。",
+      "pinyin": "Wǒ shì Měiguó rén.",
+      "meaning": {
+        "vi": "Tôi là người Mỹ.",
+        "en": "I am American."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-liyue",
+    "hanzi": "李月",
+    "pinyin": "Lǐ Yuè",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "Lý Nguyệt (tên người)",
+      "en": "Li Yue (a personal name)"
+    },
+    "example": {
+      "hanzi": "我叫李月。",
+      "pinyin": "Wǒ jiào Lǐ Yuè.",
+      "meaning": {
+        "vi": "Tôi tên là Lý Nguyệt.",
+        "en": "My name is Li Yue."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-zhongguo",
+    "hanzi": "中国",
+    "pinyin": "Zhōngguó",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "Trung Quốc",
+      "en": "China"
+    },
+    "example": {
+      "hanzi": "我是中国人。",
+      "pinyin": "Wǒ shì Zhōngguó rén.",
+      "meaning": {
+        "vi": "Tôi là người Trung Quốc.",
+        "en": "I am Chinese."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-meiguo",
+    "hanzi": "美国",
+    "pinyin": "Měiguó",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "nước Mỹ",
+      "en": "the United States"
+    },
+    "example": {
+      "hanzi": "我是美国人。",
+      "pinyin": "Wǒ shì Měiguó rén.",
+      "meaning": {
+        "vi": "Tôi là người Mỹ.",
+        "en": "I am American."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-ta-1",
+    "hanzi": "她",
+    "pinyin": "tā",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "cô ấy, bà ấy, chị ấy",
+      "en": "she; her"
+    },
+    "example": {
+      "hanzi": "她是我的汉语老师。",
+      "pinyin": "Tā shì wǒ de Hànyǔ lǎoshī.",
+      "meaning": {
+        "vi": "Cô ấy là cô giáo dạy tiếng Trung của tôi.",
+        "en": "She is my Chinese teacher."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "女",
+      "也"
+    ]
+  },
+  {
+    "id": "w-shei",
+    "hanzi": "谁",
+    "pinyin": "shéi",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "ai",
+      "en": "who"
+    },
+    "example": {
+      "hanzi": "她是谁？",
+      "pinyin": "Tā shì shéi?",
+      "meaning": {
+        "vi": "Cô ấy là ai vậy?",
+        "en": "Who is she?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "讠",
+      "隹"
+    ]
+  },
+  {
+    "id": "w-de",
+    "hanzi": "的",
+    "pinyin": "de",
+    "band": 1,
+    "partOfSpeech": "particle",
+    "meaning": {
+      "vi": "trợ từ đứng sau định ngữ (của)",
+      "en": "structural particle marking possession/modification (’s, of)"
+    },
+    "example": {
+      "hanzi": "我的汉语老师",
+      "pinyin": "wǒ de Hànyǔ lǎoshī",
+      "meaning": {
+        "vi": "cô giáo tiếng Trung của tôi",
+        "en": "my Chinese teacher"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "白",
+      "勺"
+    ]
+  },
+  {
+    "id": "w-hanyu",
+    "hanzi": "汉语",
+    "pinyin": "Hànyǔ",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "tiếng Trung Quốc",
+      "en": "Chinese (language)"
+    },
+    "example": {
+      "hanzi": "她是我的汉语老师。",
+      "pinyin": "Tā shì wǒ de Hànyǔ lǎoshī.",
+      "meaning": {
+        "vi": "Cô ấy là cô giáo dạy tiếng Trung của tôi.",
+        "en": "She is my Chinese teacher."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-na-1",
+    "hanzi": "哪",
+    "pinyin": "nǎ",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "nào",
+      "en": "which"
+    },
+    "example": {
+      "hanzi": "你是哪国人？",
+      "pinyin": "Nǐ shì nǎ guó rén?",
+      "meaning": {
+        "vi": "Bạn là người nước nào?",
+        "en": "Which country are you from?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "口",
+      "那"
+    ]
+  },
+  {
+    "id": "w-guo",
+    "hanzi": "国",
+    "pinyin": "guó",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "quốc gia, đất nước",
+      "en": "country"
+    },
+    "example": {
+      "hanzi": "你是哪国人？",
+      "pinyin": "Nǐ shì nǎ guó rén?",
+      "meaning": {
+        "vi": "Bạn là người nước nào?",
+        "en": "Which country are you from?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "囗",
+      "玉"
+    ]
+  },
+  {
+    "id": "w-ne",
+    "hanzi": "呢",
+    "pinyin": "ne",
+    "band": 1,
+    "partOfSpeech": "particle",
+    "meaning": {
+      "vi": "trợ từ dùng ở cuối câu hỏi (còn ... thì sao?)",
+      "en": "particle for follow-up questions (and you?)"
+    },
+    "example": {
+      "hanzi": "我是美国人。你呢？",
+      "pinyin": "Wǒ shì Měiguó rén. Nǐ ne?",
+      "meaning": {
+        "vi": "Tôi là người Mỹ, còn bạn?",
+        "en": "I am American. And you?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "口",
+      "尼"
+    ]
+  },
+  {
+    "id": "w-ta-2",
+    "hanzi": "他",
+    "pinyin": "tā",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "anh ấy, ông ấy",
+      "en": "he; him"
+    },
+    "example": {
+      "hanzi": "他是我同学。",
+      "pinyin": "Tā shì wǒ tóngxué.",
+      "meaning": {
+        "vi": "Anh ấy là bạn cùng lớp của tôi.",
+        "en": "He is my classmate."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "亻",
+      "也"
+    ]
+  },
+  {
+    "id": "w-tongxue",
+    "hanzi": "同学",
+    "pinyin": "tóngxué",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "bạn cùng lớp",
+      "en": "classmate"
+    },
+    "example": {
+      "hanzi": "他是我同学。",
+      "pinyin": "Tā shì wǒ tóngxué.",
+      "meaning": {
+        "vi": "Anh ấy là bạn cùng lớp của tôi.",
+        "en": "He is my classmate."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-pengyou",
+    "hanzi": "朋友",
+    "pinyin": "péngyou",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "bạn",
+      "en": "friend"
+    },
+    "example": {
+      "hanzi": "她是我朋友。",
+      "pinyin": "Tā shì wǒ péngyou.",
+      "meaning": {
+        "vi": "Cô ấy là bạn của tôi.",
+        "en": "She is my friend."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-jia",
+    "hanzi": "家",
+    "pinyin": "jiā",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "nhà, gia đình",
+      "en": "home; family"
+    },
+    "example": {
+      "hanzi": "你家有几口人？",
+      "pinyin": "Nǐ jiā yǒu jǐ kǒu rén?",
+      "meaning": {
+        "vi": "Nhà bạn có mấy người?",
+        "en": "How many people are there in your family?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "宀",
+      "豕"
+    ]
+  },
+  {
+    "id": "w-you",
+    "hanzi": "有",
+    "pinyin": "yǒu",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "có",
+      "en": "to have; there is"
+    },
+    "example": {
+      "hanzi": "我家有三口人。",
+      "pinyin": "Wǒ jiā yǒu sān kǒu rén.",
+      "meaning": {
+        "vi": "Nhà tôi có ba người.",
+        "en": "There are three people in my family."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-kou",
+    "hanzi": "口",
+    "pinyin": "kǒu",
+    "band": 1,
+    "partOfSpeech": "measure",
+    "meaning": {
+      "vi": "lượng từ dùng cho số người trong gia đình",
+      "en": "measure word for family members"
+    },
+    "example": {
+      "hanzi": "我家有三口人。",
+      "pinyin": "Wǒ jiā yǒu sān kǒu rén.",
+      "meaning": {
+        "vi": "Nhà tôi có ba người.",
+        "en": "There are three people in my family."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-nuer",
+    "hanzi": "女儿",
+    "pinyin": "nǚ'ér",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "con gái",
+      "en": "daughter"
+    },
+    "example": {
+      "hanzi": "你女儿几岁了？",
+      "pinyin": "Nǐ nǚ'ér jǐ suì le?",
+      "meaning": {
+        "vi": "Con gái bạn mấy tuổi rồi?",
+        "en": "How old is your daughter?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-ji",
+    "hanzi": "几",
+    "pinyin": "jǐ",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "mấy",
+      "en": "how many (small number)"
+    },
+    "example": {
+      "hanzi": "你女儿几岁了？",
+      "pinyin": "Nǐ nǚ'ér jǐ suì le?",
+      "meaning": {
+        "vi": "Con gái bạn mấy tuổi rồi?",
+        "en": "How old is your daughter?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-sui",
+    "hanzi": "岁",
+    "pinyin": "suì",
+    "band": 1,
+    "partOfSpeech": "measure",
+    "meaning": {
+      "vi": "tuổi",
+      "en": "years old (measure word for age)"
+    },
+    "example": {
+      "hanzi": "她今年四岁了。",
+      "pinyin": "Tā jīnnián sì suì le.",
+      "meaning": {
+        "vi": "Năm nay bé bốn tuổi rồi.",
+        "en": "She is four years old this year."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "山",
+      "夕"
+    ]
+  },
+  {
+    "id": "w-le",
+    "hanzi": "了",
+    "pinyin": "le",
+    "band": 1,
+    "partOfSpeech": "particle",
+    "meaning": {
+      "vi": "trợ từ chỉ sự thay đổi hoặc tình huống mới",
+      "en": "particle indicating a change of state or new situation"
+    },
+    "example": {
+      "hanzi": "她今年四岁了。",
+      "pinyin": "Tā jīnnián sì suì le.",
+      "meaning": {
+        "vi": "Năm nay bé bốn tuổi rồi.",
+        "en": "She is four years old now."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-jinnian",
+    "hanzi": "今年",
+    "pinyin": "jīnnián",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "năm nay",
+      "en": "this year"
+    },
+    "example": {
+      "hanzi": "她今年五十岁了。",
+      "pinyin": "Tā jīnnián wǔshí suì le.",
+      "meaning": {
+        "vi": "Năm nay cô ấy 50 tuổi rồi.",
+        "en": "She is 50 this year."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-duo",
+    "hanzi": "多",
+    "pinyin": "duō",
+    "band": 1,
+    "partOfSpeech": "adverb",
+    "meaning": {
+      "vi": "từ chỉ mức độ (bao nhiêu)",
+      "en": "how (degree adverb, used in questions)"
+    },
+    "example": {
+      "hanzi": "李老师多大了？",
+      "pinyin": "Lǐ lǎoshī duō dà le?",
+      "meaning": {
+        "vi": "Cô Lý bao nhiêu tuổi rồi?",
+        "en": "How old is Teacher Li?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "夕",
+      "夕"
+    ]
+  },
+  {
+    "id": "w-da",
+    "hanzi": "大",
+    "pinyin": "dà",
+    "band": 1,
+    "partOfSpeech": "adjective",
+    "meaning": {
+      "vi": "lớn",
+      "en": "big; old (of age)"
+    },
+    "example": {
+      "hanzi": "李老师多大了？",
+      "pinyin": "Lǐ lǎoshī duō dà le?",
+      "meaning": {
+        "vi": "Cô Lý bao nhiêu tuổi rồi?",
+        "en": "How old is Teacher Li?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-yi",
+    "hanzi": "一",
+    "pinyin": "yī",
+    "band": 1,
+    "partOfSpeech": "numeral",
+    "meaning": {
+      "vi": "số 1",
+      "en": "one"
+    },
+    "example": {
+      "hanzi": "一二三",
+      "pinyin": "yī èr sān",
+      "meaning": {
+        "vi": "một, hai, ba",
+        "en": "one, two, three"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-er",
+    "hanzi": "二",
+    "pinyin": "èr",
+    "band": 1,
+    "partOfSpeech": "numeral",
+    "meaning": {
+      "vi": "số 2",
+      "en": "two"
+    },
+    "example": {
+      "hanzi": "她女儿今年二十岁。",
+      "pinyin": "Tā nǚ'ér jīnnián èrshí suì.",
+      "meaning": {
+        "vi": "Con gái cô ấy năm nay 20 tuổi.",
+        "en": "Her daughter is 20 this year."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-san",
+    "hanzi": "三",
+    "pinyin": "sān",
+    "band": 1,
+    "partOfSpeech": "numeral",
+    "meaning": {
+      "vi": "số 3",
+      "en": "three"
+    },
+    "example": {
+      "hanzi": "我家有三口人。",
+      "pinyin": "Wǒ jiā yǒu sān kǒu rén.",
+      "meaning": {
+        "vi": "Nhà tôi có ba người.",
+        "en": "There are three people in my family."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-si",
+    "hanzi": "四",
+    "pinyin": "sì",
+    "band": 1,
+    "partOfSpeech": "numeral",
+    "meaning": {
+      "vi": "số 4",
+      "en": "four"
+    },
+    "example": {
+      "hanzi": "她今年四岁了。",
+      "pinyin": "Tā jīnnián sì suì le.",
+      "meaning": {
+        "vi": "Năm nay bé bốn tuổi rồi.",
+        "en": "She is four this year."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "囗",
+      "儿"
+    ]
+  },
+  {
+    "id": "w-wu",
+    "hanzi": "五",
+    "pinyin": "wǔ",
+    "band": 1,
+    "partOfSpeech": "numeral",
+    "meaning": {
+      "vi": "số 5",
+      "en": "five"
+    },
+    "example": {
+      "hanzi": "她今年五十岁了。",
+      "pinyin": "Tā jīnnián wǔshí suì le.",
+      "meaning": {
+        "vi": "Năm nay cô ấy 50 tuổi rồi.",
+        "en": "She is 50 this year."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-liu",
+    "hanzi": "六",
+    "pinyin": "liù",
+    "band": 1,
+    "partOfSpeech": "numeral",
+    "meaning": {
+      "vi": "số 6",
+      "en": "six"
+    },
+    "example": {
+      "hanzi": "你家有六口人吗？",
+      "pinyin": "Nǐ jiā yǒu liù kǒu rén ma?",
+      "meaning": {
+        "vi": "Nhà bạn có sáu người phải không?",
+        "en": "Are there six people in your family?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "亠",
+      "八"
+    ]
+  },
+  {
+    "id": "w-qi",
+    "hanzi": "七",
+    "pinyin": "qī",
+    "band": 1,
+    "partOfSpeech": "numeral",
+    "meaning": {
+      "vi": "số 7",
+      "en": "seven"
+    },
+    "example": {
+      "hanzi": "七十岁",
+      "pinyin": "qīshí suì",
+      "meaning": {
+        "vi": "70 tuổi",
+        "en": "seventy years old"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-ba-1",
+    "hanzi": "八",
+    "pinyin": "bā",
+    "band": 1,
+    "partOfSpeech": "numeral",
+    "meaning": {
+      "vi": "số 8",
+      "en": "eight"
+    },
+    "example": {
+      "hanzi": "八十八",
+      "pinyin": "bāshíbā",
+      "meaning": {
+        "vi": "88",
+        "en": "eighty-eight"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-jiu",
+    "hanzi": "九",
+    "pinyin": "jiǔ",
+    "band": 1,
+    "partOfSpeech": "numeral",
+    "meaning": {
+      "vi": "số 9",
+      "en": "nine"
+    },
+    "example": {
+      "hanzi": "九十九",
+      "pinyin": "jiǔshíjiǔ",
+      "meaning": {
+        "vi": "99",
+        "en": "ninety-nine"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-shi-2",
+    "hanzi": "十",
+    "pinyin": "shí",
+    "band": 1,
+    "partOfSpeech": "numeral",
+    "meaning": {
+      "vi": "số 10",
+      "en": "ten"
+    },
+    "example": {
+      "hanzi": "二十",
+      "pinyin": "èrshí",
+      "meaning": {
+        "vi": "20",
+        "en": "twenty"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-hui-1",
+    "hanzi": "会",
+    "pinyin": "huì",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "biết (làm gì nhờ học)",
+      "en": "can; to know how to"
+    },
+    "example": {
+      "hanzi": "我会说汉语。",
+      "pinyin": "Wǒ huì shuō Hànyǔ.",
+      "meaning": {
+        "vi": "Tôi biết nói tiếng Trung.",
+        "en": "I can speak Chinese."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "人",
+      "云"
+    ]
+  },
+  {
+    "id": "w-shuo",
+    "hanzi": "说",
+    "pinyin": "shuō",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "nói",
+      "en": "to speak; to say"
+    },
+    "example": {
+      "hanzi": "我会说汉语。",
+      "pinyin": "Wǒ huì shuō Hànyǔ.",
+      "meaning": {
+        "vi": "Tôi biết nói tiếng Trung.",
+        "en": "I can speak Chinese."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "讠",
+      "兑"
+    ]
+  },
+  {
+    "id": "w-mama",
+    "hanzi": "妈妈",
+    "pinyin": "māma",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "mẹ",
+      "en": "mom; mother"
+    },
+    "example": {
+      "hanzi": "你妈妈会说汉语吗？",
+      "pinyin": "Nǐ māma huì shuō Hànyǔ ma?",
+      "meaning": {
+        "vi": "Mẹ em biết nói tiếng Trung không?",
+        "en": "Can your mother speak Chinese?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-cai",
+    "hanzi": "菜",
+    "pinyin": "cài",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "món ăn, thức ăn, rau",
+      "en": "dish; vegetable; cuisine"
+    },
+    "example": {
+      "hanzi": "中国菜很好吃。",
+      "pinyin": "Zhōngguó cài hěn hǎochī.",
+      "meaning": {
+        "vi": "Món ăn Trung Quốc rất ngon.",
+        "en": "Chinese food is delicious."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "艹",
+      "采"
+    ]
+  },
+  {
+    "id": "w-hen",
+    "hanzi": "很",
+    "pinyin": "hěn",
+    "band": 1,
+    "partOfSpeech": "adverb",
+    "meaning": {
+      "vi": "rất",
+      "en": "very"
+    },
+    "example": {
+      "hanzi": "中国菜很好吃。",
+      "pinyin": "Zhōngguó cài hěn hǎochī.",
+      "meaning": {
+        "vi": "Món ăn Trung Quốc rất ngon.",
+        "en": "Chinese food is delicious."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "彳",
+      "艮"
+    ]
+  },
+  {
+    "id": "w-haochi",
+    "hanzi": "好吃",
+    "pinyin": "hǎochī",
+    "band": 1,
+    "partOfSpeech": "adjective",
+    "meaning": {
+      "vi": "ngon",
+      "en": "delicious; tasty"
+    },
+    "example": {
+      "hanzi": "中国菜很好吃。",
+      "pinyin": "Zhōngguó cài hěn hǎochī.",
+      "meaning": {
+        "vi": "Món ăn Trung Quốc rất ngon.",
+        "en": "Chinese food is delicious."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-zuo-1",
+    "hanzi": "做",
+    "pinyin": "zuò",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "làm, nấu",
+      "en": "to do; to make; to cook"
+    },
+    "example": {
+      "hanzi": "你会做中国菜吗？",
+      "pinyin": "Nǐ huì zuò Zhōngguó cài ma?",
+      "meaning": {
+        "vi": "Anh có biết nấu món Trung Quốc không?",
+        "en": "Can you cook Chinese food?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "亻",
+      "故"
+    ]
+  },
+  {
+    "id": "w-xie-1",
+    "hanzi": "写",
+    "pinyin": "xiě",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "viết",
+      "en": "to write"
+    },
+    "example": {
+      "hanzi": "你会写汉字吗？",
+      "pinyin": "Nǐ huì xiě Hànzì ma?",
+      "meaning": {
+        "vi": "Anh có biết viết chữ Hán không?",
+        "en": "Can you write Chinese characters?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "冖",
+      "与"
+    ]
+  },
+  {
+    "id": "w-hanzi",
+    "hanzi": "汉字",
+    "pinyin": "Hànzì",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "chữ Hán",
+      "en": "Chinese character"
+    },
+    "example": {
+      "hanzi": "你会写汉字吗？",
+      "pinyin": "Nǐ huì xiě Hànzì ma?",
+      "meaning": {
+        "vi": "Anh có biết viết chữ Hán không?",
+        "en": "Can you write Chinese characters?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-zi",
+    "hanzi": "字",
+    "pinyin": "zì",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "chữ",
+      "en": "character; word (written)"
+    },
+    "example": {
+      "hanzi": "这个字怎么写？",
+      "pinyin": "Zhège zì zěnme xiě?",
+      "meaning": {
+        "vi": "Chữ này viết thế nào?",
+        "en": "How do you write this character?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "宀",
+      "子"
+    ]
+  },
+  {
+    "id": "w-zenme",
+    "hanzi": "怎么",
+    "pinyin": "zěnme",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "như thế nào (hỏi cách thức)",
+      "en": "how (asking about manner)"
+    },
+    "example": {
+      "hanzi": "这个字怎么写？",
+      "pinyin": "Zhège zì zěnme xiě?",
+      "meaning": {
+        "vi": "Chữ này viết thế nào?",
+        "en": "How do you write this character?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-du",
+    "hanzi": "读",
+    "pinyin": "dú",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "đọc",
+      "en": "to read (aloud)"
+    },
+    "example": {
+      "hanzi": "这个字我会读。",
+      "pinyin": "Zhège zì wǒ huì dú.",
+      "meaning": {
+        "vi": "Chữ này tôi biết đọc.",
+        "en": "I know how to read this character."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "讠",
+      "卖"
+    ]
+  },
+  {
+    "id": "w-qing",
+    "hanzi": "请",
+    "pinyin": "qǐng",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "(lịch sự) mời, xin",
+      "en": "please; to invite"
+    },
+    "example": {
+      "hanzi": "请问，今天几号？",
+      "pinyin": "Qǐngwèn, jīntiān jǐ hào?",
+      "meaning": {
+        "vi": "Xin hỏi, hôm nay là ngày mấy?",
+        "en": "Excuse me, what is the date today?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "讠",
+      "青"
+    ]
+  },
+  {
+    "id": "w-wen",
+    "hanzi": "问",
+    "pinyin": "wèn",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "hỏi",
+      "en": "to ask"
+    },
+    "example": {
+      "hanzi": "请问，今天几号？",
+      "pinyin": "Qǐngwèn, jīntiān jǐ hào?",
+      "meaning": {
+        "vi": "Xin hỏi, hôm nay là ngày mấy?",
+        "en": "Excuse me, what is the date today?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "门",
+      "口"
+    ]
+  },
+  {
+    "id": "w-jintian",
+    "hanzi": "今天",
+    "pinyin": "jīntiān",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "hôm nay",
+      "en": "today"
+    },
+    "example": {
+      "hanzi": "今天星期几？",
+      "pinyin": "Jīntiān xīngqī jǐ?",
+      "meaning": {
+        "vi": "Hôm nay là thứ mấy?",
+        "en": "What day is it today?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-hao-2",
+    "hanzi": "号",
+    "pinyin": "hào",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "ngày (trong tháng)",
+      "en": "day of the month; number"
+    },
+    "example": {
+      "hanzi": "今天9月1号。",
+      "pinyin": "Jīntiān jiǔ yuè yī hào.",
+      "meaning": {
+        "vi": "Hôm nay là ngày 1 tháng 9.",
+        "en": "Today is September 1st."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "口",
+      "丂"
+    ]
+  },
+  {
+    "id": "w-yue",
+    "hanzi": "月",
+    "pinyin": "yuè",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "tháng; mặt trăng",
+      "en": "month; moon"
+    },
+    "example": {
+      "hanzi": "今天9月1号。",
+      "pinyin": "Jīntiān jiǔ yuè yī hào.",
+      "meaning": {
+        "vi": "Hôm nay là ngày 1 tháng 9.",
+        "en": "Today is September 1st."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-xingqi",
+    "hanzi": "星期",
+    "pinyin": "xīngqī",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "tuần, thứ",
+      "en": "week; day of the week"
+    },
+    "example": {
+      "hanzi": "今天星期三。",
+      "pinyin": "Jīntiān xīngqī sān.",
+      "meaning": {
+        "vi": "Hôm nay là thứ tư.",
+        "en": "Today is Wednesday."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-zuotian",
+    "hanzi": "昨天",
+    "pinyin": "zuótiān",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "hôm qua",
+      "en": "yesterday"
+    },
+    "example": {
+      "hanzi": "昨天是几月几号？",
+      "pinyin": "Zuótiān shì jǐ yuè jǐ hào?",
+      "meaning": {
+        "vi": "Hôm qua là ngày mấy tháng mấy?",
+        "en": "What was yesterday's date?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-mingtian",
+    "hanzi": "明天",
+    "pinyin": "míngtiān",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "ngày mai",
+      "en": "tomorrow"
+    },
+    "example": {
+      "hanzi": "明天星期六。",
+      "pinyin": "Míngtiān xīngqī liù.",
+      "meaning": {
+        "vi": "Ngày mai là thứ bảy.",
+        "en": "Tomorrow is Saturday."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-qu",
+    "hanzi": "去",
+    "pinyin": "qù",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "đi, đi đến",
+      "en": "to go"
+    },
+    "example": {
+      "hanzi": "我去学校。",
+      "pinyin": "Wǒ qù xuéxiào.",
+      "meaning": {
+        "vi": "Tôi đến trường.",
+        "en": "I am going to school."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "土",
+      "厶"
+    ]
+  },
+  {
+    "id": "w-xuexiao",
+    "hanzi": "学校",
+    "pinyin": "xuéxiào",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "trường học",
+      "en": "school"
+    },
+    "example": {
+      "hanzi": "你去学校吗？",
+      "pinyin": "Nǐ qù xuéxiào ma?",
+      "meaning": {
+        "vi": "Bạn có đến trường không?",
+        "en": "Are you going to school?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-kan",
+    "hanzi": "看",
+    "pinyin": "kàn",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "nhìn, xem, đọc",
+      "en": "to look; to watch; to read"
+    },
+    "example": {
+      "hanzi": "我去学校看书。",
+      "pinyin": "Wǒ qù xuéxiào kàn shū.",
+      "meaning": {
+        "vi": "Tôi đến trường để đọc sách.",
+        "en": "I go to school to read books."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "手",
+      "目"
+    ]
+  },
+  {
+    "id": "w-shu",
+    "hanzi": "书",
+    "pinyin": "shū",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "sách",
+      "en": "book"
+    },
+    "example": {
+      "hanzi": "我去学校看书。",
+      "pinyin": "Wǒ qù xuéxiào kàn shū.",
+      "meaning": {
+        "vi": "Tôi đến trường để đọc sách.",
+        "en": "I go to school to read books."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-xiang",
+    "hanzi": "想",
+    "pinyin": "xiǎng",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "muốn, nghĩ",
+      "en": "to want to; to think"
+    },
+    "example": {
+      "hanzi": "我想喝茶。",
+      "pinyin": "Wǒ xiǎng hē chá.",
+      "meaning": {
+        "vi": "Tôi muốn uống trà.",
+        "en": "I want to drink tea."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "相",
+      "心"
+    ]
+  },
+  {
+    "id": "w-he-1",
+    "hanzi": "喝",
+    "pinyin": "hē",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "uống",
+      "en": "to drink"
+    },
+    "example": {
+      "hanzi": "你想喝什么？",
+      "pinyin": "Nǐ xiǎng hē shénme?",
+      "meaning": {
+        "vi": "Bạn muốn uống gì?",
+        "en": "What would you like to drink?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "口",
+      "曷"
+    ]
+  },
+  {
+    "id": "w-cha",
+    "hanzi": "茶",
+    "pinyin": "chá",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "trà",
+      "en": "tea"
+    },
+    "example": {
+      "hanzi": "我想喝茶。",
+      "pinyin": "Wǒ xiǎng hē chá.",
+      "meaning": {
+        "vi": "Tôi muốn uống trà.",
+        "en": "I want to drink tea."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "艹",
+      "人",
+      "木"
+    ]
+  },
+  {
+    "id": "w-chi",
+    "hanzi": "吃",
+    "pinyin": "chī",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "ăn",
+      "en": "to eat"
+    },
+    "example": {
+      "hanzi": "你想吃什么？",
+      "pinyin": "Nǐ xiǎng chī shénme?",
+      "meaning": {
+        "vi": "Bạn muốn ăn gì?",
+        "en": "What do you want to eat?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "口",
+      "乞"
+    ]
+  },
+  {
+    "id": "w-mifan",
+    "hanzi": "米饭",
+    "pinyin": "mǐfàn",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "cơm",
+      "en": "cooked rice"
+    },
+    "example": {
+      "hanzi": "我想吃米饭。",
+      "pinyin": "Wǒ xiǎng chī mǐfàn.",
+      "meaning": {
+        "vi": "Tôi muốn ăn cơm.",
+        "en": "I want to eat rice."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-xiawu",
+    "hanzi": "下午",
+    "pinyin": "xiàwǔ",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "buổi chiều",
+      "en": "afternoon"
+    },
+    "example": {
+      "hanzi": "下午你想做什么？",
+      "pinyin": "Xiàwǔ nǐ xiǎng zuò shénme?",
+      "meaning": {
+        "vi": "Buổi chiều bạn muốn làm gì?",
+        "en": "What do you want to do this afternoon?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-shangdian",
+    "hanzi": "商店",
+    "pinyin": "shāngdiàn",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "cửa hàng",
+      "en": "shop; store"
+    },
+    "example": {
+      "hanzi": "下午我想去商店。",
+      "pinyin": "Xiàwǔ wǒ xiǎng qù shāngdiàn.",
+      "meaning": {
+        "vi": "Chiều tôi muốn đến cửa hàng.",
+        "en": "I want to go to the shop this afternoon."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-mai",
+    "hanzi": "买",
+    "pinyin": "mǎi",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "mua",
+      "en": "to buy"
+    },
+    "example": {
+      "hanzi": "你想买什么？",
+      "pinyin": "Nǐ xiǎng mǎi shénme?",
+      "meaning": {
+        "vi": "Bạn muốn mua gì?",
+        "en": "What do you want to buy?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-ge",
+    "hanzi": "个",
+    "pinyin": "gè",
+    "band": 1,
+    "partOfSpeech": "measure",
+    "meaning": {
+      "vi": "cái, chiếc, người (lượng từ thông dụng)",
+      "en": "general measure word"
+    },
+    "example": {
+      "hanzi": "我想买一个杯子。",
+      "pinyin": "Wǒ xiǎng mǎi yí ge bēizi.",
+      "meaning": {
+        "vi": "Tôi muốn mua một cái ly.",
+        "en": "I want to buy a cup."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "人",
+      "丨"
+    ]
+  },
+  {
+    "id": "w-beizi",
+    "hanzi": "杯子",
+    "pinyin": "bēizi",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "ly, cốc, tách",
+      "en": "cup; glass"
+    },
+    "example": {
+      "hanzi": "这个杯子多少钱？",
+      "pinyin": "Zhège bēizi duōshao qián?",
+      "meaning": {
+        "vi": "Cái ly này bao nhiêu tiền?",
+        "en": "How much is this cup?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-zhe",
+    "hanzi": "这",
+    "pinyin": "zhè",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "đây, này",
+      "en": "this"
+    },
+    "example": {
+      "hanzi": "这个杯子多少钱？",
+      "pinyin": "Zhège bēizi duōshao qián?",
+      "meaning": {
+        "vi": "Cái ly này bao nhiêu tiền?",
+        "en": "How much is this cup?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "辶",
+      "文"
+    ]
+  },
+  {
+    "id": "w-duoshao",
+    "hanzi": "多少",
+    "pinyin": "duōshao",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "bao nhiêu",
+      "en": "how many; how much"
+    },
+    "example": {
+      "hanzi": "这个杯子多少钱？",
+      "pinyin": "Zhège bēizi duōshao qián?",
+      "meaning": {
+        "vi": "Cái ly này bao nhiêu tiền?",
+        "en": "How much is this cup?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-qian-1",
+    "hanzi": "钱",
+    "pinyin": "qián",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "tiền",
+      "en": "money"
+    },
+    "example": {
+      "hanzi": "那个杯子多少钱？",
+      "pinyin": "Nàge bēizi duōshao qián?",
+      "meaning": {
+        "vi": "Cái ly kia bao nhiêu tiền?",
+        "en": "How much is that cup?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "钅",
+      "戋"
+    ]
+  },
+  {
+    "id": "w-kuai",
+    "hanzi": "块",
+    "pinyin": "kuài",
+    "band": 1,
+    "partOfSpeech": "measure",
+    "meaning": {
+      "vi": "đồng (đơn vị tiền tệ, khẩu ngữ của 元)",
+      "en": "yuan (colloquial unit of currency)"
+    },
+    "example": {
+      "hanzi": "二十八块。",
+      "pinyin": "Èrshíbā kuài.",
+      "meaning": {
+        "vi": "28 đồng.",
+        "en": "28 yuan."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "土",
+      "夬"
+    ]
+  },
+  {
+    "id": "w-na-2",
+    "hanzi": "那",
+    "pinyin": "nà",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "kia, đó",
+      "en": "that"
+    },
+    "example": {
+      "hanzi": "那个杯子十八块钱。",
+      "pinyin": "Nàge bēizi shíbā kuài qián.",
+      "meaning": {
+        "vi": "Cái ly đó 18 đồng.",
+        "en": "That cup is 18 yuan."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-xiao",
+    "hanzi": "小",
+    "pinyin": "xiǎo",
+    "band": 1,
+    "partOfSpeech": "adjective",
+    "meaning": {
+      "vi": "nhỏ, bé",
+      "en": "small; little"
+    },
+    "example": {
+      "hanzi": "小猫在哪儿？",
+      "pinyin": "Xiǎo māo zài nǎr?",
+      "meaning": {
+        "vi": "Con mèo đâu rồi?",
+        "en": "Where is the kitten?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-mao",
+    "hanzi": "猫",
+    "pinyin": "māo",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "mèo",
+      "en": "cat"
+    },
+    "example": {
+      "hanzi": "小猫在那儿。",
+      "pinyin": "Xiǎo māo zài nàr.",
+      "meaning": {
+        "vi": "Con mèo ở đó kia.",
+        "en": "The kitten is over there."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "犭",
+      "苗"
+    ]
+  },
+  {
+    "id": "w-zai",
+    "hanzi": "在",
+    "pinyin": "zài",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "ở, tại, vào",
+      "en": "to be at/in; at, in"
+    },
+    "example": {
+      "hanzi": "我在学校工作。",
+      "pinyin": "Wǒ zài xuéxiào gōngzuò.",
+      "meaning": {
+        "vi": "Tôi làm việc ở trường học.",
+        "en": "I work at a school."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-nar-1",
+    "hanzi": "那儿",
+    "pinyin": "nàr",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "chỗ đó, ở đó",
+      "en": "there"
+    },
+    "example": {
+      "hanzi": "小猫在那儿。",
+      "pinyin": "Xiǎo māo zài nàr.",
+      "meaning": {
+        "vi": "Con mèo ở đó kia.",
+        "en": "The kitten is over there."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-gou",
+    "hanzi": "狗",
+    "pinyin": "gǒu",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "chó",
+      "en": "dog"
+    },
+    "example": {
+      "hanzi": "小狗在哪儿？",
+      "pinyin": "Xiǎo gǒu zài nǎr?",
+      "meaning": {
+        "vi": "Con chó đâu rồi?",
+        "en": "Where is the puppy?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "犭",
+      "句"
+    ]
+  },
+  {
+    "id": "w-yizi",
+    "hanzi": "椅子",
+    "pinyin": "yǐzi",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "ghế dựa",
+      "en": "chair"
+    },
+    "example": {
+      "hanzi": "小狗在椅子下面。",
+      "pinyin": "Xiǎo gǒu zài yǐzi xiàmiàn.",
+      "meaning": {
+        "vi": "Con chó ở dưới ghế dựa.",
+        "en": "The puppy is under the chair."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-xiamian",
+    "hanzi": "下面",
+    "pinyin": "xiàmiàn",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "bên dưới, phía dưới",
+      "en": "below; underneath"
+    },
+    "example": {
+      "hanzi": "小狗在椅子下面。",
+      "pinyin": "Xiǎo gǒu zài yǐzi xiàmiàn.",
+      "meaning": {
+        "vi": "Con chó ở dưới ghế dựa.",
+        "en": "The puppy is under the chair."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-nar-2",
+    "hanzi": "哪儿",
+    "pinyin": "nǎr",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "đâu, ở đâu",
+      "en": "where"
+    },
+    "example": {
+      "hanzi": "你在哪儿工作？",
+      "pinyin": "Nǐ zài nǎr gōngzuò?",
+      "meaning": {
+        "vi": "Anh làm việc ở đâu?",
+        "en": "Where do you work?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-gongzuo",
+    "hanzi": "工作",
+    "pinyin": "gōngzuò",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "làm việc; công việc",
+      "en": "to work; job"
+    },
+    "example": {
+      "hanzi": "我在学校工作。",
+      "pinyin": "Wǒ zài xuéxiào gōngzuò.",
+      "meaning": {
+        "vi": "Tôi làm việc ở trường học.",
+        "en": "I work at a school."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-erzi",
+    "hanzi": "儿子",
+    "pinyin": "érzi",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "con trai",
+      "en": "son"
+    },
+    "example": {
+      "hanzi": "你儿子在哪儿工作？",
+      "pinyin": "Nǐ érzi zài nǎr gōngzuò?",
+      "meaning": {
+        "vi": "Con trai anh làm việc ở đâu?",
+        "en": "Where does your son work?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-yiyuan",
+    "hanzi": "医院",
+    "pinyin": "yīyuàn",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "bệnh viện",
+      "en": "hospital"
+    },
+    "example": {
+      "hanzi": "我儿子在医院工作。",
+      "pinyin": "Wǒ érzi zài yīyuàn gōngzuò.",
+      "meaning": {
+        "vi": "Con trai tôi làm việc ở bệnh viện.",
+        "en": "My son works at a hospital."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-yisheng",
+    "hanzi": "医生",
+    "pinyin": "yīshēng",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "bác sĩ",
+      "en": "doctor"
+    },
+    "example": {
+      "hanzi": "他是医生。",
+      "pinyin": "Tā shì yīshēng.",
+      "meaning": {
+        "vi": "Anh ấy là bác sĩ.",
+        "en": "He is a doctor."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-baba",
+    "hanzi": "爸爸",
+    "pinyin": "bàba",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "cha, bố",
+      "en": "dad; father"
+    },
+    "example": {
+      "hanzi": "你爸爸在家吗？",
+      "pinyin": "Nǐ bàba zài jiā ma?",
+      "meaning": {
+        "vi": "Bố bạn có ở nhà không?",
+        "en": "Is your father at home?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-zhuozi",
+    "hanzi": "桌子",
+    "pinyin": "zhuōzi",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "cái bàn",
+      "en": "table; desk"
+    },
+    "example": {
+      "hanzi": "桌子上有什么？",
+      "pinyin": "Zhuōzi shang yǒu shénme?",
+      "meaning": {
+        "vi": "Trên bàn có gì vậy?",
+        "en": "What is on the table?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-shang",
+    "hanzi": "上",
+    "pinyin": "shang",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "trên, phía trên",
+      "en": "on; above"
+    },
+    "example": {
+      "hanzi": "桌子上有一个电脑。",
+      "pinyin": "Zhuōzi shang yǒu yí ge diànnǎo.",
+      "meaning": {
+        "vi": "Trên bàn có một chiếc máy vi tính.",
+        "en": "There is a computer on the table."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-diannao",
+    "hanzi": "电脑",
+    "pinyin": "diànnǎo",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "máy vi tính",
+      "en": "computer"
+    },
+    "example": {
+      "hanzi": "桌子上有一个电脑和一本书。",
+      "pinyin": "Zhuōzi shang yǒu yí ge diànnǎo hé yì běn shū.",
+      "meaning": {
+        "vi": "Trên bàn có một máy vi tính và một quyển sách.",
+        "en": "There is a computer and a book on the table."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-he-2",
+    "hanzi": "和",
+    "pinyin": "hé",
+    "band": 1,
+    "partOfSpeech": "conjunction",
+    "meaning": {
+      "vi": "và",
+      "en": "and"
+    },
+    "example": {
+      "hanzi": "桌子上有一个电脑和一本书。",
+      "pinyin": "Zhuōzi shang yǒu yí ge diànnǎo hé yì běn shū.",
+      "meaning": {
+        "vi": "Trên bàn có một máy vi tính và một quyển sách.",
+        "en": "There is a computer and a book on the table."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "禾",
+      "口"
+    ]
+  },
+  {
+    "id": "w-ben",
+    "hanzi": "本",
+    "pinyin": "běn",
+    "band": 1,
+    "partOfSpeech": "measure",
+    "meaning": {
+      "vi": "quyển, cuốn",
+      "en": "measure word for books"
+    },
+    "example": {
+      "hanzi": "我有五本汉语书。",
+      "pinyin": "Wǒ yǒu wǔ běn Hànyǔ shū.",
+      "meaning": {
+        "vi": "Tôi có năm quyển sách tiếng Trung.",
+        "en": "I have five Chinese books."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "木",
+      "一"
+    ]
+  },
+  {
+    "id": "w-li",
+    "hanzi": "里",
+    "pinyin": "li",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "trong, bên trong",
+      "en": "inside; in"
+    },
+    "example": {
+      "hanzi": "杯子在桌子里。",
+      "pinyin": "Bēizi zài zhuōzi li.",
+      "meaning": {
+        "vi": "Cái ly ở trong bàn.",
+        "en": "The cup is in the desk."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "田",
+      "土"
+    ]
+  },
+  {
+    "id": "w-qianmian",
+    "hanzi": "前面",
+    "pinyin": "qiánmiàn",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "phía trước",
+      "en": "front; in front"
+    },
+    "example": {
+      "hanzi": "前面那个人叫什么名字？",
+      "pinyin": "Qiánmiàn nàge rén jiào shénme míngzi?",
+      "meaning": {
+        "vi": "Người ở phía trước tên gì vậy?",
+        "en": "What is the name of the person in front?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-houmian",
+    "hanzi": "后面",
+    "pinyin": "hòumiàn",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "phía sau",
+      "en": "back; behind"
+    },
+    "example": {
+      "hanzi": "后面那个人呢？",
+      "pinyin": "Hòumiàn nàge rén ne?",
+      "meaning": {
+        "vi": "Còn người ở phía sau?",
+        "en": "And the person behind?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-wangfang",
+    "hanzi": "王方",
+    "pinyin": "Wáng Fāng",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "Vương Phương (tên người)",
+      "en": "Wang Fang (a personal name)"
+    },
+    "example": {
+      "hanzi": "她叫王方，在医院工作。",
+      "pinyin": "Tā jiào Wáng Fāng, zài yīyuàn gōngzuò.",
+      "meaning": {
+        "vi": "Cô ấy tên là Vương Phương, làm việc ở bệnh viện.",
+        "en": "Her name is Wang Fang and she works at a hospital."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-xiepeng",
+    "hanzi": "谢朋",
+    "pinyin": "Xiè Péng",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "Tạ Bằng (tên người)",
+      "en": "Xie Peng (a personal name)"
+    },
+    "example": {
+      "hanzi": "他叫谢朋，在商店工作。",
+      "pinyin": "Tā jiào Xiè Péng, zài shāngdiàn gōngzuò.",
+      "meaning": {
+        "vi": "Anh ấy tên là Tạ Bằng, làm việc ở cửa hàng.",
+        "en": "His name is Xie Peng and he works at a store."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-zher",
+    "hanzi": "这儿",
+    "pinyin": "zhèr",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "chỗ này, ở đây",
+      "en": "here"
+    },
+    "example": {
+      "hanzi": "这儿有人吗？",
+      "pinyin": "Zhèr yǒu rén ma?",
+      "meaning": {
+        "vi": "Chỗ này có ai ngồi chưa?",
+        "en": "Is anyone sitting here?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-meiyou",
+    "hanzi": "没有",
+    "pinyin": "méiyǒu",
+    "band": 1,
+    "partOfSpeech": "adverb",
+    "meaning": {
+      "vi": "không có, chưa",
+      "en": "not have; there is not"
+    },
+    "example": {
+      "hanzi": "没有。",
+      "pinyin": "Méiyǒu.",
+      "meaning": {
+        "vi": "Không có / Chưa.",
+        "en": "No, there isn't."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-neng",
+    "hanzi": "能",
+    "pinyin": "néng",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "có thể, được",
+      "en": "can; to be able to; may"
+    },
+    "example": {
+      "hanzi": "我能坐这儿吗？",
+      "pinyin": "Wǒ néng zuò zhèr ma?",
+      "meaning": {
+        "vi": "Tôi có thể ngồi ở đây được không?",
+        "en": "May I sit here?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-zuo-2",
+    "hanzi": "坐",
+    "pinyin": "zuò",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "ngồi",
+      "en": "to sit"
+    },
+    "example": {
+      "hanzi": "请坐。",
+      "pinyin": "Qǐng zuò.",
+      "meaning": {
+        "vi": "Xin mời ngồi.",
+        "en": "Please sit down."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "人",
+      "人",
+      "土"
+    ]
+  },
+  {
+    "id": "w-xianzai",
+    "hanzi": "现在",
+    "pinyin": "xiànzài",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "bây giờ, hiện tại",
+      "en": "now; at present"
+    },
+    "example": {
+      "hanzi": "现在几点？",
+      "pinyin": "Xiànzài jǐ diǎn?",
+      "meaning": {
+        "vi": "Bây giờ là mấy giờ?",
+        "en": "What time is it now?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-dian",
+    "hanzi": "点",
+    "pinyin": "diǎn",
+    "band": 1,
+    "partOfSpeech": "measure",
+    "meaning": {
+      "vi": "giờ (đồng hồ)",
+      "en": "o'clock; hour (on the clock)"
+    },
+    "example": {
+      "hanzi": "现在十点十分。",
+      "pinyin": "Xiànzài shí diǎn shí fēn.",
+      "meaning": {
+        "vi": "Bây giờ là 10 giờ 10 phút.",
+        "en": "It is ten past ten now."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "占",
+      "灬"
+    ]
+  },
+  {
+    "id": "w-fen",
+    "hanzi": "分",
+    "pinyin": "fēn",
+    "band": 1,
+    "partOfSpeech": "measure",
+    "meaning": {
+      "vi": "phút",
+      "en": "minute"
+    },
+    "example": {
+      "hanzi": "六点三十分",
+      "pinyin": "liù diǎn sānshí fēn",
+      "meaning": {
+        "vi": "6 giờ 30 phút",
+        "en": "6:30"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "八",
+      "刀"
+    ]
+  },
+  {
+    "id": "w-zhongwu",
+    "hanzi": "中午",
+    "pinyin": "zhōngwǔ",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "buổi trưa",
+      "en": "noon; midday"
+    },
+    "example": {
+      "hanzi": "中午几点吃饭？",
+      "pinyin": "Zhōngwǔ jǐ diǎn chī fàn?",
+      "meaning": {
+        "vi": "Mấy giờ thì ăn cơm trưa vậy?",
+        "en": "What time do you eat lunch?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-chifan",
+    "hanzi": "吃饭",
+    "pinyin": "chī fàn",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "ăn cơm",
+      "en": "to eat (a meal)"
+    },
+    "example": {
+      "hanzi": "十二点吃饭。",
+      "pinyin": "Shí'èr diǎn chī fàn.",
+      "meaning": {
+        "vi": "12 giờ ăn cơm.",
+        "en": "We eat at twelve o'clock."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-shihou",
+    "hanzi": "时候",
+    "pinyin": "shíhou",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "lúc, khi",
+      "en": "time; moment; when"
+    },
+    "example": {
+      "hanzi": "爸爸什么时候回家？",
+      "pinyin": "Bàba shénme shíhou huí jiā?",
+      "meaning": {
+        "vi": "Chừng nào bố mới về đến nhà?",
+        "en": "When will Dad come home?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-hui-2",
+    "hanzi": "回",
+    "pinyin": "huí",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "về, trở về",
+      "en": "to return; to go back"
+    },
+    "example": {
+      "hanzi": "爸爸什么时候回家？",
+      "pinyin": "Bàba shénme shíhou huí jiā?",
+      "meaning": {
+        "vi": "Chừng nào bố mới về đến nhà?",
+        "en": "When will Dad come home?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "囗",
+      "囗"
+    ]
+  },
+  {
+    "id": "w-women",
+    "hanzi": "我们",
+    "pinyin": "wǒmen",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "chúng ta, chúng tôi",
+      "en": "we; us"
+    },
+    "example": {
+      "hanzi": "我们什么时候去看电影？",
+      "pinyin": "Wǒmen shénme shíhou qù kàn diànyǐng?",
+      "meaning": {
+        "vi": "Khi nào chúng ta đi xem phim?",
+        "en": "When shall we go to see a movie?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-dianying",
+    "hanzi": "电影",
+    "pinyin": "diànyǐng",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "phim",
+      "en": "movie; film"
+    },
+    "example": {
+      "hanzi": "我们去看电影。",
+      "pinyin": "Wǒmen qù kàn diànyǐng.",
+      "meaning": {
+        "vi": "Chúng ta đi xem phim.",
+        "en": "We are going to see a movie."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-zhu",
+    "hanzi": "住",
+    "pinyin": "zhù",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "ở, cư trú",
+      "en": "to live; to stay"
+    },
+    "example": {
+      "hanzi": "你想在北京住几天？",
+      "pinyin": "Nǐ xiǎng zài Běijīng zhù jǐ tiān?",
+      "meaning": {
+        "vi": "Anh định ở Bắc Kinh mấy ngày?",
+        "en": "How many days do you plan to stay in Beijing?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "亻",
+      "主"
+    ]
+  },
+  {
+    "id": "w-qian-2",
+    "hanzi": "前",
+    "pinyin": "qián",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "trước",
+      "en": "before; front"
+    },
+    "example": {
+      "hanzi": "星期五前能回家吗？",
+      "pinyin": "Xīngqī wǔ qián néng huí jiā ma?",
+      "meaning": {
+        "vi": "Anh có thể về nhà trước thứ sáu được không?",
+        "en": "Can you be home before Friday?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-beijing",
+    "hanzi": "北京",
+    "pinyin": "Běijīng",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "Bắc Kinh",
+      "en": "Beijing"
+    },
+    "example": {
+      "hanzi": "我星期一去北京。",
+      "pinyin": "Wǒ xīngqī yī qù Běijīng.",
+      "meaning": {
+        "vi": "Thứ hai tôi sẽ đi Bắc Kinh.",
+        "en": "I am going to Beijing on Monday."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-tianqi",
+    "hanzi": "天气",
+    "pinyin": "tiānqì",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "thời tiết",
+      "en": "weather"
+    },
+    "example": {
+      "hanzi": "明天天气怎么样？",
+      "pinyin": "Míngtiān tiānqì zěnmeyàng?",
+      "meaning": {
+        "vi": "Ngày mai thời tiết thế nào?",
+        "en": "What will the weather be like tomorrow?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-zenmeyang",
+    "hanzi": "怎么样",
+    "pinyin": "zěnmeyàng",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "như thế nào, ra sao",
+      "en": "how; how about; what is ... like"
+    },
+    "example": {
+      "hanzi": "你身体怎么样？",
+      "pinyin": "Nǐ shēntǐ zěnmeyàng?",
+      "meaning": {
+        "vi": "Sức khỏe của anh thế nào?",
+        "en": "How is your health?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-tai",
+    "hanzi": "太",
+    "pinyin": "tài",
+    "band": 1,
+    "partOfSpeech": "adverb",
+    "meaning": {
+      "vi": "quá, lắm",
+      "en": "too; extremely"
+    },
+    "example": {
+      "hanzi": "太热了。",
+      "pinyin": "Tài rè le.",
+      "meaning": {
+        "vi": "Nóng lắm.",
+        "en": "It's too hot."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "大",
+      "丶"
+    ]
+  },
+  {
+    "id": "w-re",
+    "hanzi": "热",
+    "pinyin": "rè",
+    "band": 1,
+    "partOfSpeech": "adjective",
+    "meaning": {
+      "vi": "nóng",
+      "en": "hot"
+    },
+    "example": {
+      "hanzi": "今天天气太热了。",
+      "pinyin": "Jīntiān tiānqì tài rè le.",
+      "meaning": {
+        "vi": "Hôm nay thời tiết nóng quá.",
+        "en": "The weather is too hot today."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "执",
+      "灬"
+    ]
+  },
+  {
+    "id": "w-leng",
+    "hanzi": "冷",
+    "pinyin": "lěng",
+    "band": 1,
+    "partOfSpeech": "adjective",
+    "meaning": {
+      "vi": "lạnh",
+      "en": "cold"
+    },
+    "example": {
+      "hanzi": "天气太冷了。",
+      "pinyin": "Tiānqì tài lěng le.",
+      "meaning": {
+        "vi": "Trời lạnh quá.",
+        "en": "It's too cold."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "冫",
+      "令"
+    ]
+  },
+  {
+    "id": "w-xiayu",
+    "hanzi": "下雨",
+    "pinyin": "xià yǔ",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "mưa, đổ mưa",
+      "en": "to rain"
+    },
+    "example": {
+      "hanzi": "今天会下雨吗？",
+      "pinyin": "Jīntiān huì xià yǔ ma?",
+      "meaning": {
+        "vi": "Hôm nay có mưa không nhỉ?",
+        "en": "Will it rain today?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-xiaojie",
+    "hanzi": "小姐",
+    "pinyin": "xiǎojiě",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "cô, tiểu thư",
+      "en": "Miss; young lady"
+    },
+    "example": {
+      "hanzi": "王小姐今天会来吗？",
+      "pinyin": "Wáng xiǎojiě jīntiān huì lái ma?",
+      "meaning": {
+        "vi": "Hôm nay cô Vương có đến không?",
+        "en": "Will Miss Wang come today?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-lai",
+    "hanzi": "来",
+    "pinyin": "lái",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "đến, tới",
+      "en": "to come"
+    },
+    "example": {
+      "hanzi": "她不会来。",
+      "pinyin": "Tā bú huì lái.",
+      "meaning": {
+        "vi": "Cô ấy không đến đâu.",
+        "en": "She won't come."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-shenti",
+    "hanzi": "身体",
+    "pinyin": "shēntǐ",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "sức khỏe, cơ thể",
+      "en": "body; health"
+    },
+    "example": {
+      "hanzi": "我身体不太好。",
+      "pinyin": "Wǒ shēntǐ bú tài hǎo.",
+      "meaning": {
+        "vi": "Sức khỏe của tôi không được tốt lắm.",
+        "en": "My health isn't very good."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-ai",
+    "hanzi": "爱",
+    "pinyin": "ài",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "yêu, thích",
+      "en": "to love; to like"
+    },
+    "example": {
+      "hanzi": "她爱吃水果。",
+      "pinyin": "Tā ài chī shuǐguǒ.",
+      "meaning": {
+        "vi": "Cô ấy thích ăn trái cây.",
+        "en": "She likes eating fruit."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "爫",
+      "冖",
+      "友"
+    ]
+  },
+  {
+    "id": "w-xie-2",
+    "hanzi": "些",
+    "pinyin": "xiē",
+    "band": 1,
+    "partOfSpeech": "measure",
+    "meaning": {
+      "vi": "một ít, một vài",
+      "en": "some; a few"
+    },
+    "example": {
+      "hanzi": "你多吃些水果。",
+      "pinyin": "Nǐ duō chī xiē shuǐguǒ.",
+      "meaning": {
+        "vi": "Anh hãy ăn thêm một ít trái cây.",
+        "en": "Eat some more fruit."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "此",
+      "二"
+    ]
+  },
+  {
+    "id": "w-shuiguo",
+    "hanzi": "水果",
+    "pinyin": "shuǐguǒ",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "trái cây, hoa quả",
+      "en": "fruit"
+    },
+    "example": {
+      "hanzi": "你多吃些水果，多喝水。",
+      "pinyin": "Nǐ duō chī xiē shuǐguǒ, duō hē shuǐ.",
+      "meaning": {
+        "vi": "Anh hãy ăn thêm trái cây và uống nhiều nước.",
+        "en": "Eat more fruit and drink plenty of water."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-shui",
+    "hanzi": "水",
+    "pinyin": "shuǐ",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "nước",
+      "en": "water"
+    },
+    "example": {
+      "hanzi": "你多喝水。",
+      "pinyin": "Nǐ duō hē shuǐ.",
+      "meaning": {
+        "vi": "Anh hãy uống nhiều nước.",
+        "en": "Drink plenty of water."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-wei",
+    "hanzi": "喂",
+    "pinyin": "wèi",
+    "band": 1,
+    "partOfSpeech": "phrase",
+    "meaning": {
+      "vi": "a lô, này",
+      "en": "hello (on the phone); hey"
+    },
+    "example": {
+      "hanzi": "喂，你在做什么呢？",
+      "pinyin": "Wèi, nǐ zài zuò shénme ne?",
+      "meaning": {
+        "vi": "A lô, bạn đang làm gì vậy?",
+        "en": "Hello, what are you doing?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "口",
+      "畏"
+    ]
+  },
+  {
+    "id": "w-ye",
+    "hanzi": "也",
+    "pinyin": "yě",
+    "band": 1,
+    "partOfSpeech": "adverb",
+    "meaning": {
+      "vi": "cũng",
+      "en": "also; too"
+    },
+    "example": {
+      "hanzi": "大卫也在看书吗？",
+      "pinyin": "Dàwèi yě zài kàn shū ma?",
+      "meaning": {
+        "vi": "David cũng đang đọc sách à?",
+        "en": "Is David reading too?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-xuexi",
+    "hanzi": "学习",
+    "pinyin": "xuéxí",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "học, học tập",
+      "en": "to study; to learn"
+    },
+    "example": {
+      "hanzi": "他在学习汉语。",
+      "pinyin": "Tā zài xuéxí Hànyǔ.",
+      "meaning": {
+        "vi": "Anh ấy đang học tiếng Trung.",
+        "en": "He is studying Chinese."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-shangwu",
+    "hanzi": "上午",
+    "pinyin": "shàngwǔ",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "buổi sáng",
+      "en": "morning"
+    },
+    "example": {
+      "hanzi": "昨天上午你在做什么呢？",
+      "pinyin": "Zuótiān shàngwǔ nǐ zài zuò shénme ne?",
+      "meaning": {
+        "vi": "Sáng hôm qua bạn đang làm gì vậy?",
+        "en": "What were you doing yesterday morning?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-shuijiao",
+    "hanzi": "睡觉",
+    "pinyin": "shuì jiào",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "ngủ",
+      "en": "to sleep"
+    },
+    "example": {
+      "hanzi": "我在睡觉呢。",
+      "pinyin": "Wǒ zài shuìjiào ne.",
+      "meaning": {
+        "vi": "Tôi đang ngủ.",
+        "en": "I am sleeping."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-dianshi",
+    "hanzi": "电视",
+    "pinyin": "diànshì",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "tivi, truyền hình",
+      "en": "television"
+    },
+    "example": {
+      "hanzi": "我在家看电视呢。",
+      "pinyin": "Wǒ zài jiā kàn diànshì ne.",
+      "meaning": {
+        "vi": "Tôi đang xem tivi ở nhà.",
+        "en": "I am watching TV at home."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-xihuan",
+    "hanzi": "喜欢",
+    "pinyin": "xǐhuan",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "thích",
+      "en": "to like"
+    },
+    "example": {
+      "hanzi": "你喜欢看电视吗？",
+      "pinyin": "Nǐ xǐhuan kàn diànshì ma?",
+      "meaning": {
+        "vi": "Bạn có thích xem tivi không?",
+        "en": "Do you like watching TV?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-gei",
+    "hanzi": "给",
+    "pinyin": "gěi",
+    "band": 1,
+    "partOfSpeech": "preposition",
+    "meaning": {
+      "vi": "cho, gửi cho",
+      "en": "to; for (introduces the recipient)"
+    },
+    "example": {
+      "hanzi": "我现在给她打电话。",
+      "pinyin": "Wǒ xiànzài gěi tā dǎ diànhuà.",
+      "meaning": {
+        "vi": "Bây giờ tôi gọi điện cho cô ấy.",
+        "en": "I'll call her now."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "纟",
+      "合"
+    ]
+  },
+  {
+    "id": "w-dadianhua",
+    "hanzi": "打电话",
+    "pinyin": "dǎ diànhuà",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "gọi điện thoại",
+      "en": "to make a phone call"
+    },
+    "example": {
+      "hanzi": "你下午打电话吧。",
+      "pinyin": "Nǐ xiàwǔ dǎ diànhuà ba.",
+      "meaning": {
+        "vi": "Buổi chiều anh hãy gọi điện nhé.",
+        "en": "Call her in the afternoon."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-ba-2",
+    "hanzi": "吧",
+    "pinyin": "ba",
+    "band": 1,
+    "partOfSpeech": "particle",
+    "meaning": {
+      "vi": "trợ từ ngữ khí: đề nghị, thúc giục, thương lượng",
+      "en": "particle softening a suggestion or request"
+    },
+    "example": {
+      "hanzi": "你下午打吧。",
+      "pinyin": "Nǐ xiàwǔ dǎ ba.",
+      "meaning": {
+        "vi": "Buổi chiều anh hãy gọi nhé.",
+        "en": "Call her in the afternoon."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "口",
+      "巴"
+    ]
+  },
+  {
+    "id": "w-dawei",
+    "hanzi": "大卫",
+    "pinyin": "Dàwèi",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "David (tên người)",
+      "en": "David (a personal name)"
+    },
+    "example": {
+      "hanzi": "大卫也在看书吗？",
+      "pinyin": "Dàwèi yě zài kàn shū ma?",
+      "meaning": {
+        "vi": "David cũng đang đọc sách à?",
+        "en": "Is David reading too?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-dongxi",
+    "hanzi": "东西",
+    "pinyin": "dōngxi",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "đồ, đồ đạc, thứ",
+      "en": "thing; stuff"
+    },
+    "example": {
+      "hanzi": "我去商店买东西了。",
+      "pinyin": "Wǒ qù shāngdiàn mǎi dōngxi le.",
+      "meaning": {
+        "vi": "Mình đến cửa hàng để mua đồ.",
+        "en": "I went to the store to buy things."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-yidianr",
+    "hanzi": "一点儿",
+    "pinyin": "yìdiǎnr",
+    "band": 1,
+    "partOfSpeech": "measure",
+    "meaning": {
+      "vi": "một ít, một chút",
+      "en": "a little; a bit"
+    },
+    "example": {
+      "hanzi": "我买了一点儿苹果。",
+      "pinyin": "Wǒ mǎile yìdiǎnr píngguǒ.",
+      "meaning": {
+        "vi": "Mình mua một ít táo.",
+        "en": "I bought a few apples."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-pingguo",
+    "hanzi": "苹果",
+    "pinyin": "píngguǒ",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "táo",
+      "en": "apple"
+    },
+    "example": {
+      "hanzi": "我买了一点儿苹果。",
+      "pinyin": "Wǒ mǎile yìdiǎnr píngguǒ.",
+      "meaning": {
+        "vi": "Mình mua một ít táo.",
+        "en": "I bought some apples."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-kanjian",
+    "hanzi": "看见",
+    "pinyin": "kànjiàn",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "nhìn thấy",
+      "en": "to see; to catch sight of"
+    },
+    "example": {
+      "hanzi": "你看见张先生了吗？",
+      "pinyin": "Nǐ kànjiàn Zhāng xiānsheng le ma?",
+      "meaning": {
+        "vi": "Anh có thấy ông Trương không?",
+        "en": "Did you see Mr. Zhang?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-xiansheng",
+    "hanzi": "先生",
+    "pinyin": "xiānsheng",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "ông, ngài, tiên sinh",
+      "en": "Mr.; sir; gentleman"
+    },
+    "example": {
+      "hanzi": "张先生去学开车了。",
+      "pinyin": "Zhāng xiānsheng qù xué kāi chē le.",
+      "meaning": {
+        "vi": "Ông Trương đi học lái xe rồi.",
+        "en": "Mr. Zhang has gone to learn to drive."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-kai",
+    "hanzi": "开",
+    "pinyin": "kāi",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "lái (xe), mở",
+      "en": "to drive; to open"
+    },
+    "example": {
+      "hanzi": "他去学开车了。",
+      "pinyin": "Tā qù xué kāi chē le.",
+      "meaning": {
+        "vi": "Ông ấy đi học lái xe rồi.",
+        "en": "He has gone to learn to drive."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-che",
+    "hanzi": "车",
+    "pinyin": "chē",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "xe",
+      "en": "vehicle; car"
+    },
+    "example": {
+      "hanzi": "他去学开车了。",
+      "pinyin": "Tā qù xué kāi chē le.",
+      "meaning": {
+        "vi": "Ông ấy đi học lái xe rồi.",
+        "en": "He has gone to learn to drive."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-huilai",
+    "hanzi": "回来",
+    "pinyin": "huílai",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "quay về, trở lại",
+      "en": "to come back"
+    },
+    "example": {
+      "hanzi": "他什么时候能回来？",
+      "pinyin": "Tā shénme shíhou néng huílai?",
+      "meaning": {
+        "vi": "Khi nào ông ấy quay lại được?",
+        "en": "When can he come back?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-fenzhong",
+    "hanzi": "分钟",
+    "pinyin": "fēnzhōng",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "phút (khoảng thời gian)",
+      "en": "minute (duration)"
+    },
+    "example": {
+      "hanzi": "40分钟后回来。",
+      "pinyin": "Sìshí fēnzhōng hòu huílai.",
+      "meaning": {
+        "vi": "40 phút nữa quay lại.",
+        "en": "He will be back in 40 minutes."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-hou",
+    "hanzi": "后",
+    "pinyin": "hòu",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "sau",
+      "en": "after; later"
+    },
+    "example": {
+      "hanzi": "40分钟后回来。",
+      "pinyin": "Sìshí fēnzhōng hòu huílai.",
+      "meaning": {
+        "vi": "40 phút nữa quay lại.",
+        "en": "He will be back in 40 minutes."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-yifu",
+    "hanzi": "衣服",
+    "pinyin": "yīfu",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "quần áo",
+      "en": "clothes"
+    },
+    "example": {
+      "hanzi": "王方的衣服太漂亮了！",
+      "pinyin": "Wáng Fāng de yīfu tài piàoliang le!",
+      "meaning": {
+        "vi": "Quần áo của Vương Phương đẹp quá!",
+        "en": "Wang Fang's clothes are so pretty!"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-piaoliang",
+    "hanzi": "漂亮",
+    "pinyin": "piàoliang",
+    "band": 1,
+    "partOfSpeech": "adjective",
+    "meaning": {
+      "vi": "đẹp",
+      "en": "beautiful; pretty"
+    },
+    "example": {
+      "hanzi": "王方的衣服太漂亮了！",
+      "pinyin": "Wáng Fāng de yīfu tài piàoliang le!",
+      "meaning": {
+        "vi": "Quần áo của Vương Phương đẹp quá!",
+        "en": "Wang Fang's clothes are so pretty!"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-a",
+    "hanzi": "啊",
+    "pinyin": "a",
+    "band": 1,
+    "partOfSpeech": "particle",
+    "meaning": {
+      "vi": "trợ từ ngữ khí (khẳng định, biện hộ, cảm thán)",
+      "en": "modal particle adding emphasis or emotion"
+    },
+    "example": {
+      "hanzi": "是啊，她买了不少衣服。",
+      "pinyin": "Shì a, tā mǎile bùshǎo yīfu.",
+      "meaning": {
+        "vi": "Đúng vậy, cô ấy mua nhiều quần áo lắm.",
+        "en": "Yes, she bought a lot of clothes."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "口",
+      "阿"
+    ]
+  },
+  {
+    "id": "w-shao",
+    "hanzi": "少",
+    "pinyin": "shǎo",
+    "band": 1,
+    "partOfSpeech": "adjective",
+    "meaning": {
+      "vi": "ít",
+      "en": "few; little"
+    },
+    "example": {
+      "hanzi": "她买了不少衣服。",
+      "pinyin": "Tā mǎile bùshǎo yīfu.",
+      "meaning": {
+        "vi": "Cô ấy mua khá nhiều quần áo.",
+        "en": "She bought quite a lot of clothes."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "小",
+      "丿"
+    ]
+  },
+  {
+    "id": "w-zhexie",
+    "hanzi": "这些",
+    "pinyin": "zhèxiē",
+    "band": 1,
+    "partOfSpeech": "pronoun",
+    "meaning": {
+      "vi": "những thứ này, những điều này",
+      "en": "these"
+    },
+    "example": {
+      "hanzi": "这些都是王方的东西。",
+      "pinyin": "Zhèxiē dōu shì Wáng Fāng de dōngxi.",
+      "meaning": {
+        "vi": "Những thứ này đều là đồ của Vương Phương.",
+        "en": "These are all Wang Fang's things."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-dou",
+    "hanzi": "都",
+    "pinyin": "dōu",
+    "band": 1,
+    "partOfSpeech": "adverb",
+    "meaning": {
+      "vi": "đều",
+      "en": "all; both"
+    },
+    "example": {
+      "hanzi": "这些都是王方的东西。",
+      "pinyin": "Zhèxiē dōu shì Wáng Fāng de dōngxi.",
+      "meaning": {
+        "vi": "Những thứ này đều là đồ của Vương Phương.",
+        "en": "These are all Wang Fang's things."
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "者",
+      "阝"
+    ]
+  },
+  {
+    "id": "w-zhang",
+    "hanzi": "张",
+    "pinyin": "Zhāng",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "Trương (họ)",
+      "en": "Zhang (a surname)"
+    },
+    "example": {
+      "hanzi": "你看见张先生了吗？",
+      "pinyin": "Nǐ kànjiàn Zhāng xiānsheng le ma?",
+      "meaning": {
+        "vi": "Anh có thấy ông Trương không?",
+        "en": "Did you see Mr. Zhang?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "弓",
+      "长"
+    ]
+  },
+  {
+    "id": "w-renshi",
+    "hanzi": "认识",
+    "pinyin": "rènshi",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "quen, quen biết, biết",
+      "en": "to know; to be acquainted with"
+    },
+    "example": {
+      "hanzi": "很高兴认识你！",
+      "pinyin": "Hěn gāoxìng rènshi nǐ!",
+      "meaning": {
+        "vi": "Rất vui được biết bạn!",
+        "en": "Nice to meet you!"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-nian",
+    "hanzi": "年",
+    "pinyin": "nián",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "năm",
+      "en": "year"
+    },
+    "example": {
+      "hanzi": "我们是2011年9月认识的。",
+      "pinyin": "Wǒmen shì èr líng yī yī nián jiǔ yuè rènshi de.",
+      "meaning": {
+        "vi": "Chúng tôi quen nhau vào tháng 9 năm 2011.",
+        "en": "We met in September 2011."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-daxue",
+    "hanzi": "大学",
+    "pinyin": "dàxué",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "đại học",
+      "en": "university"
+    },
+    "example": {
+      "hanzi": "她是我大学同学。",
+      "pinyin": "Tā shì wǒ dàxué tóngxué.",
+      "meaning": {
+        "vi": "Cô ấy học chung lớp với tôi ở đại học.",
+        "en": "She was my university classmate."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-fandian",
+    "hanzi": "饭店",
+    "pinyin": "fàndiàn",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "khách sạn, nhà hàng",
+      "en": "hotel; restaurant"
+    },
+    "example": {
+      "hanzi": "你们是怎么来饭店的？",
+      "pinyin": "Nǐmen shì zěnme lái fàndiàn de?",
+      "meaning": {
+        "vi": "Anh chị đến khách sạn bằng cách nào?",
+        "en": "How did you come to the hotel?"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-chuzuche",
+    "hanzi": "出租车",
+    "pinyin": "chūzūchē",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "xe taxi",
+      "en": "taxi"
+    },
+    "example": {
+      "hanzi": "我们是坐出租车来的。",
+      "pinyin": "Wǒmen shì zuò chūzūchē lái de.",
+      "meaning": {
+        "vi": "Chúng tôi đi taxi đến.",
+        "en": "We came by taxi."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-yiqi",
+    "hanzi": "一起",
+    "pinyin": "yìqǐ",
+    "band": 1,
+    "partOfSpeech": "adverb",
+    "meaning": {
+      "vi": "cùng nhau",
+      "en": "together"
+    },
+    "example": {
+      "hanzi": "他是和朋友一起开车来的。",
+      "pinyin": "Tā shì hé péngyou yìqǐ kāi chē lái de.",
+      "meaning": {
+        "vi": "Ông ấy cùng bạn lái xe đến.",
+        "en": "He came with a friend, driving."
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-gaoxing",
+    "hanzi": "高兴",
+    "pinyin": "gāoxìng",
+    "band": 1,
+    "partOfSpeech": "adjective",
+    "meaning": {
+      "vi": "vui, phấn khởi",
+      "en": "glad; happy"
+    },
+    "example": {
+      "hanzi": "很高兴认识您！",
+      "pinyin": "Hěn gāoxìng rènshi nín!",
+      "meaning": {
+        "vi": "Rất vui được biết ông/bà!",
+        "en": "Nice to meet you!"
+      }
+    },
+    "audioUrl": null
+  },
+  {
+    "id": "w-ting",
+    "hanzi": "听",
+    "pinyin": "tīng",
+    "band": 1,
+    "partOfSpeech": "verb",
+    "meaning": {
+      "vi": "nghe",
+      "en": "to listen; to hear"
+    },
+    "example": {
+      "hanzi": "听张先生说，您是坐飞机来北京的？",
+      "pinyin": "Tīng Zhāng xiānsheng shuō, nín shì zuò fēijī lái Běijīng de?",
+      "meaning": {
+        "vi": "Nghe ông Trương nói cô đáp máy bay đến Bắc Kinh à?",
+        "en": "I hear from Mr. Zhang that you came to Beijing by plane?"
+      }
+    },
+    "audioUrl": null,
+    "radicals": [
+      "口",
+      "斤"
+    ]
+  },
+  {
+    "id": "w-feiji",
+    "hanzi": "飞机",
+    "pinyin": "fēijī",
+    "band": 1,
+    "partOfSpeech": "noun",
+    "meaning": {
+      "vi": "máy bay",
+      "en": "airplane"
+    },
+    "example": {
+      "hanzi": "我是坐飞机来的。",
+      "pinyin": "Wǒ shì zuò fēijī lái de.",
+      "meaning": {
+        "vi": "Tôi đáp máy bay đến đây.",
+        "en": "I came by plane."
+      }
+    },
+    "audioUrl": null
+  }
+]

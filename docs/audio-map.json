@@ -1,0 +1,192 @@
+{
+  "hsk1-l01": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l01/audio/",
+    "dialogueTracks": [
+      "01-1.mp3",
+      "01-2.mp3",
+      "01-3.mp3"
+    ],
+    "otherTracks": [
+      "01-4.mp3",
+      "01-5.mp3",
+      "01-6.mp3",
+      "01-7.mp3",
+      "01-8.mp3",
+      "01-9.mp3"
+    ]
+  },
+  "hsk1-l02": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l02/audio/",
+    "dialogueTracks": [
+      "02-1.mp3",
+      "02-2.mp3",
+      "02-3.mp3"
+    ],
+    "otherTracks": [
+      "02-4.mp3",
+      "02-5.mp3",
+      "02-6.mp3",
+      "02-7.mp3",
+      "02-8.mp3",
+      "02-9.mp3",
+      "02-10.mp3"
+    ]
+  },
+  "hsk1-l03": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l03/audio/",
+    "dialogueTracks": [
+      "03-1.mp3",
+      "03-2.mp3",
+      "03-3.mp3"
+    ],
+    "otherTracks": [
+      "03-4.mp3",
+      "03-5.mp3",
+      "03-6.mp3",
+      "03-7.mp3"
+    ]
+  },
+  "hsk1-l04": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l04/audio/",
+    "dialogueTracks": [
+      "04-1.mp3",
+      "04-2.mp3",
+      "04-3.mp3"
+    ],
+    "otherTracks": [
+      "04-4.mp3",
+      "04-5.mp3",
+      "04-6.mp3",
+      "04-7.mp3"
+    ]
+  },
+  "hsk1-l05": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l05/audio/",
+    "dialogueTracks": [
+      "05-1.mp3",
+      "05-2.mp3",
+      "05-3.mp3"
+    ],
+    "otherTracks": [
+      "05-4.mp3",
+      "05-5.mp3",
+      "05-6.mp3",
+      "05-7.mp3",
+      "05-8.mp3",
+      "05-9.mp3",
+      "05-10.mp3"
+    ]
+  },
+  "hsk1-l06": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l06/audio/",
+    "dialogueTracks": [
+      "06-1.mp3",
+      "06-2.mp3",
+      "06-3.mp3"
+    ],
+    "otherTracks": [
+      "06-4.mp3"
+    ]
+  },
+  "hsk1-l07": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l07/audio/",
+    "dialogueTracks": [
+      "07-1.mp3",
+      "07-2.mp3",
+      "07-3.mp3"
+    ],
+    "otherTracks": [
+      "07-4.mp3"
+    ]
+  },
+  "hsk1-l08": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l08/audio/",
+    "dialogueTracks": [
+      "08-1.mp3",
+      "08-2.mp3",
+      "08-3.mp3"
+    ],
+    "otherTracks": [
+      "08-4.mp3"
+    ]
+  },
+  "hsk1-l09": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l09/audio/",
+    "dialogueTracks": [
+      "09-1.mp3",
+      "09-2.mp3",
+      "09-3.mp3"
+    ],
+    "otherTracks": [
+      "09-4.mp3"
+    ]
+  },
+  "hsk1-l10": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l10/audio/",
+    "dialogueTracks": [
+      "10-1.mp3",
+      "10-2.mp3",
+      "10-3.mp3"
+    ],
+    "otherTracks": [
+      "10-4.mp3",
+      "10-5.mp3",
+      "10-6.mp3"
+    ]
+  },
+  "hsk1-l11": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l11/audio/",
+    "dialogueTracks": [
+      "11-1.mp3",
+      "11-2.mp3",
+      "11-3.mp3"
+    ],
+    "otherTracks": [
+      "11-4.mp3"
+    ]
+  },
+  "hsk1-l12": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l12/audio/",
+    "dialogueTracks": [
+      "12-1.mp3",
+      "12-2.mp3",
+      "12-3.mp3"
+    ],
+    "otherTracks": [
+      "12-4.mp3"
+    ]
+  },
+  "hsk1-l13": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l13/audio/",
+    "dialogueTracks": [
+      "13-1.mp3",
+      "13-2.mp3",
+      "13-3.mp3"
+    ],
+    "otherTracks": [
+      "13-4.mp3"
+    ]
+  },
+  "hsk1-l14": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l14/audio/",
+    "dialogueTracks": [
+      "14-1.mp3",
+      "14-2.mp3",
+      "14-3.mp3"
+    ],
+    "otherTracks": [
+      "14-4.mp3"
+    ]
+  },
+  "hsk1-l15": {
+    "cloudinaryFolder": "hsk-lessons/hsk1-l15/audio/",
+    "dialogueTracks": [
+      "15-1.mp3",
+      "15-2.mp3",
+      "15-3.mp3"
+    ],
+    "otherTracks": [
+      "15-4.mp3"
+    ]
+  }
+}

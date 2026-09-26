@@ -77,7 +77,9 @@
               @for (radical of word().radicals; track $index) {
                 <li class="flex items-center gap-2 rounded-lg border border-line px-2.5 py-1.5">
                   <app-hanzi [text]="radical.char" size="md" class="text-fg" />
-                  <span class="text-xs text-fg-muted">{{ i18n.loc(radical.meaning) }}</span>
+                  @if (i18n.loc(radical.meaning); as meaning) {
+                    <span class="text-xs text-fg-muted">{{ meaning }}</span>
+                  }
                 </li>
               }
             </ul>

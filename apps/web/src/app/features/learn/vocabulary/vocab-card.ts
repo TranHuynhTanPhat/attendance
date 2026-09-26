@@ -13,14 +13,14 @@ import { TonePinyin } from '../../../shared/ui/learning/tone-pinyin';
 const POS_KEY: Record<PartOfSpeech, I18nKey> = {
   noun: 'pos.noun',
   verb: 'pos.verb',
-  adj: 'pos.adj',
-  adv: 'pos.adv',
-  pron: 'pos.pron',
-  num: 'pos.num',
+  adjective: 'pos.adjective',
+  adverb: 'pos.adverb',
+  pronoun: 'pos.pronoun',
+  numeral: 'pos.numeral',
   measure: 'pos.measure',
   particle: 'pos.particle',
-  prep: 'pos.prep',
-  conj: 'pos.conj',
+  preposition: 'pos.preposition',
+  conjunction: 'pos.conjunction',
   phrase: 'pos.phrase',
 };
 
@@ -54,7 +54,10 @@ export class VocabCard {
   readonly toggleMeaning = output<void>();
 
   protected readonly expanded = signal(false);
-  protected readonly posLabel = computed(() => this.i18n.t(POS_KEY[this.word().pos]));
+  protected readonly posLabel = computed(() => {
+    const pos = this.word().partOfSpeech;
+    return pos ? this.i18n.t(POS_KEY[pos]) : '';
+  });
   /** Từng chữ Hán trong từ (bỏ dấu câu) để mỗi chữ có animation nét riêng. */
   protected readonly chars = computed(() =>
     [...this.word().hanzi].filter((c) => /\p{Script=Han}/u.test(c)),

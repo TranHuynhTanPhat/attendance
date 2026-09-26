@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "id": "hsk1-l01",
+  "band": 1,
+  "order": 1,
+  "title": { "vi": "Chào hỏi cơ bản", "en": "Basic Greetings" },
+  "summary": {
+    "vi": "Học cách chào hỏi, giới thiệu tên và hỏi thăm người khác bằng tiếng Trung.",
+    "en": "Learn to greet people, introduce your name, and ask how someone is doing in Chinese."
+  },
+  "media": {
+    "pptxUrl": null,
+    "images": []
+  },
+  "blocks": [
+    {
+      "id": "l01-vocab",
+      "type": "vocabulary",
+      "wordIds": [
+        "w-nihao",
+        "w-xiexie",
+        "w-zaijian",
+        "w-qingwen",
+        "w-wo",
+        "w-ni",
+        "w-jiao",
+        "w-mingzi",
+        "w-hen",
+        "w-gaoxing"
+      ]
+    },
+    {
+      "id": "l01-grammar",
+      "type": "grammar",
+      "points": [
+        {
+          "id": "l01-g-ma-question",
+          "title": { "vi": "Câu hỏi có 吗", "en": "Yes/No questions with 吗" },
+          "pattern": [
+            {
+              "role": "subject",
+              "text": "你",
+              "gloss": { "vi": "bạn", "en": "you" }
+            },
+            {
+              "role": "adjective",
+              "text": "好",
+              "gloss": { "vi": "khoẻ, tốt", "en": "well, good" }
+            },
+            {
+              "role": "particle",
+              "text": "吗",
+              "gloss": {
+                "vi": "(trợ từ hỏi có/không)",
+                "en": "(yes/no question particle)"
+              }
+            }
+          ],
+          "explanation": {
+            "vi": "Thêm 吗 vào cuối một câu khẳng định để biến nó thành câu hỏi Có/Không — không cần đảo trật tự từ.",
+            "en": "Add 吗 to the end of a statement to turn it into a yes/no question — no word order changes needed."
+          },
+          "vsVietnamese": {
+            "vi": "Tiếng Việt bọc vị ngữ trong 'có...không'; tiếng Trung chỉ thêm 吗 ở cuối câu, giữ nguyên cấu trúc câu khẳng định.",
+            "en": "Vietnamese wraps the predicate in 'có...không'; Chinese simply appends 吗 at the end and keeps the statement's word order unchanged."
+          },
+          "commonMistakes": [
+            {
+              "vi": "Thêm cả 是不是 lẫn 吗 trong cùng một câu (thừa cấu trúc nghi vấn), ví dụ nói sai '你是不是学生吗？'.",
+              "en": "Adding both 是不是 and 吗 in the same sentence (double question marker), e.g. incorrectly saying '你是不是学生吗？'."
+            }
+          ],
+          "examples": [
+            {
+              "level": 1,
+              "hanzi": "你好吗？",
+              "pinyin": "Nǐ hǎo ma?",
+              "meaning": { "vi": "Bạn khoẻ không?", "en": "How are you?" }
+            },
+            {
+              "level": 2,
+              "hanzi": "你是学生吗？",
+              "pinyin": "Nǐ shì xuésheng ma?",
+              "meaning": {
+                "vi": "Bạn là học sinh phải không?",
+                "en": "Are you a student?"
+              }
+            }
+          ]
+        },
+        {
+          "id": "l01-g-shenme-question",
+          "title": {
+            "vi": "Câu hỏi với 什么",
+            "en": "Questions with 什么 (what)"
+          },
+          "pattern": [
+            {
+              "role": "subject",
+              "text": "你",
+              "gloss": { "vi": "bạn", "en": "you" }
+            },
+            {
+              "role": "verb",
+              "text": "叫",
+              "gloss": { "vi": "tên là, gọi là", "en": "to be called" }
+            },
+            {
+              "role": "adjective",
+              "text": "什么",
+              "gloss": { "vi": "gì, nào", "en": "what" }
+            },
+            {
+              "role": "object",
+              "text": "名字",
+              "gloss": { "vi": "tên", "en": "name" }
+            }
+          ],
+          "explanation": {
+            "vi": "什么 (cái gì) đứng đúng vị trí của thành phần được hỏi trong câu, không đảo lên đầu câu như tiếng Anh.",
+            "en": "什么 (what) stays in the exact position of the thing being asked about — it is not moved to the front of the sentence the way English does."
+          },
+          "vsVietnamese": {
+            "vi": "Giống tiếng Việt ('bạn tên là gì?') — từ để hỏi nằm tại chỗ, không đảo như tiếng Anh 'what is your name?'.",
+            "en": "Similar to Vietnamese word order — the question word stays in place, unlike English which fronts 'what'."
+          },
+          "commonMistakes": [
+            {
+              "vi": "Đảo 什么 lên đầu câu do ảnh hưởng từ tiếng Anh: nói sai '什么你叫名字？'.",
+              "en": "Fronting 什么 due to English influence, incorrectly saying '什么你叫名字？'."
+            }
+          ],
+          "examples": [
+            {
+              "level": 1,
+              "hanzi": "你叫什么名字？",
+              "pinyin": "Nǐ jiào shénme míngzi?",
+              "meaning": { "vi": "Bạn tên là gì?", "en": "What is your name?" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l01-dialogue",
+      "type": "dialogue",
+      "speakers": [
+        { "id": "a", "name": "Minh", "avatar": "🧑", "side": "left" },
+        { "id": "b", "name": "丽丽", "avatar": "👩", "side": "right" }
+      ],
+      "lines": [
+        {
+          "speakerId": "a",
+          "hanzi": "你好！",
+          "pinyin": "Nǐ hǎo!",
+          "meaning": { "vi": "Xin chào!", "en": "Hello!" }
+        },
+        {
+          "speakerId": "b",
+          "hanzi": "你好！你叫什么名字？",
+          "pinyin": "Nǐ hǎo! Nǐ jiào shénme míngzi?",
+          "meaning": {
+            "vi": "Chào bạn! Bạn tên là gì?",
+            "en": "Hello! What's your name?"
+          }
+        },
+        {
+          "speakerId": "a",
+          "hanzi": "我叫明。你呢？",
+          "pinyin": "Wǒ jiào Míng. Nǐ ne?",
+          "meaning": {
+            "vi": "Tôi tên là Minh. Còn bạn?",
+            "en": "My name is Minh. And you?"
+          }
+        },
+        {
+          "speakerId": "b",
+          "hanzi": "我叫丽丽，很高兴认识你。",
+          "pinyin": "Wǒ jiào Lìlì, hěn gāoxìng rènshi nǐ.",
+          "meaning": {
+            "vi": "Tôi tên là Lệ Lệ, rất vui được quen bạn.",
+            "en": "I'm Lili, nice to meet you."
+          }
+        },
+        {
+          "speakerId": "a",
+          "hanzi": "谢谢，再见！",
+          "pinyin": "Xièxie, zàijiàn!",
+          "meaning": { "vi": "Cảm ơn, tạm biệt!", "en": "Thanks, bye!" }
+        }
+      ]
+    },
+    {
+      "id": "l01-writing",
+      "type": "writing",
+      "chars": ["你", "好", "我"],
+      "mode": "trace"
+    },
+    {
+      "id": "l01-exercises",
+      "type": "exercises",
+      "items": [
+        {
+          "id": "l01-e1",
+          "type": "mc",
+          "skill": "reading",
+          "points": 1,
+          "stem": "\"你好\" có nghĩa là gì?",
+          "options": [
+            { "id": "a", "text": "Tạm biệt" },
+            { "id": "b", "text": "Xin chào" },
+            { "id": "c", "text": "Cảm ơn" },
+            { "id": "d", "text": "Xin lỗi" }
+          ],
+          "answerId": "b",
+          "explanation": {
+            "vi": "你好 (nǐ hǎo) là lời chào phổ biến nhất, dùng khi gặp mặt.",
+            "en": "你好 (nǐ hǎo) is the most common greeting, used when meeting someone."
+          }
+        },
+        {
+          "id": "l01-e2",
+          "type": "fill-in",
+          "skill": "grammar",
+          "points": 1,
+          "sentence": "你叫___名字？",
+          "pinyinHint": "shénme",
+          "accepted": ["什么"],
+          "toneless": false,
+          "explanation": {
+            "vi": "什么 (cái gì) đứng trước 名字 để hỏi tên.",
+            "en": "什么 (what) goes right before 名字 (name) to ask someone's name."
+          }
+        },
+        {
+          "id": "l01-e3",
+          "type": "order",
+          "skill": "grammar",
+          "points": 1,
+          "tokens": ["你", "吗", "好"],
+          "answer": ["你", "好", "吗"],
+          "explanation": {
+            "vi": "吗 luôn đứng cuối câu hỏi Có/Không.",
+            "en": "吗 always goes at the very end of a yes/no question."
+          }
+        },
+        {
+          "id": "l01-e4",
+          "type": "listen",
+          "skill": "listening",
+          "points": 1,
+          "audio": { "tts": { "text": "谢谢", "lang": "zh-CN" } },
+          "options": [
+            { "id": "a", "text": "Xin chào" },
+            { "id": "b", "text": "Cảm ơn" },
+            { "id": "c", "text": "Tạm biệt" }
+          ],
+          "answerId": "b",
+          "explanation": {
+            "vi": "谢谢 (xièxie) nghĩa là cảm ơn.",
+            "en": "谢谢 (xièxie) means thank you."
+          }
+        },
+        {
+          "id": "l01-e5",
+          "type": "matching",
+          "skill": "reading",
+          "points": 2,
+          "pairs": [
+            { "left": "再见", "right": "tạm biệt" },
+            { "left": "名字", "right": "tên" },
+            { "left": "高兴", "right": "vui" },
+            { "left": "请问", "right": "xin hỏi" }
+          ],
+          "explanation": {
+            "vi": "Ôn lại 4 từ vựng vừa học bằng cách nối đúng nghĩa.",
+            "en": "Review 4 vocabulary words from this lesson by matching them to their meanings."
+          }
+        },
+        {
+          "id": "l01-e6",
+          "type": "true-false",
+          "skill": "grammar",
+          "points": 1,
+          "statement": "吗 luôn đứng ở đầu câu hỏi Có/Không.",
+          "answer": false,
+          "explanation": {
+            "vi": "Sai — 吗 luôn đứng CUỐI câu hỏi, không phải đầu câu.",
+            "en": "False — 吗 always goes at the END of a yes/no question, not the beginning."
+          }
+        }
+      ]
+    }
+  ]
+}

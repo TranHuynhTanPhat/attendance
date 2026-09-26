@@ -116,3 +116,35 @@ describe('gradeExercise', () => {
     });
   });
 });
+
+describe('gradeExercise — nối cặp và đúng/sai', () => {
+  const matching: Exercise = {
+    ...base,
+    type: 'matching',
+    pairs: [
+      { left: '你', right: 'bạn' },
+      { left: '我', right: 'tôi' },
+    ],
+  };
+  const trueFalse: Exercise = {
+    ...base,
+    type: 'true-false',
+    statement: '你 nghĩa là "bạn"',
+    answer: true,
+  };
+
+  it('nối cặp: đúng chỉ khi MỌI cặp đúng, không có điểm từng phần', () => {
+    expect(gradeExercise(matching, { k: 'pairs', pairs: ['bạn', 'tôi'] }).correct).toBe(true);
+    expect(gradeExercise(matching, { k: 'pairs', pairs: ['tôi', 'bạn'] }).correct).toBe(false);
+    expect(gradeExercise(matching, { k: 'pairs', pairs: ['bạn'] }).correct).toBe(false);
+    expect(gradeExercise(matching, { k: 'pairs', pairs: ['bạn', 'tôi'] }).expected).toBe(
+      '你 — bạn；我 — tôi',
+    );
+  });
+
+  it('đúng/sai: khớp answer; sai dạng câu trả lời thì sai', () => {
+    expect(gradeExercise(trueFalse, { k: 'bool', v: true }).correct).toBe(true);
+    expect(gradeExercise(trueFalse, { k: 'bool', v: false }).correct).toBe(false);
+    expect(gradeExercise(trueFalse, { k: 'choice', id: 'a' }).correct).toBe(false);
+  });
+});

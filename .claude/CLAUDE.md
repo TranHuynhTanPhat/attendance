@@ -186,6 +186,13 @@ Chốt cùng người dùng: làm cả bốn nhóm; điểm khi làm lại đề
 - **Lệch thật mà spec đã lộ ra khi dựng (đã sửa kiểu chung theo API)**: `User.phone` là `string | null` (web khai `string | undefined`); `answers[].question` là entity thô **không có `options`** (chỉ `GET /exams/:id` ghép `options` vào `questions[]`) — web từng khai là có.
 - Chưa chuyển: `core/models/learning/*` (không có đối ứng ở API — học tiếng Trung là dữ liệu tĩnh + JSON đồng bộ), `PutLearningStateDto`, các `*QueryDto`, `UploadDocumentDto` (upload Cloudinary), `PaginationParams`-dạng query.
 
+## Nội dung HSK trong CSDL + nhập từ thư mục (2026-09-26) — đã viết, CHƯA commit, CHƯA chạy migration trên Neon
+
+Bài soạn của skill `soan-giao-trinh-hsk-website` (`lesson.json` + `words.json` + `slides.pptx` + mp3 + `audio-map.json`; mẫu thật ở `docs/`) giờ lưu ở Postgres (bảng `lessons`/`words`/`lesson_assets`, migration **`1790410779435-CreateHskContentTables`** — tổng 9 migration) và Cloudinary; web đọc qua `HttpContentService`; admin kéo cả thư mục vào `/admin/lessons/import`. Chi tiết: `apps/api/.claude/CLAUDE.md` § 10, `apps/web/.claude/CLAUDE.md` § "Nội dung học từ API + nhập bài từ thư mục", `apps/api/ERD.md`. Kiểu chung ở `packages/shared-types/src/content.ts`.
+
+- **Việc còn treo**: (1) `docs/` mới chỉ có bài `hsk1-l01` — 14 bài còn lại của `audio-map.json` (l02–l15) chưa có thư mục bài để nhập thử; (2) 3 bài mẫu tĩnh `public/content/hsk1/l01–l03` trùng id với bộ mới `hsk1-l01…l15` — trước khi xoá phải so sánh tập `w-…` id/`blockId` (tiến độ + SRS khoá theo các id này); (3) Neon: migration mới + 3 migration 2026-09-19 vẫn chưa xác nhận đã chạy; (4) Cloudinary thật chưa thử (giới hạn 10 MB/file gói free).
+- **Môi trường**: shell mặc định của máy này là Node 18 — Angular CLI cần `nvm use 20.19.5` trước (`bun run build/test` ở `apps/web`). Cổng 3000/4200 thường đã bị dev server của người dùng chiếm — khi kiểm chứng dùng cổng khác + Postgres tạm, **không bao giờ** chạy API test trỏ vào `.env` (đang trỏ Neon).
+
 ## Vấn đề đã biết
 
 1. ~~`bun run lint` (api) còn 7 lỗi + 2 cảnh báo~~ — **đã sạch (2026-09-26)**: `eslint` = 0 lỗi, 0 cảnh báo (kiểu hoá `request` ở `current-user.decorator.ts`/`roles.guard.ts`, `Error` thật cho `reject` ở `cloudinary.service.ts`, bỏ import thừa, `void bootstrap()`, prettier `postgres-options.ts`). Script `lint` vẫn chạy `--fix`; CI dùng `lint:check`.

@@ -181,6 +181,20 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'admin/lessons',
+            title: 'Quản lý bài học HSK',
+            canActivate: [adminGuard],
+            loadComponent: () =>
+              import('./features/admin/lessons-admin/lessons-admin').then((c) => c.LessonsAdmin),
+          },
+          {
+            path: 'admin/lessons/import',
+            title: 'Nhập bài từ thư mục',
+            canActivate: [adminGuard],
+            loadComponent: () =>
+              import('./features/admin/lessons-admin/lesson-import').then((c) => c.LessonImport),
+          },
+          {
             path: 'admin/topics',
             title: 'Quản lý topic',
             canActivate: [adminGuard],
