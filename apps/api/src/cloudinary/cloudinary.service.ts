@@ -43,6 +43,26 @@ export function parseCloudinaryUrl(
   }
 }
 
+class CloudinaryUploadError extends Error {
+  constructor(
+    message: string | undefined,
+    readonly httpCode: number | undefined,
+  ) {
+    super(message ?? 'Cloudinary không trả về kết quả');
+  }
+}
+
+/**
+ * SDK bỏ mất nội dung phản hồi khi Cloudinary trả 403 (chỉ còn "unexpected status code - 403"), nên tự diễn giải:
+ * 403 ở API upload = API key không có quyền `create` (khoá chỉ đọc / vai trò bị giới hạn) — không phải lỗi file.
+ */
+export function describeUploadError(err: unknown): string {
+  if (err instanceof CloudinaryUploadError && err.httpCode === 403) {
+    return 'Tải lên Cloudinary thất bại: API key trong CLOUDINARY_URL không có quyền tải lên (403 — thiếu quyền "create"). Dùng API key có quyền upload trong Cloudinary Console → Settings → API Keys.';
+  }
+  return `Tải lên Cloudinary thất bại: ${err instanceof Error ? err.message : 'lỗi không rõ'}`;
+}
+
 @Injectable()
 export class CloudinaryService {
   private readonly configured: boolean;
@@ -102,16 +122,12 @@ export class CloudinaryService {
           },
           (err, res) =>
             err || !res
-              ? reject(
-                  new Error(err?.message ?? 'Cloudinary không trả về kết quả'),
-                )
+              ? reject(new CloudinaryUploadError(err?.message, err?.http_code))
               : resolve(res),
         )
         .end(buffer);
     }).catch((err: unknown) => {
-      throw new InternalServerErrorException(
-        `Tải lên Cloudinary thất bại: ${err instanceof Error ? err.message : 'lỗi không rõ'}`,
-      );
+      throw new InternalServerErrorException(describeUploadError(err));
     });
     return {
       url: result.secure_url,
