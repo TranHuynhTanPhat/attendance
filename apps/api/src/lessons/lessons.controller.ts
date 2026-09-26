@@ -9,6 +9,7 @@ import {
   Param,
   ParseBoolPipe,
   ParseFilePipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -33,6 +34,7 @@ import { User, UserRole } from '../users/user.entity';
 import { WordsQueryDto } from './dto/content-query.dto';
 import { ImportCommitDto, ImportPlanDto } from './dto/import-bundle.dto';
 import { LessonsAdminQueryDto } from './dto/lessons-admin-query.dto';
+import { OpenLessonDto } from './dto/open-lesson.dto';
 import { SetLessonStatusDto } from './dto/set-lesson-status.dto';
 import { UploadLessonFileDto } from './dto/upload-lesson-file.dto';
 import { LessonImportService, MAX_UPLOAD_BYTES } from './lesson-import.service';
@@ -50,15 +52,19 @@ export class LessonsController {
   ) {}
 
   @Get('index')
-  @ApiOperation({ summary: 'Mục lục bài học HSK đã đăng, gom theo band' })
-  index() {
-    return this.lessons.index();
+  @ApiOperation({
+    summary:
+      'Mục lục bài học HSK đã đăng, gom theo band. Học sinh chỉ thấy bài đã được mở cho lớp mình thuộc',
+  })
+  index(@CurrentUser() user: User) {
+    return this.lessons.index(user);
   }
 
   @Get('lessons/:id')
   @ApiOperation({
     summary:
-      'Một bài học (đã ghép media + mp3). Admin thêm ?preview=true để xem bài nháp',
+      'Một bài học (đã ghép media + mp3). Admin thêm ?preview=true để xem bài nháp; ' +
+      'học sinh còn phải thuộc lớp đã được mở bài này',
   })
   @ApiQuery({ name: 'preview', required: false, type: Boolean })
   lesson(
@@ -67,7 +73,11 @@ export class LessonsController {
     preview: boolean,
     @CurrentUser() user: User,
   ) {
-    return this.lessons.getLesson(id, preview && user.role === UserRole.ADMIN);
+    return this.lessons.getLesson(
+      id,
+      user,
+      preview && user.role === UserRole.ADMIN,
+    );
   }
 
   @Get('words')
@@ -90,6 +100,46 @@ export class LessonsController {
   @ApiOperation({ summary: '[Admin] Đăng / ẩn bài' })
   setStatus(@Param('id') id: string, @Body() dto: SetLessonStatusDto) {
     return this.lessons.setStatus(id, dto.status);
+  }
+
+  @Post('admin/lessons/:id/open')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({
+    summary:
+      '[Admin] Mở một bài đã đăng cho một lớp — học sinh của lớp mới thấy bài. Mở lại lớp đã mở sẵn là no-op',
+  })
+  open(
+    @Param('id') id: string,
+    @Body() dto: OpenLessonDto,
+    @CurrentUser() user: User,
+  ) {
+    return this.lessons.openForClass(id, dto.classId, user);
+  }
+
+  @Delete('admin/lessons/:id/open/:classId')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: '[Admin] Đóng (ẩn) một bài đã mở của một lớp' })
+  close(
+    @Param('id') id: string,
+    @Param('classId', ParseUUIDPipe) classId: string,
+  ) {
+    return this.lessons.closeForClass(id, classId);
+  }
+
+  @Get('admin/lessons/:id/openings')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: '[Admin] Các lớp đang thấy được một bài' })
+  openings(@Param('id') id: string) {
+    return this.lessons.listOpeningsForLesson(id);
+  }
+
+  @Get('admin/classes/:classId/lessons')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({
+    summary: '[Admin] Mọi bài đã đăng, kèm đã mở cho MỘT lớp cụ thể chưa',
+  })
+  classLessons(@Param('classId', ParseUUIDPipe) classId: string) {
+    return this.lessons.listLessonsForClass(classId);
   }
 
   @Delete('admin/lessons/:id')

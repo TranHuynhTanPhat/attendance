@@ -125,6 +125,11 @@ export interface ManageClassStudentsRequest {
   userIds: string[];
 }
 
+/** `POST /content/admin/lessons/:id/open` — mở một bài học cho một lớp. */
+export interface OpenLessonRequest {
+  classId: string;
+}
+
 export interface ManualAttendanceRequest {
   userId: string;
   scheduleId: string;

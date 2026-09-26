@@ -3,15 +3,18 @@ import { Observable } from 'rxjs';
 import { ApiService } from '../http/api.service';
 import {
   AdminLessonSummary,
+  ClassLessonRow,
   ImportCommitRequest,
   ImportCommitResult,
   ImportPlanReport,
   ImportPlanRequest,
   ImportAssetKind,
+  LessonOpeningRow,
   LessonStatus,
   UploadedAsset,
 } from '../models/lesson-import.model';
 import { Paginated, PaginationParams } from '../models/paginated.model';
+import { OpenLessonRequest } from '../models/requests/open-lesson.request';
 import { toPaginationParams } from '../utils/pagination.util';
 
 /** API quản trị bài học HSK (`/content/admin/**`): danh sách, đăng/ẩn, xoá và import từ thư mục. */
@@ -36,6 +39,24 @@ export class LessonsAdminService {
     return this.api.delete<{ message: string }>(
       `content/admin/lessons/${id}`,
       toPaginationParams({ force: force || undefined }),
+    );
+  }
+
+  /** Mọi bài đã đăng kèm đã mở cho MỘT lớp cụ thể chưa — cho tab "Bài học" của lớp. */
+  classLessons(classId: string): Observable<ClassLessonRow[]> {
+    return this.api.get<ClassLessonRow[]>(`content/admin/classes/${classId}/lessons`);
+  }
+
+  /** Mở một bài đã đăng cho một lớp — học sinh của lớp mới thấy bài. */
+  openForClass(lessonId: string, classId: string): Observable<LessonOpeningRow> {
+    const dto: OpenLessonRequest = { classId };
+    return this.api.post<LessonOpeningRow>(`content/admin/lessons/${lessonId}/open`, dto);
+  }
+
+  /** Đóng (ẩn) một bài đã mở của một lớp. */
+  closeForClass(lessonId: string, classId: string): Observable<{ message: string }> {
+    return this.api.delete<{ message: string }>(
+      `content/admin/lessons/${lessonId}/open/${classId}`,
     );
   }
 

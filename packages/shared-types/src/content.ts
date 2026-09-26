@@ -230,6 +230,28 @@ export interface LevelSummary {
   lessons: LessonSummary[];
 }
 
+/**
+ * Một lớp đã được MỞ một bài học cụ thể (`POST/DELETE .../lessons/:id/open`) — học sinh của lớp đó mới
+ * thấy bài trong `ContentIndex`/`GET .../lessons/:id`. Dòng trong "Các lớp đã mở bài này" (màn bài học).
+ */
+export interface LessonOpeningRow {
+  classId: string;
+  className: string;
+  openedAt: string;
+  /** Tên admin đã mở; null nếu tài khoản đó đã bị xoá (`openedBy` FK `SET NULL`). */
+  openedByName: string | null;
+}
+
+/** Một dòng bài học trong màn "Bài học" của một lớp cụ thể — chỉ bài `published`, kèm đã mở cho lớp này chưa. */
+export interface ClassLessonRow {
+  lessonId: string;
+  band: HskBand;
+  order: number;
+  title: Localized;
+  opened: boolean;
+  openedAt: string | null;
+}
+
 export interface ContentIndex {
   levels: LevelSummary[];
 }

@@ -17,6 +17,7 @@ import type {
   LoginRequest,
   ManageClassStudentsRequest,
   ManualAttendanceRequest,
+  OpenLessonRequest,
   RegisterRequest,
   ResetPasswordRequest,
   Serialized,
@@ -69,6 +70,7 @@ import {
   ImportCommitDto,
   ImportPlanDto,
 } from './lessons/dto/import-bundle.dto';
+import { OpenLessonDto } from './lessons/dto/open-lesson.dto';
 
 /**
  * Kiểm tra lúc biên dịch: entity TypeORM (sau khi qua JSON) phải gán được cho kiểu trong
@@ -140,7 +142,8 @@ describe('request: @attendx/shared-types → DTO của API', () => {
       request<CreateStudentRequest, CreateStudentDto>((r) => r),
       request<ImportPlanRequest, ImportPlanDto>((r) => r),
       request<ImportCommitRequest, ImportCommitDto>((r) => r),
+      request<OpenLessonRequest, OpenLessonDto>((r) => r),
     ];
-    expect(checks).toHaveLength(22);
+    expect(checks).toHaveLength(23);
   });
 });

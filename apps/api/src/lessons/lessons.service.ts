@@ -7,19 +7,25 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import type {
+  ClassLessonRow,
   ContentIndex,
   HskBand,
   Lesson as WireLesson,
   LessonBlockType,
+  LessonOpeningRow,
   LessonSummary as WireLessonSummary,
   LevelSummary,
   Word as WireWord,
 } from '@attendx/shared-types';
+import { Class } from '../classes/class.entity';
+import { ClassesService } from '../classes/classes.service';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { PaginatedResult } from '../common/dto/paginated-result';
+import { User, UserRole } from '../users/user.entity';
 import { LessonsAdminQueryDto } from './dto/lessons-admin-query.dto';
 import { WordsQueryDto } from './dto/content-query.dto';
 import { LessonAsset } from './lesson-asset.entity';
+import { LessonOpening } from './lesson-opening.entity';
 import { Lesson, LessonStatus } from './lesson.entity';
 import { Word } from './word.entity';
 
@@ -76,15 +82,35 @@ export class LessonsService {
     @InjectRepository(Word) private readonly words: Repository<Word>,
     @InjectRepository(LessonAsset)
     private readonly assets: Repository<LessonAsset>,
+    @InjectRepository(LessonOpening)
+    private readonly openings: Repository<LessonOpening>,
     private readonly cloudinary: CloudinaryService,
+    private readonly classes: ClassesService,
   ) {}
 
-  /** Mục lục cho học sinh: chỉ bài đã đăng, gom theo band. */
-  async index(): Promise<ContentIndex> {
-    const rows = await this.lessons.find({
-      where: { status: LessonStatus.PUBLISHED },
-      order: { band: 'ASC', order: 'ASC' },
-    });
+  /**
+   * Mục lục: chỉ bài đã đăng, gom theo band. Admin thấy MỌI bài đã đăng; học sinh chỉ thấy bài đã được
+   * MỞ cho (một trong) các lớp mình thuộc (`LessonOpening`) — không thuộc lớp nào thì mục lục rỗng.
+   */
+  async index(user: User): Promise<ContentIndex> {
+    const qb = this.lessons
+      .createQueryBuilder('l')
+      .where('l.status = :status', { status: LessonStatus.PUBLISHED })
+      .orderBy('l.band', 'ASC')
+      .addOrderBy('l.order', 'ASC');
+
+    if (user.role !== UserRole.ADMIN) {
+      const classIds = await this.classes.findClassIdsForUser(user.id);
+      if (classIds.length === 0) return { levels: [] };
+      qb.innerJoin(
+        'lesson_openings',
+        'lo',
+        'lo.lesson_id = l.id AND lo.class_id IN (:...classIds)',
+        { classIds },
+      ).distinct(true);
+    }
+
+    const rows = await qb.getMany();
     const levels = new Map<number, LevelSummary>();
     for (const row of rows) {
       let level = levels.get(row.band);
@@ -105,13 +131,114 @@ export class LessonsService {
     return { levels: [...levels.values()] };
   }
 
-  /** Nguyên `lesson.json` (đã có `media`). Bài nháp chỉ trả khi `includeDraft` (admin xem trước). */
-  async getLesson(id: string, includeDraft: boolean): Promise<WireLesson> {
+  /**
+   * Nguyên `lesson.json` (đã có `media`). Bài nháp chỉ trả khi `includeDraft` (admin xem trước, xem
+   * `LessonsController.lesson`). Học sinh còn phải thuộc một lớp đã được MỞ bài này (như `index`).
+   */
+  async getLesson(
+    id: string,
+    user: User,
+    includeDraft: boolean,
+  ): Promise<WireLesson> {
     const row = await this.lessons.findOne({ where: { id } });
     if (!row || (row.status !== LessonStatus.PUBLISHED && !includeDraft)) {
       throw new NotFoundException('Không tìm thấy bài học');
     }
+    if (user.role !== UserRole.ADMIN) {
+      const classIds = await this.classes.findClassIdsForUser(user.id);
+      const opened =
+        classIds.length > 0 &&
+        (await this.openings.exist({
+          where: { lesson: { id }, class: { id: In(classIds) } },
+        }));
+      if (!opened) throw new NotFoundException('Không tìm thấy bài học');
+    }
     return row.content;
+  }
+
+  /** [Admin] Mở một bài đã đăng cho một lớp (mở lại lớp đã mở sẵn là no-op, không lỗi). */
+  async openForClass(
+    lessonId: string,
+    classId: string,
+    admin: User,
+  ): Promise<LessonOpeningRow> {
+    const lesson = await this.lessons.findOne({ where: { id: lessonId } });
+    if (!lesson) throw new NotFoundException('Không tìm thấy bài học');
+    await this.classes.classExists(classId);
+
+    const existing = await this.openings.findOne({
+      where: { lesson: { id: lessonId }, class: { id: classId } },
+    });
+    const opening =
+      existing ??
+      (await this.openings.save(
+        this.openings.create({
+          lesson: { id: lessonId } as Lesson,
+          class: { id: classId } as Class,
+          openedBy: admin,
+        }),
+      ));
+    const full = await this.openings.findOne({ where: { id: opening.id } });
+    if (!full) throw new NotFoundException('Không tìm thấy bài học');
+    return this.toWireOpeningRow(full);
+  }
+
+  /** [Admin] Đóng (ẩn) một bài đã mở của một lớp. 404 nếu bài chưa từng được mở cho lớp đó. */
+  async closeForClass(
+    lessonId: string,
+    classId: string,
+  ): Promise<{ message: string }> {
+    const existing = await this.openings.findOne({
+      where: { lesson: { id: lessonId }, class: { id: classId } },
+    });
+    if (!existing) {
+      throw new NotFoundException('Bài học chưa được mở cho lớp này');
+    }
+    await this.openings.remove(existing);
+    return { message: 'Đã đóng bài học cho lớp' };
+  }
+
+  /** [Admin] Các lớp đang thấy được một bài, mới nhất trước — cho màn quản trị bài học. */
+  async listOpeningsForLesson(lessonId: string): Promise<LessonOpeningRow[]> {
+    const lesson = await this.lessons.findOne({ where: { id: lessonId } });
+    if (!lesson) throw new NotFoundException('Không tìm thấy bài học');
+    const rows = await this.openings.find({
+      where: { lesson: { id: lessonId } },
+      order: { openedAt: 'DESC' },
+    });
+    return rows.map((r) => this.toWireOpeningRow(r));
+  }
+
+  /** [Admin] Mọi bài đã đăng kèm đã mở cho MỘT lớp cụ thể chưa — cho tab "Bài học" của lớp. */
+  async listLessonsForClass(classId: string): Promise<ClassLessonRow[]> {
+    await this.classes.classExists(classId);
+    const [lessons, openings] = await Promise.all([
+      this.lessons.find({
+        where: { status: LessonStatus.PUBLISHED },
+        order: { band: 'ASC', order: 'ASC' },
+      }),
+      this.openings.find({ where: { class: { id: classId } } }),
+    ]);
+    const openedAtByLessonId = new Map(
+      openings.map((o) => [o.lesson.id, o.openedAt]),
+    );
+    return lessons.map((l) => ({
+      lessonId: l.id,
+      band: l.band as HskBand,
+      order: l.order,
+      title: l.title,
+      opened: openedAtByLessonId.has(l.id),
+      openedAt: openedAtByLessonId.get(l.id)?.toISOString() ?? null,
+    }));
+  }
+
+  private toWireOpeningRow(opening: LessonOpening): LessonOpeningRow {
+    return {
+      classId: opening.class.id,
+      className: opening.class.name,
+      openedAt: opening.openedAt.toISOString(),
+      openedByName: opening.openedBy?.fullName ?? null,
+    };
   }
 
   async getWords(query: WordsQueryDto): Promise<WireWord[]> {

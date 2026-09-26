@@ -1,6 +1,6 @@
 # ERD — Attendance API
 
-Sơ đồ quan hệ thực thể của `attendance-api`. **Nguồn: schema thật của Postgres sau khi chạy đủ migration** (sơ đồ chính vẽ tới migration thứ 7; 3 bảng nội dung HSK của migration `1790410779435` ở mục riêng bên dưới) (không phải suy từ entity), đối chiếu ngày 2026-09-19. Khi đổi schema, cập nhật lại file này cùng lúc với migration.
+Sơ đồ quan hệ thực thể của `attendance-api`. **Nguồn: schema thật của Postgres sau khi chạy đủ migration** (sơ đồ chính vẽ tới migration thứ 7; 4 bảng nội dung HSK + tính năng "mở bài học cho lớp" của các migration `1790410779435`/`1790600000000` ở mục riêng bên dưới) (không phải suy từ entity), đối chiếu ngày 2026-09-26. Khi đổi schema, cập nhật lại file này cùng lúc với migration.
 
 Quy ước chung: mọi khoá chính là `uuid` (`uuid_generate_v4()`) trừ `learning_states` (khoá chính = `user_id`) và hai bảng nối (khoá chính kép). Timestamp mặc định `now()`. Entity dùng camelCase, DB dùng snake_case.
 
@@ -199,7 +199,7 @@ erDiagram
 
 ---
 
-## Nội dung HSK (thêm 2026-09-26 — migration `1790410779435-CreateHskContentTables`)
+## Nội dung HSK + mở bài học cho lớp (migration `1790410779435-CreateHskContentTables`, `1790500000000-AddWordsRadicals`, `1790600000000-CreateLessonOpenings`)
 
 ```mermaid
 erDiagram
@@ -236,14 +236,28 @@ erDiagram
         varchar part_of_speech "nullable"
         jsonb meaning
         jsonb example "nullable"
+        jsonb radicals "nullable, mảng chuỗi — thêm 1790500000000"
         text audio_url "nullable"
         varchar audio_public_id "nullable"
+        varchar audio_resource_type "nullable"
+    }
+    LESSON_OPENINGS {
+        uuid id PK
+        varchar lesson_id FK "CASCADE"
+        uuid class_id FK "CASCADE"
+        uuid opened_by FK "SET NULL"
+        timestamp opened_at "default now()"
     }
     LESSONS ||--o{ LESSON_ASSETS : "có"
     USERS ||--o{ LESSONS : "created_by"
+    LESSONS ||--o{ LESSON_OPENINGS : "được mở cho"
+    CLASSES ||--o{ LESSON_OPENINGS : "mở bài"
+    USERS ||--o{ LESSON_OPENINGS : "opened_by"
 ```
 
-`words` KHÔNG có FK tới `lessons`: từ dùng chung giữa các bài, bài chỉ tham chiếu bằng `wordIds` bên trong `content` (kiểm lúc import). `UNIQUE (lesson_id, kind, ref)` — `ref` null với pptx/ảnh nên Postgres không ràng buộc hai dòng đó.
+`words` KHÔNG có FK tới `lessons`: từ dùng chung giữa các bài, bài chỉ tham chiếu bằng `wordIds` bên trong `content` (kiểm lúc import). `UNIQUE (lesson_id, kind, ref)` ở `lesson_assets` — `ref` null với pptx/ảnh nên Postgres không ràng buộc hai dòng đó.
+
+**`lesson_openings`** ghi nhận một LỚP đã được admin mở một bài (tính năng "mở bài học cho lớp") — học sinh chỉ thấy bài `published` nếu nó được mở cho (một trong) các lớp mình thuộc; admin không bị lọc (xem `LessonsService.index`/`getLesson` trong `apps/api/.claude/CLAUDE.md` § 10). `UNIQUE (lesson_id, class_id)` — mở lại lớp đã mở sẵn là no-op, không sinh dòng mới.
 
 ---
 
@@ -251,14 +265,15 @@ erDiagram
 
 | Luật | Quan hệ |
 |---|---|
-| **`SET NULL`** (cột nullable có chủ đích) | `attendances.schedule_id` · `points.exam_id` · `documents.created_by` · `exams.created_by` · `exam_submissions.graded_by` · `exam_answers.selected_option_id` |
-| **`CASCADE`** | **mọi FK còn lại** (26 FK tổng cộng) |
+| **`SET NULL`** (cột nullable có chủ đích) | `attendances.schedule_id` · `points.exam_id` · `documents.created_by` · `exams.created_by` · `exam_submissions.graded_by` · `exam_answers.selected_option_id` · `lessons.created_by` · `lesson_openings.opened_by` |
+| **`CASCADE`** | **mọi FK còn lại** (31 FK tổng cộng, tính cả 4 FK của hai bảng nối `class_students`/`exam_topics`) |
 
 Hệ quả cần nhớ:
 
-- Xoá **topic** → xoá luôn `schedules`, `points` gắn với nó và dòng nối `exam_topics`. Xoá **lớp** → xoá `schedules`, `exams` của lớp và qua đó cả `exam_submissions`/`exam_answers`/`exam_attempt_grants`. **API chặn bằng 409 kèm số bản ghi sẽ mất (`dependents`), chỉ xoá khi có `?force=true`** (`DELETE /points/topics/:id`, `DELETE /classes/:id`) — nhưng schema thì không chặn gì, xoá thẳng trong DB vẫn dây chuyền.
+- Xoá **topic** → xoá luôn `schedules`, `points` gắn với nó và dòng nối `exam_topics`. Xoá **lớp** → xoá `schedules`, `exams` của lớp (qua đó cả `exam_submissions`/`exam_answers`/`exam_attempt_grants`) **và mọi `lesson_openings` của lớp đó** (bài học quay về trạng thái "chưa mở" với lớp mới nếu tạo lại). **API chặn bằng 409 kèm số bản ghi sẽ mất (`dependents`), chỉ xoá khi có `?force=true`** (`DELETE /points/topics/:id`, `DELETE /classes/:id`) — nhưng `dependents` hiện KHÔNG đếm `lesson_openings` (chưa cập nhật khi thêm bảng này); schema thì không chặn gì, xoá thẳng trong DB vẫn dây chuyền.
 - Xoá **buổi học** giữ lịch sử điểm danh (`attendances.schedule_id` → `NULL`). Xoá **đề** giữ điểm đã ghi (`points.exam_id` → `NULL`).
-- Xoá **user** xoá luôn điểm danh, điểm, bài nộp, lượt cấp thêm, `learning_states` và dòng `class_students` của họ.
+- Xoá **user** xoá luôn điểm danh, điểm, bài nộp, lượt cấp thêm, `learning_states` và dòng `class_students` của họ; các bài học/lượt mở họ tạo (`lessons.created_by`/`lesson_openings.opened_by`) chỉ mất người tạo (`NULL`), không bị xoá.
+- Xoá **bài học** → xoá luôn `lesson_assets` và mọi `lesson_openings` của bài đó (mở lại cho lớp nào thì phải mở tay lại từ đầu).
 
 ## Ràng buộc UNIQUE (ngoài khoá chính)
 
@@ -282,7 +297,7 @@ Hệ quả cần nhớ:
 - **`learning_states.data`** chỉ là khối JSON mờ với server (`format: attendx-learning-backup`); logic gộp nằm ở frontend. `version` tăng 1 mỗi lần ghi thành công.
 - **Bảng đời đầu trên Neon thiếu DEFAULT** (`users`, `attendances`, `topics`, `points`, `schedules`, `documents`) đã được vá bởi migration `1785419260528`; xem `../../.claude/CLAUDE.md` § "Migration TypeORM". Bảng `migrations` của TypeORM không vẽ ở trên.
 
-## Migration (7 file, không bao giờ sửa file đã chạy)
+## Migration (11 file, không bao giờ sửa file đã chạy)
 
 | # | Tên | Nội dung |
 |---|---|---|
@@ -293,3 +308,7 @@ Hệ quả cần nhớ:
 | 5 | `1785500000000-AddUniqueAttendancePerScheduleAndCleanOrphanSubmissions` | UNIQUE điểm danh; dọn bản nộp mồ côi |
 | 6 | `1789818500515-AddExamAttemptsAndPointExam` | `exams.max_attempts`, `exam_submissions.attempt_number` + UNIQUE, `exam_attempt_grants`, `points.exam_id` (+ backfill) |
 | 7 | `1789823363209-CreateLearningStates` | `learning_states` |
+| 8 | `1789900000000-AddDocumentFileStorage` | `documents`: `file_hash`/`public_id`/`resource_type` (chống trùng, xoá asset Cloudinary) |
+| 9 | `1790410779435-CreateHskContentTables` | `words`, `lessons`, `lesson_assets` (nội dung HSK) |
+| 10 | `1790500000000-AddWordsRadicals` | `words.radicals` (bộ thủ, ngoài schema gốc; `ADD COLUMN IF NOT EXISTS`) |
+| 11 | `1790600000000-CreateLessonOpenings` | `lesson_openings` — tính năng "mở bài học cho lớp"; **kiểm bằng `synchronize` + `migration:run/revert/generate` (báo "No changes") trên Postgres tạm**, chưa từng chạy trên Neon |

@@ -202,6 +202,65 @@
           />
         }
       }
+
+      @case ('lessons') {
+        <p class="mb-3 text-sm text-fg-muted">
+          Chỉ học sinh của lớp này thấy được bài đã mở, kể cả khi bài đã đăng cho toàn hệ thống.
+        </p>
+
+        @if (lessonsError()) {
+          <div
+            class="mb-3 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger"
+            role="alert"
+          >
+            {{ lessonsError() }}
+          </div>
+        }
+
+        @if (lessonsLoading()) {
+          <app-state-block [loading]="true" loadingText="Đang tải danh sách bài học..." />
+        } @else if (!lessonRows().length) {
+          <app-state-block [empty]="true" emptyText="Chưa có bài học nào được đăng." />
+        } @else {
+          <ul class="divide-y divide-line rounded-lg border border-line">
+            @for (row of lessonRows(); track row.lessonId) {
+              <li class="flex items-center justify-between gap-3 px-4 py-3">
+                <span class="flex min-w-0 items-center gap-3">
+                  <app-hsk-badge [band]="row.band" />
+                  <span class="min-w-0">
+                    <span class="block truncate font-medium text-fg">{{ row.title.vi }}</span>
+                    @if (row.opened && row.openedAt) {
+                      <span class="block text-xs text-fg-subtle">
+                        Đã mở lúc {{ row.openedAt | date: 'dd/MM/yyyy HH:mm' }}
+                      </span>
+                    }
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  (click)="toggleLesson(row)"
+                  [disabled]="togglingLessonId() === row.lessonId"
+                  class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                  [class.border-ok-line]="row.opened"
+                  [class.bg-ok-soft]="row.opened"
+                  [class.text-ok]="row.opened"
+                  [class.border-line]="!row.opened"
+                  [class.bg-surface]="!row.opened"
+                  [class.text-fg-muted]="!row.opened"
+                >
+                  @if (row.opened) {
+                    <svg lucideLockOpen [size]="16"></svg>
+                    Đã mở
+                  } @else {
+                    <svg lucideLock [size]="16"></svg>
+                    Chưa mở
+                  }
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      }
     }
   }
 </section>

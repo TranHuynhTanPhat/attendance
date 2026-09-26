@@ -1,4 +1,5 @@
 export type {
+  ClassLessonRow,
   ImportAssetKind,
   ImportBundle,
   ImportCommitRequest,
@@ -8,6 +9,7 @@ export type {
   ImportPlanReport,
   ImportPlanRequest,
   ImportUploadItem,
+  LessonOpeningRow,
   LessonStatus,
   LessonSummary as AdminLessonSummary,
   UploadedAsset,
