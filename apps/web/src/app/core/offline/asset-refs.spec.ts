@@ -176,11 +176,27 @@ describe('URL nội dung từ API', () => {
     } as Lesson;
     lesson.media = {
       pptxUrl: 'https://res.cloudinary.com/x/slides.pptx',
-      audioTracks: [
-        { group: 'dialogue', index: 1, url: 'https://res.cloudinary.com/x/01-1.mp3' },
-        { group: 'other', index: 1, url: 'https://res.cloudinary.com/x/01-4.mp3' },
+      audio: [
+        {
+          url: 'https://res.cloudinary.com/x/pinyin-t4.mp3',
+          kind: 'pronunciation',
+          title: { vi: 'Ngữ âm' },
+        },
+        { url: null, kind: 'classroom', title: { vi: 'Chưa có audio' } },
       ],
     };
+    const dialogue = lesson.blocks.find((b) => b.type === 'dialogue');
+    if (dialogue?.type === 'dialogue') {
+      dialogue.passages = [
+        {
+          id: 'l01-dialogue-p1',
+          fromLine: 1,
+          toLine: 1,
+          audioUrl: 'https://res.cloudinary.com/x/dialogue-p1.mp3',
+        },
+        { id: 'l01-dialogue-p2', fromLine: 1, toLine: 1, audioUrl: null },
+      ];
+    }
     const refs = apiLessonAssetRefs(lesson, []);
     const urls = refs.map((r) => r.url);
     expect(urls).toContain(contentApiUrl('index'));
@@ -190,9 +206,10 @@ describe('URL nội dung từ API', () => {
     expect(urls).not.toContain(contentApiUrl('words?band=3'));
     expect(urls).toContain('/content/strokes/4f60.json');
     expect(urls).toContain('https://res.cloudinary.com/x/d0.mp3');
-    // bản ghi âm nguyên đoạn có trong gói; PowerPoint thì không
-    expect(urls).toContain('https://res.cloudinary.com/x/01-1.mp3');
-    expect(urls).toContain('https://res.cloudinary.com/x/01-4.mp3');
+    // bản ghi âm cấp bài (media.audio) và cấp đoạn (passages) có trong gói; mục chưa có URL và PowerPoint thì không
+    expect(urls).toContain('https://res.cloudinary.com/x/pinyin-t4.mp3');
+    expect(urls).toContain('https://res.cloudinary.com/x/dialogue-p1.mp3');
+    expect(urls.filter((u) => u.includes('cloudinary')).length).toBe(3);
     expect(urls).not.toContain('https://res.cloudinary.com/x/slides.pptx');
     // âm thanh KHÔNG optional, nét chữ optional
     expect(refs.find((r) => r.url.endsWith('d0.mp3'))?.optional).toBeUndefined();

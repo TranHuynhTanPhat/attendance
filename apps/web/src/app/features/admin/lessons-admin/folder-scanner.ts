@@ -27,18 +27,31 @@ export function isIgnoredPath(path: string): boolean {
 const isWordLike = (v: unknown): boolean =>
   isRec(v) && typeof v['id'] === 'string' && /^w-/.test(v['id']) && typeof v['hanzi'] === 'string';
 
-/** Phân loại JSON theo NỘI DUNG (tên file chỉ là gợi ý cho audio-map). */
-export function classifyJson(path: string, json: unknown): JsonKind {
-  if (Array.isArray(json)) return json.length > 0 && json.every(isWordLike) ? 'words' : 'unknown';
+/** Một mục audio-map: có `lesson` (id bài) và `file` (tên file). */
+const isAudioEntry = (v: unknown): boolean =>
+  isRec(v) &&
+  typeof v['lesson'] === 'string' &&
+  LESSON_ID.test(v['lesson']) &&
+  typeof v['file'] === 'string';
+
+const entriesOf = (json: unknown): unknown[] =>
+  Array.isArray(json) ? json : isRec(json) && Array.isArray(json['entries']) ? json['entries'] : [];
+
+/**
+ * Phân loại JSON theo NỘI DUNG (không theo tên file): lesson có `blocks`; words là mảng từ `w-…` (hoặc `{words}`);
+ * audio-map là mảng các mục `{ lesson, file, target, cloudinary }` (hoặc `{ entries }`).
+ */
+export function classifyJson(_path: string, json: unknown): JsonKind {
+  if (Array.isArray(json)) {
+    if (json.length === 0) return 'unknown';
+    if (json.every(isWordLike)) return 'words';
+    return json.every(isAudioEntry) ? 'audio-map' : 'unknown';
+  }
   if (!isRec(json)) return 'unknown';
   if (typeof json['id'] === 'string' && Array.isArray(json['blocks'])) return 'lesson';
   if (Array.isArray(json['words'])) return 'words';
-  const audioLike =
-    'entries' in json ||
-    'lessons' in json ||
-    Object.keys(json).some((k) => LESSON_ID.test(k)) ||
-    /audio|map/i.test(baseOf(path));
-  return audioLike ? 'audio-map' : 'unknown';
+  const entries = entriesOf(json);
+  return entries.length > 0 && entries.every(isAudioEntry) ? 'audio-map' : 'unknown';
 }
 
 export interface ScannedLesson {
@@ -167,7 +180,10 @@ export function scanFolder(
       bundle: {
         lesson,
         words: [...words.values()],
-        audioMap: mapPath ? jsons.get(mapPath) : undefined,
+        // Chỉ gửi các mục của bài này (audio-map chung cho cả bộ, hàng chục mục mỗi bài).
+        audioMap: mapPath
+          ? entriesOf(jsons.get(mapPath)).filter((e) => isRec(e) && e['lesson'] === lessonId)
+          : undefined,
         audioMapDir: mapDir,
         lessonDir,
         files: listed.map((f) => ({ path: f.path, size: f.size })),

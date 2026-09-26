@@ -79,6 +79,7 @@ export interface GrammarExample {
   hanzi: string;
   pinyin: string;
   meaning: Localized;
+  audioUrl?: string | null;
   audio?: AudioRef;
 }
 
@@ -104,7 +105,20 @@ export interface DialogueLine {
   hanzi: string;
   pinyin: string;
   meaning: Localized;
+  /** URL bản ghi âm của MỘT lượt lời (thường null: giáo trình thu theo đoạn — xem `passages`). */
+  audioUrl?: string | null;
   audio?: AudioRef;
+}
+
+/** Đoạn hội thoại gốc thu âm nguyên đoạn (nhiều lượt lời liên tiếp): `lines[fromLine-1 … toLine-1]`. */
+export interface DialoguePassage {
+  /** `l01-dialogue-p1` */
+  id: string;
+  hanzi?: string;
+  title?: Localized;
+  fromLine: number;
+  toLine: number;
+  audioUrl?: string | null;
 }
 
 export type WritingMode = 'trace' | 'copy' | 'identify';
@@ -145,7 +159,8 @@ export interface OrderExercise extends ExerciseBase {
 export interface ListenExercise extends ExerciseBase {
   type: 'listen';
   skill: 'listening';
-  audio: AudioRef;
+  /** `tts` luôn có (đường lùi); `fileUrl` là bản ghi âm thật, ưu tiên phát khi có. */
+  audio: AudioRef & { fileUrl?: string | null };
   options: ChoiceOption[];
   answerId: string;
 }
@@ -173,26 +188,32 @@ export type Exercise =
 export type LessonBlock = { id: string } & (
   | { type: 'vocabulary'; wordIds: string[] }
   | { type: 'grammar'; points: GrammarPoint[] }
-  | { type: 'dialogue'; speakers: DialogueSpeaker[]; lines: DialogueLine[] }
+  | {
+      type: 'dialogue';
+      speakers: DialogueSpeaker[];
+      lines: DialogueLine[];
+      passages?: DialoguePassage[];
+    }
   | { type: 'writing'; chars: string[]; mode: WritingMode }
   | { type: 'exercises'; items: Exercise[] }
 );
 
 export type LessonBlockType = LessonBlock['type'];
 
-/** Bản ghi âm nguyên đoạn của bài (không gắn với từng câu): `dialogue` = bài khoá, `other` = các bản ghi còn lại. */
-export interface AudioTrack {
-  group: 'dialogue' | 'other';
-  /** Thứ tự trong nhóm, từ 1. */
-  index: number;
-  url: string;
+/** Bản ghi âm gắn với bài nhưng không thuộc lượt thoại/câu ví dụ/câu nghe nào (ngữ âm, câu dùng trong lớp…). */
+export interface LessonAudio {
+  url: string | null;
+  kind: 'pronunciation' | 'classroom' | 'other';
+  hanzi?: string;
+  /** Phiên âm của `hanzi` (không có trong schema gốc — tuỳ chọn, hiện dưới chữ Hán nếu có). */
+  pinyin?: string;
+  title: Localized;
 }
 
 export interface LessonMedia {
   pptxUrl?: string | null;
   images?: { url: string; alt?: string }[];
-  /** Không có trong schema gốc — thêm tuỳ chọn để giữ bản ghi âm theo `audio-map.json`. */
-  audioTracks?: AudioTrack[];
+  audio?: LessonAudio[];
 }
 
 export interface Lesson {

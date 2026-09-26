@@ -1,192 +1,852 @@
-{
-  "hsk1-l01": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l01/audio/",
-    "dialogueTracks": [
-      "01-1.mp3",
-      "01-2.mp3",
-      "01-3.mp3"
-    ],
-    "otherTracks": [
-      "01-4.mp3",
-      "01-5.mp3",
-      "01-6.mp3",
-      "01-7.mp3",
-      "01-8.mp3",
-      "01-9.mp3"
-    ]
+[
+  {
+    "lesson": "hsk1-l01",
+    "file": "hsk1-l01-dialogue-p1.mp3",
+    "source": "01-1.mp3",
+    "kind": "dialogue",
+    "title": "Đoạn hội thoại 1",
+    "lines": "1-2",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l01/audio/hsk1-l01-dialogue-p1.mp3"
   },
-  "hsk1-l02": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l02/audio/",
-    "dialogueTracks": [
-      "02-1.mp3",
-      "02-2.mp3",
-      "02-3.mp3"
-    ],
-    "otherTracks": [
-      "02-4.mp3",
-      "02-5.mp3",
-      "02-6.mp3",
-      "02-7.mp3",
-      "02-8.mp3",
-      "02-9.mp3",
-      "02-10.mp3"
-    ]
+  {
+    "lesson": "hsk1-l01",
+    "file": "hsk1-l01-dialogue-p2.mp3",
+    "source": "01-2.mp3",
+    "kind": "dialogue",
+    "title": "Đoạn hội thoại 2",
+    "lines": "3-4",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l01/audio/hsk1-l01-dialogue-p2.mp3"
   },
-  "hsk1-l03": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l03/audio/",
-    "dialogueTracks": [
-      "03-1.mp3",
-      "03-2.mp3",
-      "03-3.mp3"
-    ],
-    "otherTracks": [
-      "03-4.mp3",
-      "03-5.mp3",
-      "03-6.mp3",
-      "03-7.mp3"
-    ]
+  {
+    "lesson": "hsk1-l01",
+    "file": "hsk1-l01-dialogue-p3.mp3",
+    "source": "01-3.mp3",
+    "kind": "dialogue",
+    "title": "Đoạn hội thoại 3",
+    "lines": "5-6",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l01/audio/hsk1-l01-dialogue-p3.mp3"
   },
-  "hsk1-l04": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l04/audio/",
-    "dialogueTracks": [
-      "04-1.mp3",
-      "04-2.mp3",
-      "04-3.mp3"
-    ],
-    "otherTracks": [
-      "04-4.mp3",
-      "04-5.mp3",
-      "04-6.mp3",
-      "04-7.mp3"
-    ]
+  {
+    "lesson": "hsk1-l01",
+    "file": "hsk1-l01-pinyin-t4.mp3",
+    "source": "01-4.mp3",
+    "kind": "pinyin",
+    "title": "Thanh mẫu và vận mẫu trong cách phiên âm tiếng Trung Quốc (1)",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l01/audio/hsk1-l01-pinyin-t4.mp3"
   },
-  "hsk1-l05": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l05/audio/",
-    "dialogueTracks": [
-      "05-1.mp3",
-      "05-2.mp3",
-      "05-3.mp3"
-    ],
-    "otherTracks": [
-      "05-4.mp3",
-      "05-5.mp3",
-      "05-6.mp3",
-      "05-7.mp3",
-      "05-8.mp3",
-      "05-9.mp3",
-      "05-10.mp3"
-    ]
+  {
+    "lesson": "hsk1-l01",
+    "file": "hsk1-l01-pinyin-t5.mp3",
+    "source": "01-5.mp3",
+    "kind": "pinyin",
+    "title": "Đọc các âm tiết sau, chú ý sự khác nhau của thanh điệu",
+    "lines": "",
+    "target": "media.audio[1].url",
+    "cloudinary": "hsk-lessons/hsk1-l01/audio/hsk1-l01-pinyin-t5.mp3"
   },
-  "hsk1-l06": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l06/audio/",
-    "dialogueTracks": [
-      "06-1.mp3",
-      "06-2.mp3",
-      "06-3.mp3"
-    ],
-    "otherTracks": [
-      "06-4.mp3"
-    ]
+  {
+    "lesson": "hsk1-l01",
+    "file": "hsk1-l01-pinyin-t6.mp3",
+    "source": "01-6.mp3",
+    "kind": "pinyin",
+    "title": "Xem hình, đọc các từ một âm tiết sau",
+    "lines": "",
+    "target": "media.audio[2].url",
+    "cloudinary": "hsk-lessons/hsk1-l01/audio/hsk1-l01-pinyin-t6.mp3"
   },
-  "hsk1-l07": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l07/audio/",
-    "dialogueTracks": [
-      "07-1.mp3",
-      "07-2.mp3",
-      "07-3.mp3"
-    ],
-    "otherTracks": [
-      "07-4.mp3"
-    ]
+  {
+    "lesson": "hsk1-l01",
+    "file": "hsk1-l01-pinyin-t7.mp3",
+    "source": "01-7.mp3",
+    "kind": "pinyin",
+    "title": "Xem hình, đọc các từ hai âm tiết sau",
+    "lines": "",
+    "target": "media.audio[3].url",
+    "cloudinary": "hsk-lessons/hsk1-l01/audio/hsk1-l01-pinyin-t7.mp3"
   },
-  "hsk1-l08": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l08/audio/",
-    "dialogueTracks": [
-      "08-1.mp3",
-      "08-2.mp3",
-      "08-3.mp3"
-    ],
-    "otherTracks": [
-      "08-4.mp3"
-    ]
+  {
+    "lesson": "hsk1-l01",
+    "file": "hsk1-l01-pinyin-t8.mp3",
+    "source": "01-8.mp3",
+    "kind": "pinyin",
+    "title": "Đọc các từ sau, chú ý cách đọc âm tiết mang thanh 3",
+    "lines": "",
+    "target": "media.audio[4].url",
+    "cloudinary": "hsk-lessons/hsk1-l01/audio/hsk1-l01-pinyin-t8.mp3"
   },
-  "hsk1-l09": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l09/audio/",
-    "dialogueTracks": [
-      "09-1.mp3",
-      "09-2.mp3",
-      "09-3.mp3"
-    ],
-    "otherTracks": [
-      "09-4.mp3"
-    ]
+  {
+    "lesson": "hsk1-l01",
+    "file": "hsk1-l01-classroom-t9.mp3",
+    "source": "01-9.mp3",
+    "kind": "classroom",
+    "title": "Câu dùng trong lớp học",
+    "lines": "",
+    "target": "media.audio[5].url",
+    "cloudinary": "hsk-lessons/hsk1-l01/audio/hsk1-l01-classroom-t9.mp3"
   },
-  "hsk1-l10": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l10/audio/",
-    "dialogueTracks": [
-      "10-1.mp3",
-      "10-2.mp3",
-      "10-3.mp3"
-    ],
-    "otherTracks": [
-      "10-4.mp3",
-      "10-5.mp3",
-      "10-6.mp3"
-    ]
+  {
+    "lesson": "hsk1-l02",
+    "file": "hsk1-l02-dialogue-p1.mp3",
+    "source": "02-1.mp3",
+    "kind": "dialogue",
+    "title": "Đoạn hội thoại 1",
+    "lines": "1-2",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l02/audio/hsk1-l02-dialogue-p1.mp3"
   },
-  "hsk1-l11": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l11/audio/",
-    "dialogueTracks": [
-      "11-1.mp3",
-      "11-2.mp3",
-      "11-3.mp3"
-    ],
-    "otherTracks": [
-      "11-4.mp3"
-    ]
+  {
+    "lesson": "hsk1-l02",
+    "file": "hsk1-l02-dialogue-p2.mp3",
+    "source": "02-2.mp3",
+    "kind": "dialogue",
+    "title": "Đoạn hội thoại 2",
+    "lines": "3-4",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l02/audio/hsk1-l02-dialogue-p2.mp3"
   },
-  "hsk1-l12": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l12/audio/",
-    "dialogueTracks": [
-      "12-1.mp3",
-      "12-2.mp3",
-      "12-3.mp3"
-    ],
-    "otherTracks": [
-      "12-4.mp3"
-    ]
+  {
+    "lesson": "hsk1-l02",
+    "file": "hsk1-l02-dialogue-p3.mp3",
+    "source": "02-3.mp3",
+    "kind": "dialogue",
+    "title": "Đoạn hội thoại 3",
+    "lines": "5-6",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l02/audio/hsk1-l02-dialogue-p3.mp3"
   },
-  "hsk1-l13": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l13/audio/",
-    "dialogueTracks": [
-      "13-1.mp3",
-      "13-2.mp3",
-      "13-3.mp3"
-    ],
-    "otherTracks": [
-      "13-4.mp3"
-    ]
+  {
+    "lesson": "hsk1-l02",
+    "file": "hsk1-l02-pinyin-t4.mp3",
+    "source": "02-4.mp3",
+    "kind": "pinyin",
+    "title": "Thanh mẫu và vận mẫu trong cách phiên âm tiếng Trung Quốc (2)",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l02/audio/hsk1-l02-pinyin-t4.mp3"
   },
-  "hsk1-l14": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l14/audio/",
-    "dialogueTracks": [
-      "14-1.mp3",
-      "14-2.mp3",
-      "14-3.mp3"
-    ],
-    "otherTracks": [
-      "14-4.mp3"
-    ]
+  {
+    "lesson": "hsk1-l02",
+    "file": "hsk1-l02-pinyin-t5.mp3",
+    "source": "02-5.mp3",
+    "kind": "pinyin",
+    "title": "Xem hình, đọc các từ một âm tiết sau",
+    "lines": "",
+    "target": "media.audio[1].url",
+    "cloudinary": "hsk-lessons/hsk1-l02/audio/hsk1-l02-pinyin-t5.mp3"
   },
-  "hsk1-l15": {
-    "cloudinaryFolder": "hsk-lessons/hsk1-l15/audio/",
-    "dialogueTracks": [
-      "15-1.mp3",
-      "15-2.mp3",
-      "15-3.mp3"
-    ],
-    "otherTracks": [
-      "15-4.mp3"
-    ]
+  {
+    "lesson": "hsk1-l02",
+    "file": "hsk1-l02-pinyin-t6.mp3",
+    "source": "02-6.mp3",
+    "kind": "pinyin",
+    "title": "Xem hình, đọc các từ hai âm tiết sau",
+    "lines": "",
+    "target": "media.audio[2].url",
+    "cloudinary": "hsk-lessons/hsk1-l02/audio/hsk1-l02-pinyin-t6.mp3"
+  },
+  {
+    "lesson": "hsk1-l02",
+    "file": "hsk1-l02-pinyin-t7.mp3",
+    "source": "02-7.mp3",
+    "kind": "pinyin",
+    "title": "Đọc các âm tiết sau, chú ý cách đọc thanh nhẹ",
+    "lines": "",
+    "target": "media.audio[3].url",
+    "cloudinary": "hsk-lessons/hsk1-l02/audio/hsk1-l02-pinyin-t7.mp3"
+  },
+  {
+    "lesson": "hsk1-l02",
+    "file": "hsk1-l02-pinyin-t8.mp3",
+    "source": "02-8.mp3",
+    "kind": "pinyin",
+    "title": "Đọc các âm tiết sau, chú ý vị trí đánh dấu thanh điệu",
+    "lines": "",
+    "target": "media.audio[4].url",
+    "cloudinary": "hsk-lessons/hsk1-l02/audio/hsk1-l02-pinyin-t8.mp3"
+  },
+  {
+    "lesson": "hsk1-l02",
+    "file": "hsk1-l02-pinyin-t9.mp3",
+    "source": "02-9.mp3",
+    "kind": "pinyin",
+    "title": "Đọc các âm tiết sau, chú ý phần vận mẫu được viết tắt",
+    "lines": "",
+    "target": "media.audio[5].url",
+    "cloudinary": "hsk-lessons/hsk1-l02/audio/hsk1-l02-pinyin-t9.mp3"
+  },
+  {
+    "lesson": "hsk1-l02",
+    "file": "hsk1-l02-classroom-t10.mp3",
+    "source": "02-10.mp3",
+    "kind": "classroom",
+    "title": "Câu dùng trong lớp học",
+    "lines": "",
+    "target": "media.audio[6].url",
+    "cloudinary": "hsk-lessons/hsk1-l02/audio/hsk1-l02-classroom-t10.mp3"
+  },
+  {
+    "lesson": "hsk1-l03",
+    "file": "hsk1-l03-dialogue-p1.mp3",
+    "source": "03-1.mp3",
+    "kind": "dialogue",
+    "title": "在学校 Ở trường",
+    "lines": "1-2",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l03/audio/hsk1-l03-dialogue-p1.mp3"
+  },
+  {
+    "lesson": "hsk1-l03",
+    "file": "hsk1-l03-dialogue-p2.mp3",
+    "source": "03-2.mp3",
+    "kind": "dialogue",
+    "title": "在教室 Trong lớp học",
+    "lines": "3-4",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l03/audio/hsk1-l03-dialogue-p2.mp3"
+  },
+  {
+    "lesson": "hsk1-l03",
+    "file": "hsk1-l03-dialogue-p3.mp3",
+    "source": "03-3.mp3",
+    "kind": "dialogue",
+    "title": "在学校 Ở trường",
+    "lines": "5-6",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l03/audio/hsk1-l03-dialogue-p3.mp3"
+  },
+  {
+    "lesson": "hsk1-l03",
+    "file": "hsk1-l03-pinyin-t4.mp3",
+    "source": "03-4.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý sự khác biệt khi phát âm thanh mẫu",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l03/audio/hsk1-l03-pinyin-t4.mp3"
+  },
+  {
+    "lesson": "hsk1-l03",
+    "file": "hsk1-l03-pinyin-t5.mp3",
+    "source": "03-5.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý sự khác biệt khi phát âm thanh mẫu",
+    "lines": "",
+    "target": "media.audio[1].url",
+    "cloudinary": "hsk-lessons/hsk1-l03/audio/hsk1-l03-pinyin-t5.mp3"
+  },
+  {
+    "lesson": "hsk1-l03",
+    "file": "hsk1-l03-pinyin-t6.mp3",
+    "source": "03-6.mp3",
+    "kind": "pinyin",
+    "title": "Sự biến đổi thanh điệu của 不",
+    "lines": "",
+    "target": "media.audio[2].url",
+    "cloudinary": "hsk-lessons/hsk1-l03/audio/hsk1-l03-pinyin-t6.mp3"
+  },
+  {
+    "lesson": "hsk1-l03",
+    "file": "hsk1-l03-pinyin-t7.mp3",
+    "source": "03-7.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý cách viết và cách phát âm thực tế của ü",
+    "lines": "",
+    "target": "media.audio[3].url",
+    "cloudinary": "hsk-lessons/hsk1-l03/audio/hsk1-l03-pinyin-t7.mp3"
+  },
+  {
+    "lesson": "hsk1-l04",
+    "file": "hsk1-l04-dialogue-p1.mp3",
+    "source": "04-1.mp3",
+    "kind": "dialogue",
+    "title": "在教室 Trong lớp học",
+    "lines": "1-2",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l04/audio/hsk1-l04-dialogue-p1.mp3"
+  },
+  {
+    "lesson": "hsk1-l04",
+    "file": "hsk1-l04-dialogue-p2.mp3",
+    "source": "04-2.mp3",
+    "kind": "dialogue",
+    "title": "在图书馆 Ở thư viện",
+    "lines": "3-5",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l04/audio/hsk1-l04-dialogue-p2.mp3"
+  },
+  {
+    "lesson": "hsk1-l04",
+    "file": "hsk1-l04-dialogue-p3.mp3",
+    "source": "04-3.mp3",
+    "kind": "dialogue",
+    "title": "看照片 Xem ảnh",
+    "lines": "6-9",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l04/audio/hsk1-l04-dialogue-p3.mp3"
+  },
+  {
+    "lesson": "hsk1-l04",
+    "file": "hsk1-l04-pinyin-t4.mp3",
+    "source": "04-4.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý sự khác biệt khi phát âm thanh mẫu",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l04/audio/hsk1-l04-pinyin-t4.mp3"
+  },
+  {
+    "lesson": "hsk1-l04",
+    "file": "hsk1-l04-pinyin-t5.mp3",
+    "source": "04-5.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý khác biệt giữa vận mẫu mũi trước và mũi sau",
+    "lines": "",
+    "target": "media.audio[1].url",
+    "cloudinary": "hsk-lessons/hsk1-l04/audio/hsk1-l04-pinyin-t5.mp3"
+  },
+  {
+    "lesson": "hsk1-l04",
+    "file": "hsk1-l04-pinyin-t6.mp3",
+    "source": "04-6.mp3",
+    "kind": "pinyin",
+    "title": "Sự biến đổi thanh điệu của 一 (yī)",
+    "lines": "",
+    "target": "media.audio[2].url",
+    "cloudinary": "hsk-lessons/hsk1-l04/audio/hsk1-l04-pinyin-t6.mp3"
+  },
+  {
+    "lesson": "hsk1-l04",
+    "file": "hsk1-l04-pinyin-t7.mp3",
+    "source": "04-7.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý cách dùng y và w",
+    "lines": "",
+    "target": "media.audio[3].url",
+    "cloudinary": "hsk-lessons/hsk1-l04/audio/hsk1-l04-pinyin-t7.mp3"
+  },
+  {
+    "lesson": "hsk1-l05",
+    "file": "hsk1-l05-dialogue-p1.mp3",
+    "source": "05-1.mp3",
+    "kind": "dialogue",
+    "title": "在学校 Ở trường",
+    "lines": "1-2",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l05/audio/hsk1-l05-dialogue-p1.mp3"
+  },
+  {
+    "lesson": "hsk1-l05",
+    "file": "hsk1-l05-dialogue-p2.mp3",
+    "source": "05-2.mp3",
+    "kind": "dialogue",
+    "title": "在办公室 Trong văn phòng",
+    "lines": "3-4",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l05/audio/hsk1-l05-dialogue-p2.mp3"
+  },
+  {
+    "lesson": "hsk1-l05",
+    "file": "hsk1-l05-dialogue-p3.mp3",
+    "source": "05-3.mp3",
+    "kind": "dialogue",
+    "title": "在办公室 Trong văn phòng",
+    "lines": "5-8",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l05/audio/hsk1-l05-dialogue-p3.mp3"
+  },
+  {
+    "lesson": "hsk1-l05",
+    "file": "hsk1-l05-pinyin-t4.mp3",
+    "source": "05-4.mp3",
+    "kind": "pinyin",
+    "title": "Cách phát âm âm cuốn lưỡi",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l05/audio/hsk1-l05-pinyin-t4.mp3"
+  },
+  {
+    "lesson": "hsk1-l05",
+    "file": "hsk1-l05-pinyin-t5.mp3",
+    "source": "05-5.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý khác biệt khi có i và không có i",
+    "lines": "",
+    "target": "media.audio[1].url",
+    "cloudinary": "hsk-lessons/hsk1-l05/audio/hsk1-l05-pinyin-t5.mp3"
+  },
+  {
+    "lesson": "hsk1-l05",
+    "file": "hsk1-l05-pinyin-t6.mp3",
+    "source": "05-6.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý khác biệt khi có u và không có u",
+    "lines": "",
+    "target": "media.audio[2].url",
+    "cloudinary": "hsk-lessons/hsk1-l05/audio/hsk1-l05-pinyin-t6.mp3"
+  },
+  {
+    "lesson": "hsk1-l05",
+    "file": "hsk1-l05-pinyin-t7.mp3",
+    "source": "05-7.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý khác biệt khi có ü và không có ü",
+    "lines": "",
+    "target": "media.audio[3].url",
+    "cloudinary": "hsk-lessons/hsk1-l05/audio/hsk1-l05-pinyin-t7.mp3"
+  },
+  {
+    "lesson": "hsk1-l05",
+    "file": "hsk1-l05-pinyin-t8.mp3",
+    "source": "05-8.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý khác biệt giữa âm bật hơi và âm không bật hơi",
+    "lines": "",
+    "target": "media.audio[4].url",
+    "cloudinary": "hsk-lessons/hsk1-l05/audio/hsk1-l05-pinyin-t8.mp3"
+  },
+  {
+    "lesson": "hsk1-l05",
+    "file": "hsk1-l05-pinyin-t9.mp3",
+    "source": "05-9.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý sự khác biệt khi phát âm thanh mẫu",
+    "lines": "",
+    "target": "media.audio[5].url",
+    "cloudinary": "hsk-lessons/hsk1-l05/audio/hsk1-l05-pinyin-t9.mp3"
+  },
+  {
+    "lesson": "hsk1-l05",
+    "file": "hsk1-l05-pinyin-t10.mp3",
+    "source": "05-10.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý khác biệt khi có và không có dấu ngăn cách âm tiết",
+    "lines": "",
+    "target": "media.audio[6].url",
+    "cloudinary": "hsk-lessons/hsk1-l05/audio/hsk1-l05-pinyin-t10.mp3"
+  },
+  {
+    "lesson": "hsk1-l06",
+    "file": "hsk1-l06-dialogue-p1.mp3",
+    "source": "06-1.mp3",
+    "kind": "dialogue",
+    "title": "在学校 Ở trường",
+    "lines": "1-4",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l06/audio/hsk1-l06-dialogue-p1.mp3"
+  },
+  {
+    "lesson": "hsk1-l06",
+    "file": "hsk1-l06-dialogue-p2.mp3",
+    "source": "06-2.mp3",
+    "kind": "dialogue",
+    "title": "在厨房 Trong nhà bếp",
+    "lines": "5-8",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l06/audio/hsk1-l06-dialogue-p2.mp3"
+  },
+  {
+    "lesson": "hsk1-l06",
+    "file": "hsk1-l06-dialogue-p3.mp3",
+    "source": "06-3.mp3",
+    "kind": "dialogue",
+    "title": "在图书馆 Ở thư viện",
+    "lines": "9-10",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l06/audio/hsk1-l06-dialogue-p3.mp3"
+  },
+  {
+    "lesson": "hsk1-l06",
+    "file": "hsk1-l06-pinyin-t4.mp3",
+    "source": "06-4.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý sự kết hợp thanh điệu của từ hai âm tiết (1): thanh 1 + thanh 1/2/3/4",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l06/audio/hsk1-l06-pinyin-t4.mp3"
+  },
+  {
+    "lesson": "hsk1-l07",
+    "file": "hsk1-l07-dialogue-p1.mp3",
+    "source": "07-1.mp3",
+    "kind": "dialogue",
+    "title": "在银行 Ở ngân hàng",
+    "lines": "1-4",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l07/audio/hsk1-l07-dialogue-p1.mp3"
+  },
+  {
+    "lesson": "hsk1-l07",
+    "file": "hsk1-l07-dialogue-p2.mp3",
+    "source": "07-2.mp3",
+    "kind": "dialogue",
+    "title": "看日历 Xem lịch",
+    "lines": "5-6",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l07/audio/hsk1-l07-dialogue-p2.mp3"
+  },
+  {
+    "lesson": "hsk1-l07",
+    "file": "hsk1-l07-dialogue-p3.mp3",
+    "source": "07-3.mp3",
+    "kind": "dialogue",
+    "title": "在咖啡馆儿 Ở quán cà phê",
+    "lines": "7-10",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l07/audio/hsk1-l07-dialogue-p3.mp3"
+  },
+  {
+    "lesson": "hsk1-l07",
+    "file": "hsk1-l07-pinyin-t4.mp3",
+    "source": "07-4.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý sự kết hợp thanh điệu của từ hai âm tiết (2): thanh 2 + thanh 1/2/3/4",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l07/audio/hsk1-l07-pinyin-t4.mp3"
+  },
+  {
+    "lesson": "hsk1-l08",
+    "file": "hsk1-l08-dialogue-p1.mp3",
+    "source": "08-1.mp3",
+    "kind": "dialogue",
+    "title": "在饭馆儿 Ở quán ăn",
+    "lines": "1-4",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l08/audio/hsk1-l08-dialogue-p1.mp3"
+  },
+  {
+    "lesson": "hsk1-l08",
+    "file": "hsk1-l08-dialogue-p2.mp3",
+    "source": "08-2.mp3",
+    "kind": "dialogue",
+    "title": "在客厅 Trong phòng khách",
+    "lines": "5-8",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l08/audio/hsk1-l08-dialogue-p2.mp3"
+  },
+  {
+    "lesson": "hsk1-l08",
+    "file": "hsk1-l08-dialogue-p3.mp3",
+    "source": "08-3.mp3",
+    "kind": "dialogue",
+    "title": "在商店 Ở cửa hàng",
+    "lines": "9-10",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l08/audio/hsk1-l08-dialogue-p3.mp3"
+  },
+  {
+    "lesson": "hsk1-l08",
+    "file": "hsk1-l08-pinyin-t4.mp3",
+    "source": "08-4.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý sự kết hợp thanh điệu của từ hai âm tiết (3): thanh 3 + thanh 1/2/3/4",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l08/audio/hsk1-l08-pinyin-t4.mp3"
+  },
+  {
+    "lesson": "hsk1-l09",
+    "file": "hsk1-l09-dialogue-p1.mp3",
+    "source": "09-1.mp3",
+    "kind": "dialogue",
+    "title": "在家 Ở nhà",
+    "lines": "1-4",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l09/audio/hsk1-l09-dialogue-p1.mp3"
+  },
+  {
+    "lesson": "hsk1-l09",
+    "file": "hsk1-l09-dialogue-p2.mp3",
+    "source": "09-2.mp3",
+    "kind": "dialogue",
+    "title": "在车站 Ở bến xe",
+    "lines": "5-8",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l09/audio/hsk1-l09-dialogue-p2.mp3"
+  },
+  {
+    "lesson": "hsk1-l09",
+    "file": "hsk1-l09-dialogue-p3.mp3",
+    "source": "09-3.mp3",
+    "kind": "dialogue",
+    "title": "打电话 Gọi điện thoại",
+    "lines": "9-10",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l09/audio/hsk1-l09-dialogue-p3.mp3"
+  },
+  {
+    "lesson": "hsk1-l09",
+    "file": "hsk1-l09-pinyin-t4.mp3",
+    "source": "09-4.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý sự kết hợp thanh điệu của từ hai âm tiết (4): thanh 4 + thanh 1/2/3/4",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l09/audio/hsk1-l09-pinyin-t4.mp3"
+  },
+  {
+    "lesson": "hsk1-l10",
+    "file": "hsk1-l10-dialogue-p1.mp3",
+    "source": "10-1.mp3",
+    "kind": "dialogue",
+    "title": "在办公室 Trong văn phòng",
+    "lines": "1-4",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l10/audio/hsk1-l10-dialogue-p1.mp3"
+  },
+  {
+    "lesson": "hsk1-l10",
+    "file": "hsk1-l10-dialogue-p2.mp3",
+    "source": "10-2.mp3",
+    "kind": "dialogue",
+    "title": "在健身房 Ở phòng tập thể dục",
+    "lines": "5-6",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l10/audio/hsk1-l10-dialogue-p2.mp3"
+  },
+  {
+    "lesson": "hsk1-l10",
+    "file": "hsk1-l10-dialogue-p3.mp3",
+    "source": "10-3.mp3",
+    "kind": "dialogue",
+    "title": "在图书馆 Ở thư viện",
+    "lines": "7-10",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l10/audio/hsk1-l10-dialogue-p3.mp3"
+  },
+  {
+    "lesson": "hsk1-l10",
+    "file": "hsk1-l10-pinyin-t4.mp3",
+    "source": "10-4.mp3",
+    "kind": "pinyin",
+    "title": "Cách đọc âm tiết mang thanh nhẹ",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l10/audio/hsk1-l10-pinyin-t4.mp3"
+  },
+  {
+    "lesson": "hsk1-l10",
+    "file": "hsk1-l10-pinyin-t5.mp3",
+    "source": "10-5.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý cách đọc âm tiết mang thanh nhẹ",
+    "lines": "",
+    "target": "media.audio[1].url",
+    "cloudinary": "hsk-lessons/hsk1-l10/audio/hsk1-l10-pinyin-t5.mp3"
+  },
+  {
+    "lesson": "hsk1-l10",
+    "file": "hsk1-l10-pinyin-t6.mp3",
+    "source": "10-6.mp3",
+    "kind": "pinyin",
+    "title": "Nghe và đọc theo, chú ý cách đọc các từ có hậu tố",
+    "lines": "",
+    "target": "media.audio[2].url",
+    "cloudinary": "hsk-lessons/hsk1-l10/audio/hsk1-l10-pinyin-t6.mp3"
+  },
+  {
+    "lesson": "hsk1-l11",
+    "file": "hsk1-l11-dialogue-p1.mp3",
+    "source": "11-1.mp3",
+    "kind": "dialogue",
+    "title": "在图书馆 Ở thư viện",
+    "lines": "1-4",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l11/audio/hsk1-l11-dialogue-p1.mp3"
+  },
+  {
+    "lesson": "hsk1-l11",
+    "file": "hsk1-l11-dialogue-p2.mp3",
+    "source": "11-2.mp3",
+    "kind": "dialogue",
+    "title": "在家 Ở nhà",
+    "lines": "5-8",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l11/audio/hsk1-l11-dialogue-p2.mp3"
+  },
+  {
+    "lesson": "hsk1-l11",
+    "file": "hsk1-l11-dialogue-p3.mp3",
+    "source": "11-3.mp3",
+    "kind": "dialogue",
+    "title": "在家 Ở nhà",
+    "lines": "9-10",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l11/audio/hsk1-l11-dialogue-p3.mp3"
+  },
+  {
+    "lesson": "hsk1-l11",
+    "file": "hsk1-l11-pinyin-t4.mp3",
+    "source": "11-4.mp3",
+    "kind": "pinyin",
+    "title": "Chức năng của thanh nhẹ",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l11/audio/hsk1-l11-pinyin-t4.mp3"
+  },
+  {
+    "lesson": "hsk1-l12",
+    "file": "hsk1-l12-dialogue-p1.mp3",
+    "source": "12-1.mp3",
+    "kind": "dialogue",
+    "title": "在路上 Trên đường",
+    "lines": "1-4",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l12/audio/hsk1-l12-dialogue-p1.mp3"
+  },
+  {
+    "lesson": "hsk1-l12",
+    "file": "hsk1-l12-dialogue-p2.mp3",
+    "source": "12-2.mp3",
+    "kind": "dialogue",
+    "title": "在健身房 Ở phòng tập thể dục",
+    "lines": "5-8",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l12/audio/hsk1-l12-dialogue-p2.mp3"
+  },
+  {
+    "lesson": "hsk1-l12",
+    "file": "hsk1-l12-dialogue-p3.mp3",
+    "source": "12-3.mp3",
+    "kind": "dialogue",
+    "title": "在病房 Trong phòng bệnh",
+    "lines": "9-12",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l12/audio/hsk1-l12-dialogue-p3.mp3"
+  },
+  {
+    "lesson": "hsk1-l12",
+    "file": "hsk1-l12-pinyin-t4.mp3",
+    "source": "12-4.mp3",
+    "kind": "pinyin",
+    "title": "Sự kết hợp thanh điệu của từ có ba âm tiết (1): từ bắt đầu bằng âm tiết mang thanh 1",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l12/audio/hsk1-l12-pinyin-t4.mp3"
+  },
+  {
+    "lesson": "hsk1-l13",
+    "file": "hsk1-l13-dialogue-p1.mp3",
+    "source": "13-1.mp3",
+    "kind": "dialogue",
+    "title": "打电话 Gọi điện thoại",
+    "lines": "1-4",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l13/audio/hsk1-l13-dialogue-p1.mp3"
+  },
+  {
+    "lesson": "hsk1-l13",
+    "file": "hsk1-l13-dialogue-p2.mp3",
+    "source": "13-2.mp3",
+    "kind": "dialogue",
+    "title": "在咖啡馆儿 Ở quán cà phê",
+    "lines": "5-8",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l13/audio/hsk1-l13-dialogue-p2.mp3"
+  },
+  {
+    "lesson": "hsk1-l13",
+    "file": "hsk1-l13-dialogue-p3.mp3",
+    "source": "13-3.mp3",
+    "kind": "dialogue",
+    "title": "在学校办公室 Trong văn phòng của trường",
+    "lines": "9-12",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l13/audio/hsk1-l13-dialogue-p3.mp3"
+  },
+  {
+    "lesson": "hsk1-l13",
+    "file": "hsk1-l13-pinyin-t4.mp3",
+    "source": "13-4.mp3",
+    "kind": "pinyin",
+    "title": "Sự kết hợp thanh điệu của từ có ba âm tiết (2): từ bắt đầu bằng âm tiết mang thanh 2",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l13/audio/hsk1-l13-pinyin-t4.mp3"
+  },
+  {
+    "lesson": "hsk1-l14",
+    "file": "hsk1-l14-dialogue-p1.mp3",
+    "source": "14-1.mp3",
+    "kind": "dialogue",
+    "title": "在宿舍 Ở ký túc xá",
+    "lines": "1-4",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l14/audio/hsk1-l14-dialogue-p1.mp3"
+  },
+  {
+    "lesson": "hsk1-l14",
+    "file": "hsk1-l14-dialogue-p2.mp3",
+    "source": "14-2.mp3",
+    "kind": "dialogue",
+    "title": "在公司 Trong công ty",
+    "lines": "5-8",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l14/audio/hsk1-l14-dialogue-p2.mp3"
+  },
+  {
+    "lesson": "hsk1-l14",
+    "file": "hsk1-l14-dialogue-p3.mp3",
+    "source": "14-3.mp3",
+    "kind": "dialogue",
+    "title": "在商店门口 Trước cửa hàng",
+    "lines": "9-12",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l14/audio/hsk1-l14-dialogue-p3.mp3"
+  },
+  {
+    "lesson": "hsk1-l14",
+    "file": "hsk1-l14-pinyin-t4.mp3",
+    "source": "14-4.mp3",
+    "kind": "pinyin",
+    "title": "Sự kết hợp thanh điệu của từ có ba âm tiết (3): từ bắt đầu bằng âm tiết mang thanh 3",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l14/audio/hsk1-l14-pinyin-t4.mp3"
+  },
+  {
+    "lesson": "hsk1-l15",
+    "file": "hsk1-l15-dialogue-p1.mp3",
+    "source": "15-1.mp3",
+    "kind": "dialogue",
+    "title": "在餐桌旁 Ở bàn ăn",
+    "lines": "1-4",
+    "target": "blocks[dialogue].passages[0].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l15/audio/hsk1-l15-dialogue-p1.mp3"
+  },
+  {
+    "lesson": "hsk1-l15",
+    "file": "hsk1-l15-dialogue-p2.mp3",
+    "source": "15-2.mp3",
+    "kind": "dialogue",
+    "title": "在饭店门口 Trước khách sạn",
+    "lines": "5-8",
+    "target": "blocks[dialogue].passages[1].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l15/audio/hsk1-l15-dialogue-p2.mp3"
+  },
+  {
+    "lesson": "hsk1-l15",
+    "file": "hsk1-l15-dialogue-p3.mp3",
+    "source": "15-3.mp3",
+    "kind": "dialogue",
+    "title": "在公司 Trong công ty",
+    "lines": "9-12",
+    "target": "blocks[dialogue].passages[2].audioUrl",
+    "cloudinary": "hsk-lessons/hsk1-l15/audio/hsk1-l15-dialogue-p3.mp3"
+  },
+  {
+    "lesson": "hsk1-l15",
+    "file": "hsk1-l15-pinyin-t4.mp3",
+    "source": "15-4.mp3",
+    "kind": "pinyin",
+    "title": "Sự kết hợp thanh điệu của từ có ba âm tiết (4): từ bắt đầu bằng âm tiết mang thanh 4",
+    "lines": "",
+    "target": "media.audio[0].url",
+    "cloudinary": "hsk-lessons/hsk1-l15/audio/hsk1-l15-pinyin-t4.mp3"
   }
-}
+]

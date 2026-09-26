@@ -1,15 +1,16 @@
 import type {
-  AudioTrack,
   ImportAssetKind,
   ImportFileInfo,
   ImportIssue,
   ImportUploadItem,
+  Lesson,
 } from '@attendx/shared-types';
 import {
+  AudioMapEntry,
   AudioMapFormatError,
-  LessonAudioConfig,
   parseAudioMap,
 } from './audio-map.parser';
+import { validateTarget } from './audio-target';
 
 const AUDIO_EXT = /\.(mp3|m4a|wav|ogg|aac)$/i;
 const IMAGE_EXT = /\.(png|jpe?g|webp|gif|svg)$/i;
@@ -48,41 +49,41 @@ export const isValidFolder = (folder: string) =>
 export const isValidName = (name: string) =>
   NAME_OK.test(name) && !name.includes('..');
 
-/** Đích trên Cloudinary theo `cloudinaryFolder` của audio-map (mặc định `hsk-lessons/<id>/…` như quy ước của skill soạn bài). */
-export function cloudinaryTarget(
-  lessonId: string,
-  kind: ImportAssetKind,
-  path: string,
-  configuredFolder: string | null,
-): { folder: string; name: string } {
-  const audioFolder = (
-    configuredFolder ?? `hsk-lessons/${lessonId}/audio`
-  ).replace(/\/+$/, '');
-  const lessonFolder = audioFolder.replace(/\/audio$/, '');
-  const file = baseName(path);
-  if (kind === 'audio') return { folder: audioFolder, name: stripExt(file) };
-  if (kind === 'pptx') return { folder: lessonFolder, name: file }; // raw: giữ đuôi để URL có .pptx
-  return { folder: `${lessonFolder}/images`, name: stripExt(file) };
+/** `hsk-lessons/hsk1-l01/audio/x.mp3` → thư mục `hsk-lessons/hsk1-l01/audio`, tên (bỏ đuôi) `x`. */
+export function splitCloudinaryPath(path: string): {
+  folder: string;
+  name: string;
+} {
+  const clean = path.replace(/^\/+/, '');
+  const slash = clean.lastIndexOf('/');
+  return {
+    folder: slash === -1 ? '' : clean.slice(0, slash),
+    name: stripExt(clean.slice(slash + 1)),
+  };
 }
 
-export interface ResolvedTrack extends AudioTrack {
+export interface AudioAssignment {
+  /** Đường dẫn file trong thư mục kéo vào. */
   path: string;
+  /** Vị trí ghi URL trong lesson.json. */
+  target: string;
+  entry: AudioMapEntry;
 }
 
 export interface ImportResolution {
-  tracks: ResolvedTrack[];
+  audio: AudioAssignment[];
   pptxPath: string | null;
   images: { path: string }[];
   uploads: ImportUploadItem[];
   unusedFiles: string[];
-  /** Số bản ghi audio-map nêu cho bài / số bản ghi ghép được file. */
+  /** Số mục audio-map của bài / số mục ghép được file hợp lệ. */
   audioEntries: number;
   audioMatched: number;
   issues: ImportIssue[];
 }
 
 interface ResolveInput {
-  lessonId: string;
+  lesson: Lesson;
   audioMap?: unknown;
   audioMapDir?: string;
   lessonDir: string;
@@ -92,12 +93,14 @@ interface ResolveInput {
 /**
  * Ghép audio-map + quy tắc PowerPoint/ảnh với danh sách file của thư mục được kéo vào. Hàm thuần: dùng chung cho
  * `plan` (báo cáo) và `commit` (server tự kiểm lại, không tin client).
- * - Tên file trong audio-map tìm theo thứ tự: từ thư mục audio-map, từ thư mục bài, rồi theo TÊN trong thư mục bài
- *   (mơ hồ ⇒ lỗi).
- * - PPTX: file `.pptx` duy nhất nằm trực tiếp trong thư mục bài (nhiều hơn một ⇒ lỗi). Ảnh: ảnh nằm trực tiếp trong
- *   thư mục bài.
+ * - Mỗi mục audio-map của bài: `file` phải có trong thư mục (tìm: từ thư mục audio-map → từ thư mục bài → theo TÊN
+ *   trong thư mục bài, mơ hồ ⇒ lỗi); `target` phải trỏ tới một trường URL có thật trong `lesson.json`; đích Cloudinary
+ *   lấy từ `cloudinary` (bỏ đuôi file — Cloudinary tự thêm đuôi vào URL).
+ * - PPTX: file `.pptx` duy nhất nằm trực tiếp trong thư mục bài (nhiều hơn một ⇒ lỗi), lên `<thư mục cha của audio>/`
+ *   hoặc `hsk-lessons/<id>/`. Ảnh: ảnh nằm trực tiếp trong thư mục bài.
  */
 export function resolveImport(input: ResolveInput): ImportResolution {
+  const lessonId = input.lesson.id;
   const issues: ImportIssue[] = [];
   const lessonDir = normalizePath(input.lessonDir) ?? '';
   const mapDir = normalizePath(input.audioMapDir ?? '') ?? '';
@@ -138,20 +141,20 @@ export function resolveImport(input: ResolveInput): ImportResolution {
     return null;
   };
 
-  let config: LessonAudioConfig | null = null;
+  let entries: AudioMapEntry[] = [];
   if (input.audioMap !== undefined) {
     try {
       const parsed = parseAudioMap(input.audioMap);
-      config = parsed.lessons[input.lessonId] ?? null;
-      if (!config)
+      entries = parsed.entries.filter((e) => e.lesson === lessonId);
+      if (entries.length === 0)
         issues.push({
           level: 'warning',
-          message: `audio-map không có mục cho bài ${input.lessonId} — bài nhập không kèm bản ghi âm.`,
+          message: `audio-map không có mục nào cho bài ${lessonId} — bài nhập không kèm bản ghi âm.`,
         });
       if (parsed.skipped > 0)
         issues.push({
           level: 'warning',
-          message: `audio-map có ${parsed.skipped} mục không hiểu được (đã bỏ qua).`,
+          message: `audio-map có ${parsed.skipped} mục thiếu lesson/file/target/cloudinary (đã bỏ qua).`,
         });
     } catch (e) {
       if (e instanceof AudioMapFormatError)
@@ -160,47 +163,76 @@ export function resolveImport(input: ResolveInput): ImportResolution {
     }
   }
 
-  if (
-    config?.folder !== null &&
-    config?.folder !== undefined &&
-    !isValidFolder(config.folder.replace(/\/+$/, ''))
-  ) {
-    issues.push({
-      level: 'error',
-      message: `cloudinaryFolder "${config.folder}" không hợp lệ (phải bắt đầu bằng "hsk-lessons/" và chỉ gồm chữ, số, - _ . /).`,
-    });
-  }
+  const audio: AudioAssignment[] = [];
+  const targets = new Set<string>();
+  const destinations = new Map<string, string>();
+  const uploads: ImportUploadItem[] = [];
+  const size = (p: string) => files.find((f) => f.path === p)?.size ?? 0;
+  const seenPath = new Set<string>();
+  let audioFolder: string | null = null;
 
-  const tracks: ResolvedTrack[] = [];
-  const seen = new Set<string>();
-  let entries = 0;
-  const addTracks = (group: AudioTrack['group'], list: string[]) => {
-    list.forEach((file, i) => {
-      entries++;
-      if (!AUDIO_EXT.test(file)) {
-        issues.push({
-          level: 'error',
-          path: file,
-          message: `"${file}" (${group}Tracks) không phải file âm thanh (mp3/m4a/wav/ogg/aac).`,
-        });
-        return;
-      }
-      const path = locate(file, `${group}Tracks[${i}]`);
-      if (!path) return;
-      if (seen.has(path)) {
-        issues.push({
-          level: 'error',
-          path,
-          message: `File "${path}" xuất hiện hai lần trong audio-map của bài ${input.lessonId}.`,
-        });
-        return;
-      }
-      seen.add(path);
-      tracks.push({ group, index: i + 1, url: '', path });
-    });
-  };
-  addTracks('dialogue', config?.dialogue ?? []);
-  addTracks('other', config?.other ?? []);
+  for (const entry of entries) {
+    const label = `${entry.file} → ${entry.target}`;
+    if (!AUDIO_EXT.test(entry.file)) {
+      issues.push({
+        level: 'error',
+        path: entry.file,
+        message: `"${entry.file}" không phải file âm thanh (mp3/m4a/wav/ogg/aac).`,
+      });
+      continue;
+    }
+    const targetError = validateTarget(input.lesson, entry.target);
+    if (targetError) {
+      issues.push({
+        level: 'error',
+        message: `${targetError} (mục ${entry.file})`,
+      });
+      continue;
+    }
+    if (targets.has(entry.target)) {
+      issues.push({
+        level: 'error',
+        message: `Hai mục audio-map cùng ghi vào ${entry.target}.`,
+      });
+      continue;
+    }
+    const { folder, name } = splitCloudinaryPath(entry.cloudinary);
+    if (!isValidFolder(folder) || !isValidName(name)) {
+      issues.push({
+        level: 'error',
+        message: `cloudinary "${entry.cloudinary}" (mục ${label}) không hợp lệ: phải nằm dưới "hsk-lessons/" và chỉ gồm chữ, số, - _ . /`,
+      });
+      continue;
+    }
+    const key = `${folder}/${name}`;
+    const clash = destinations.get(key);
+    if (clash && clash !== entry.file) {
+      issues.push({
+        level: 'error',
+        message: `"${entry.file}" và "${clash}" cùng đích Cloudinary ${key}.`,
+      });
+      continue;
+    }
+    const path = locate(entry.file, entry.target);
+    if (!path) continue;
+    if (seenPath.has(path) && destinations.get(key) !== entry.file) {
+      issues.push({
+        level: 'error',
+        path,
+        message: `File "${path}" xuất hiện ở nhiều mục audio-map với đích khác nhau.`,
+      });
+      continue;
+    }
+    targets.add(entry.target);
+    destinations.set(key, entry.file);
+    audioFolder ??= folder;
+    audio.push({ path, target: entry.target, entry });
+    if (!seenPath.has(path)) {
+      seenPath.add(path);
+      uploads.push({ path, kind: 'audio', size: size(path), folder, name });
+    }
+    checkLines(input.lesson, entry, issues);
+  }
 
   // PPTX: file .pptx duy nhất nằm trực tiếp trong thư mục bài.
   const direct = (test: RegExp) =>
@@ -221,46 +253,41 @@ export function resolveImport(input: ResolveInput): ImportResolution {
   }
   const images = direct(IMAGE_EXT).map((f) => ({ path: f.path }));
 
-  const folder = config?.folder ?? null;
-  const uploads: ImportUploadItem[] = [];
-  const size = (p: string) => files.find((f) => f.path === p)?.size ?? 0;
-  const add = (path: string | null, kind: ImportAssetKind) => {
-    if (path)
-      uploads.push({
-        path,
-        kind,
-        size: size(path),
-        ...cloudinaryTarget(input.lessonId, kind, path, folder),
-      });
-  };
-  tracks.forEach((t) => add(t.path, 'audio'));
-  add(pptxPath, 'pptx');
-  images.forEach((i) => add(i.path, 'image'));
+  const lessonFolder = audioFolder
+    ? audioFolder.replace(/\/audio$/, '')
+    : `hsk-lessons/${lessonId}`;
+  if (pptxPath)
+    uploads.push({
+      path: pptxPath,
+      kind: 'pptx',
+      size: size(pptxPath),
+      folder: lessonFolder,
+      name: baseName(pptxPath),
+    });
+  for (const img of images)
+    uploads.push({
+      path: img.path,
+      kind: 'image',
+      size: size(img.path),
+      folder: `${lessonFolder}/images`,
+      name: stripExt(baseName(img.path)),
+    });
 
-  // Hai file khác nhau mà cùng đích Cloudinary (vd trùng tên ở hai thư mục con) → ghi đè lẫn nhau: chặn.
-  const targets = new Map<string, string>();
   for (const u of uploads) {
-    const key = `${u.folder}/${u.name}`;
-    const other = targets.get(key);
-    if (other && other !== u.path)
-      issues.push({
-        level: 'error',
-        message: `"${u.path}" và "${other}" cùng đích Cloudinary ${key}.`,
-      });
-    targets.set(key, u.path);
-    if (!isValidName(u.name) || !isValidFolder(u.folder))
+    if (!isValidName(u.name) || !isValidFolder(u.folder)) {
       issues.push({
         level: 'error',
         path: u.path,
-        message: `Tên/thư mục đích của "${u.path}" chứa ký tự không hợp lệ cho Cloudinary (${key}).`,
+        message: `Tên/thư mục đích của "${u.path}" chứa ký tự không hợp lệ cho Cloudinary (${u.folder}/${u.name}).`,
       });
+    }
   }
 
   // File âm thanh trong thư mục bài mà audio-map không nhắc → cảnh báo, KHÔNG tải.
-  const used = new Set(tracks.map((t) => t.path));
   const unusedFiles = files
     .filter(
-      (f) => inLessonDir(f.path) && AUDIO_EXT.test(f.path) && !used.has(f.path),
+      (f) =>
+        inLessonDir(f.path) && AUDIO_EXT.test(f.path) && !seenPath.has(f.path),
     )
     .map((f) => f.path);
   if (unusedFiles.length > 0)
@@ -270,13 +297,39 @@ export function resolveImport(input: ResolveInput): ImportResolution {
     });
 
   return {
-    tracks,
+    audio,
     pptxPath,
     images,
     uploads,
     unusedFiles,
-    audioEntries: entries,
-    audioMatched: tracks.length,
+    audioEntries: entries.length,
+    audioMatched: audio.length,
     issues,
   };
+}
+
+/** `lines: "1-2"` của mục audio-map phải khớp `fromLine`/`toLine` của đoạn mà `target` trỏ tới (cảnh báo nếu lệch). */
+function checkLines(
+  lesson: Lesson,
+  entry: AudioMapEntry,
+  issues: ImportIssue[],
+): void {
+  const m = /^blocks\[dialogue\]\.passages\[(\d+)\]\.audioUrl$/.exec(
+    entry.target,
+  );
+  const range = entry.lines ? /^(\d+)\s*-\s*(\d+)$/.exec(entry.lines) : null;
+  if (!m || !range) return;
+  const block = lesson.blocks.find((b) => b.type === 'dialogue');
+  const passage =
+    block?.type === 'dialogue' ? block.passages?.[Number(m[1])] : undefined;
+  if (
+    passage &&
+    (passage.fromLine !== Number(range[1]) ||
+      passage.toLine !== Number(range[2]))
+  ) {
+    issues.push({
+      level: 'warning',
+      message: `${entry.file}: audio-map ghi lines ${entry.lines} nhưng đoạn ${passage.id} phủ ${passage.fromLine}-${passage.toLine}.`,
+    });
+  }
 }

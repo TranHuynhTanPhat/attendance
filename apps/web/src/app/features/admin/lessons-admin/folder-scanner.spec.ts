@@ -19,8 +19,16 @@ describe('folder-scanner', () => {
     expect(classifyJson('a/x.json', lesson('hsk1-l01', []))).toBe('lesson');
     expect(classifyJson('a/y.json', [word('w-a')])).toBe('words');
     expect(classifyJson('a/y.json', { words: [] })).toBe('words');
-    expect(classifyJson('a/audio-map.json', { anything: 1 })).toBe('audio-map');
-    expect(classifyJson('a/z.json', { 'hsk1-l01': { 'w-a': 'x.mp3' } })).toBe('audio-map');
+    const entry = {
+      lesson: 'hsk1-l01',
+      file: 'a.mp3',
+      target: 'media.audio[0].url',
+      cloudinary: 'x',
+    };
+    expect(classifyJson('a/audio-map.json', [entry])).toBe('audio-map');
+    expect(classifyJson('a/m.json', { entries: [entry] })).toBe('audio-map');
+    expect(classifyJson('a/m.json', [entry, { foo: 1 }])).toBe('unknown');
+    expect(classifyJson('a/audio-map.json', { anything: 1 })).toBe('unknown');
     expect(classifyJson('a/z.json', { foo: 1 })).toBe('unknown');
     expect(classifyJson('a/z.json', 42)).toBe('unknown');
   });
@@ -48,13 +56,26 @@ describe('folder-scanner', () => {
     ['output/all-words.json', [word('w-a'), word('w-b'), word('w-c'), word('w-zzz')]],
     [
       'output/audio-map.json',
-      {
-        'hsk1-l01': {
-          cloudinaryFolder: 'hsk-lessons/hsk1-l01/audio/',
-          dialogueTracks: ['a.mp3'],
-          otherTracks: [],
+      [
+        {
+          lesson: 'hsk1-l01',
+          file: 'a.mp3',
+          target: 'media.audio[0].url',
+          cloudinary: 'hsk-lessons/hsk1-l01/audio/a.mp3',
         },
-      },
+        {
+          lesson: 'hsk1-l01',
+          file: 'b.mp3',
+          target: 'media.audio[1].url',
+          cloudinary: 'hsk-lessons/hsk1-l01/audio/b.mp3',
+        },
+        {
+          lesson: 'hsk1-l02',
+          file: 'c.mp3',
+          target: 'media.audio[0].url',
+          cloudinary: 'hsk-lessons/hsk1-l02/audio/c.mp3',
+        },
+      ],
     ],
   ]);
 
@@ -66,7 +87,12 @@ describe('folder-scanner', () => {
     expect((l1.bundle.words as { id: string }[]).map((w) => w.id).sort()).toEqual(['w-a', 'w-b']);
     expect((l2.bundle.words as { id: string }[]).map((w) => w.id).sort()).toEqual(['w-b', 'w-c']);
     expect(l1.bundle.audioMapDir).toBe('output');
-    expect(l1.bundle.audioMap).toBeDefined();
+    // audio-map chung cho cả bộ: mỗi bài chỉ nhận các mục của chính nó
+    expect((l1.bundle.audioMap as { file: string }[]).map((e) => e.file)).toEqual([
+      'a.mp3',
+      'b.mp3',
+    ]);
+    expect((l2.bundle.audioMap as { file: string }[]).map((e) => e.file)).toEqual(['c.mp3']);
     expect(l1.bundle.lessonDir).toBe('output/hsk1-l01');
     // file của bài 1 không lẫn file của bài 2
     expect(l1.bundle.files.map((x) => x.path)).toContain('output/hsk1-l01/slides.pptx');

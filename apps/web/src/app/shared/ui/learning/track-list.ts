@@ -1,28 +1,45 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { I18nService } from '../../../core/i18n/i18n.service';
-import { AudioTrack } from '../../../core/models/learning/content.model';
+import { LessonAudio } from '../../../core/models/learning/content.model';
 import { AudioButton } from './audio-button';
+import { MixedText } from './mixed-text';
+import { TonePinyin } from './tone-pinyin';
 
 /**
- * Danh sách bản ghi âm NGUYÊN ĐOẠN của bài (bài khoá / bản ghi khác) lấy từ `lesson.media.audioTracks`. Mỗi dòng một
- * nút phát; phát được cả khi ngoại tuyến nếu bài đã tải (nguồn qua `AUDIO_SOURCE_RESOLVER`).
+ * Danh sách bản ghi âm gắn với bài (`lesson.media.audio[]`) thuộc MỘT loại (ngữ âm / câu dùng trong lớp / khác).
+ * Mỗi bản ghi một dòng riêng với nút phát riêng: chữ Hán của mục (tiêu đề gốc trong sách) cỡ lớn làm dòng chính, bản dịch
+ * (`title`) làm chú thích; không có chữ Hán thì `title` là dòng chính. Mục chưa có URL bị ẩn. Phát được cả khi
+ * ngoại tuyến nếu bài đã tải (nguồn qua `AUDIO_SOURCE_RESOLVER`).
  */
 @Component({
   selector: 'app-track-list',
-  imports: [AudioButton],
+  imports: [AudioButton, MixedText, TonePinyin],
   template: `
     @if (items().length > 0) {
       <section class="space-y-2" [attr.aria-label]="title()">
         <h3 class="text-sm font-medium text-fg-muted">{{ title() }}</h3>
-        <ul class="space-y-2">
-          @for (track of items(); track track.url) {
-            <li class="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2">
+        <ul class="space-y-3">
+          @for (item of items(); track item.url) {
+            <li class="flex items-center gap-4 rounded-2xl border border-line bg-surface px-4 py-3">
               <app-audio-button
-                [ref]="{ url: track.url }"
-                [audioKey]="'track:' + track.url"
-                [subject]="label(track)"
+                [ref]="{ url: item.url ?? '' }"
+                [audioKey]="'audio:' + item.url"
+                [subject]="i18n.loc(item.title)"
               />
-              <span class="text-fg">{{ label(track) }}</span>
+              <!-- Mỗi bản ghi một dòng riêng: chữ chính to, dễ đọc khi vừa nghe vừa đọc theo; bản dịch làm chú thích -->
+              <div class="min-w-0 flex-1">
+                @if (item.hanzi) {
+                  <p class="text-xl font-medium leading-snug text-fg">
+                    <app-mixed-text [text]="item.hanzi" size="md" />
+                  </p>
+                  @if (item.pinyin) {
+                    <p class="text-base"><app-tone-pinyin [pinyin]="item.pinyin" /></p>
+                  }
+                  <p class="mt-0.5 text-sm text-fg-muted">{{ i18n.loc(item.title) }}</p>
+                } @else {
+                  <p class="text-lg font-medium leading-snug text-fg">{{ i18n.loc(item.title) }}</p>
+                }
+              </div>
             </li>
           }
         </ul>
@@ -32,24 +49,13 @@ import { AudioButton } from './audio-button';
   host: { class: 'block' },
 })
 export class TrackList {
-  private readonly i18n = inject(I18nService);
+  protected readonly i18n = inject(I18nService);
 
-  readonly tracks = input.required<readonly AudioTrack[]>();
-  readonly group = input.required<AudioTrack['group']>();
+  readonly audio = input.required<readonly LessonAudio[]>();
+  readonly kind = input.required<LessonAudio['kind']>();
   readonly title = input.required<string>();
 
   protected readonly items = computed(() =>
-    this.tracks()
-      .filter((t) => t.group === this.group())
-      .sort((a, b) => a.index - b.index),
+    this.audio().filter((a) => a.kind === this.kind() && !!a.url),
   );
-
-  protected label(track: AudioTrack): string {
-    return this.i18n.t(
-      track.group === 'dialogue' ? 'lesson.audio.dialogueN' : 'lesson.audio.otherN',
-      {
-        n: track.index,
-      },
-    );
-  }
 }

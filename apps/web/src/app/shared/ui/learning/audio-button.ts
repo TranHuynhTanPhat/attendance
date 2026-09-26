@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import {
   LucideLoaderCircle,
   LucideTriangleAlert,
@@ -77,6 +77,8 @@ export class AudioButton {
   readonly size = input<AudioButtonSize>('md');
   /** Nhãn đọc cho trình đọc màn hình, vd tên từ đang phát. */
   readonly subject = input('');
+  /** Phát ra NGAY TRƯỚC khi bắt đầu phát (không phát khi bấm để dừng) — nơi dùng dừng nguồn âm khác đang chạy. */
+  readonly started = output<void>();
 
   private readonly fullKey = computed(() => `${this.audioKey()}${this.slow() ? ':slow' : ''}`);
   protected readonly status = computed(() => this.audio.statusOf(this.fullKey()));
@@ -97,6 +99,7 @@ export class AudioButton {
     if (this.status() === 'playing' || this.status() === 'loading') {
       this.audio.stop();
     } else {
+      this.started.emit();
       void this.audio.play(this.fullKey(), this.ref(), { slow: this.slow(), speed: this.speed() });
     }
   }

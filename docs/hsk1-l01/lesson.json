@@ -13,7 +13,63 @@
   },
   "media": {
     "pptxUrl": null,
-    "images": []
+    "images": [],
+    "audio": [
+      {
+        "url": null,
+        "kind": "pronunciation",
+        "hanzi": "拼音：汉语拼音的声母和韵母（1）",
+        "title": {
+          "vi": "Thanh mẫu và vận mẫu trong cách phiên âm tiếng Trung Quốc (1)",
+          "en": "Initials and finals in Pinyin (1)"
+        }
+      },
+      {
+        "url": null,
+        "kind": "pronunciation",
+        "hanzi": "朗读下列音节，注意声调的不同",
+        "title": {
+          "vi": "Đọc các âm tiết sau, chú ý sự khác nhau của thanh điệu",
+          "en": "Read the syllables below, noting the differences in tone"
+        }
+      },
+      {
+        "url": null,
+        "kind": "pronunciation",
+        "hanzi": "看图片，朗读下列单音节词语",
+        "title": {
+          "vi": "Xem hình, đọc các từ một âm tiết sau",
+          "en": "Look at the pictures and read the monosyllabic words"
+        }
+      },
+      {
+        "url": null,
+        "kind": "pronunciation",
+        "hanzi": "看图片，朗读下列双音节词语",
+        "title": {
+          "vi": "Xem hình, đọc các từ hai âm tiết sau",
+          "en": "Look at the pictures and read the disyllabic words"
+        }
+      },
+      {
+        "url": null,
+        "kind": "pronunciation",
+        "hanzi": "朗读下列词语，注意第三声音节的读音",
+        "title": {
+          "vi": "Đọc các từ sau, chú ý cách đọc âm tiết mang thanh 3",
+          "en": "Read the words below, noting third-tone syllables"
+        }
+      },
+      {
+        "url": null,
+        "kind": "classroom",
+        "hanzi": "课堂用语",
+        "title": {
+          "vi": "Câu dùng trong lớp học",
+          "en": "Classroom expressions"
+        }
+      }
+    ]
   },
   "blocks": [
     {
@@ -82,7 +138,8 @@
               "meaning": {
                 "vi": "mẹ",
                 "en": "mother"
-              }
+              },
+              "audioUrl": null
             },
             {
               "level": 1,
@@ -91,7 +148,8 @@
               "meaning": {
                 "vi": "cây gai (cây gai dầu)",
                 "en": "hemp"
-              }
+              },
+              "audioUrl": null
             },
             {
               "level": 1,
@@ -100,7 +158,8 @@
               "meaning": {
                 "vi": "con ngựa",
                 "en": "horse"
-              }
+              },
+              "audioUrl": null
             },
             {
               "level": 1,
@@ -109,7 +168,8 @@
               "meaning": {
                 "vi": "mắng",
                 "en": "to scold"
-              }
+              },
+              "audioUrl": null
             }
           ]
         },
@@ -163,7 +223,8 @@
               "meaning": {
                 "vi": "xin chào",
                 "en": "hello"
-              }
+              },
+              "audioUrl": null
             },
             {
               "level": 2,
@@ -172,7 +233,8 @@
               "meaning": {
                 "vi": "có thể, được",
                 "en": "can, may"
-              }
+              },
+              "audioUrl": null
             },
             {
               "level": 2,
@@ -181,7 +243,8 @@
               "meaning": {
                 "vi": "phụ đạo, kèm cặp",
                 "en": "to tutor"
-              }
+              },
+              "audioUrl": null
             }
           ]
         },
@@ -235,7 +298,8 @@
               "meaning": {
                 "vi": "con mèo",
                 "en": "cat"
-              }
+              },
+              "audioUrl": null
             },
             {
               "level": 1,
@@ -244,7 +308,8 @@
               "meaning": {
                 "vi": "con cá",
                 "en": "fish"
-              }
+              },
+              "audioUrl": null
             },
             {
               "level": 1,
@@ -253,7 +318,8 @@
               "meaning": {
                 "vi": "chị",
                 "en": "older sister"
-              }
+              },
+              "audioUrl": null
             },
             {
               "level": 1,
@@ -262,7 +328,8 @@
               "meaning": {
                 "vi": "hai",
                 "en": "two"
-              }
+              },
+              "audioUrl": null
             }
           ]
         }
@@ -293,7 +360,8 @@
           "meaning": {
             "vi": "Chào anh!",
             "en": "Hello!"
-          }
+          },
+          "audioUrl": null
         },
         {
           "speakerId": "b",
@@ -302,7 +370,8 @@
           "meaning": {
             "vi": "Chào anh!",
             "en": "Hello!"
-          }
+          },
+          "audioUrl": null
         },
         {
           "speakerId": "a",
@@ -311,7 +380,8 @@
           "meaning": {
             "vi": "Chào ông!",
             "en": "Hello! (polite)"
-          }
+          },
+          "audioUrl": null
         },
         {
           "speakerId": "b",
@@ -320,7 +390,8 @@
           "meaning": {
             "vi": "Chào anh chị!",
             "en": "Hello, everyone!"
-          }
+          },
+          "audioUrl": null
         },
         {
           "speakerId": "a",
@@ -329,7 +400,8 @@
           "meaning": {
             "vi": "Xin lỗi!",
             "en": "I'm sorry!"
-          }
+          },
+          "audioUrl": null
         },
         {
           "speakerId": "b",
@@ -338,7 +410,40 @@
           "meaning": {
             "vi": "Không sao đâu!",
             "en": "It doesn't matter!"
-          }
+          },
+          "audioUrl": null
+        }
+      ],
+      "passages": [
+        {
+          "id": "l01-dialogue-p1",
+          "title": {
+            "vi": "Đoạn hội thoại 1",
+            "en": "Dialogue 1"
+          },
+          "fromLine": 1,
+          "toLine": 2,
+          "audioUrl": null
+        },
+        {
+          "id": "l01-dialogue-p2",
+          "title": {
+            "vi": "Đoạn hội thoại 2",
+            "en": "Dialogue 2"
+          },
+          "fromLine": 3,
+          "toLine": 4,
+          "audioUrl": null
+        },
+        {
+          "id": "l01-dialogue-p3",
+          "title": {
+            "vi": "Đoạn hội thoại 3",
+            "en": "Dialogue 3"
+          },
+          "fromLine": 5,
+          "toLine": 6,
+          "audioUrl": null
         }
       ]
     },
@@ -398,7 +503,8 @@
             "tts": {
               "text": "对不起",
               "lang": "zh-CN"
-            }
+            },
+            "fileUrl": null
           },
           "options": [
             {

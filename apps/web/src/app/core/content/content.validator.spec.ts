@@ -124,4 +124,68 @@ describe('content.validator', () => {
     expect(file.words[1].radicals).toEqual([{ char: '女', meaning: { vi: 'nữ' } }]);
     expect(file.words[2].radicals).toBeUndefined();
   });
+
+  it('parseLesson: audioUrl của lượt lời/câu ví dụ → audio.url (TTS dự phòng); fileUrl của câu nghe → audio.url', () => {
+    const lesson = parseLesson({
+      schemaVersion: 1,
+      id: 'hsk1-l01',
+      title: { vi: 'x' },
+      blocks: [
+        {
+          id: 'l01-dialogue',
+          type: 'dialogue',
+          speakers: [],
+          lines: [
+            {
+              speakerId: 'a',
+              hanzi: '你好',
+              pinyin: 'nǐ hǎo',
+              meaning: { vi: 'x' },
+              audioUrl: 'https://x/l1.mp3',
+            },
+            {
+              speakerId: 'a',
+              hanzi: '再见',
+              pinyin: 'zàijiàn',
+              meaning: { vi: 'x' },
+              audioUrl: null,
+            },
+          ],
+          passages: [
+            { id: 'l01-dialogue-p1', fromLine: 1, toLine: 2, audioUrl: 'https://x/p1.mp3' },
+          ],
+        },
+        {
+          id: 'l01-exercises',
+          type: 'exercises',
+          items: [
+            {
+              id: 'l01-e1',
+              type: 'listen',
+              audio: { tts: { text: '你好', lang: 'zh-CN' }, fileUrl: 'https://x/e1.mp3' },
+            },
+            {
+              id: 'l01-e2',
+              type: 'listen',
+              audio: { tts: { text: '再见', lang: 'zh-CN' }, fileUrl: null },
+            },
+          ],
+        },
+      ],
+    });
+    const dialogue = lesson.blocks[0];
+    if (dialogue.type !== 'dialogue') throw new Error('fixture');
+    expect(dialogue.lines[0].audio).toEqual({
+      url: 'https://x/l1.mp3',
+      tts: { text: '你好', lang: 'zh-CN' },
+    });
+    expect(dialogue.lines[1].audio).toEqual({ tts: { text: '再见', lang: 'zh-CN' } });
+    expect(dialogue.passages?.[0].audioUrl).toBe('https://x/p1.mp3');
+    const exercises = lesson.blocks[1];
+    if (exercises.type !== 'exercises') throw new Error('fixture');
+    const [listen1, listen2] = exercises.items;
+    expect(listen1.type === 'listen' && listen1.audio.url).toBe('https://x/e1.mp3');
+    expect(listen1.type === 'listen' && listen1.audio.tts?.text).toBe('你好');
+    expect(listen2.type === 'listen' && listen2.audio.url).toBeUndefined();
+  });
 });

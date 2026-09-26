@@ -3,14 +3,28 @@
   "id": "hsk1-l01",
   "band": 1,
   "order": 1,
-  "title": { "vi": "Chào hỏi cơ bản", "en": "Basic Greetings" },
+  "title": {
+    "vi": "Chào hỏi cơ bản",
+    "en": "Basic Greetings"
+  },
   "summary": {
     "vi": "Học cách chào hỏi, giới thiệu tên và hỏi thăm người khác bằng tiếng Trung.",
     "en": "Learn to greet people, introduce your name, and ask how someone is doing in Chinese."
   },
   "media": {
     "pptxUrl": null,
-    "images": []
+    "images": [],
+    "audio": [
+      {
+        "url": null,
+        "kind": "pronunciation",
+        "hanzi": "拼音：汉语拼音的声母和韵母（1）",
+        "title": {
+          "vi": "Thanh mẫu và vận mẫu trong cách phiên âm tiếng Trung Quốc (1)",
+          "en": "Initials and finals in Pinyin (1)"
+        }
+      }
+    ]
   },
   "blocks": [
     {
@@ -35,17 +49,26 @@
       "points": [
         {
           "id": "l01-g-ma-question",
-          "title": { "vi": "Câu hỏi có 吗", "en": "Yes/No questions with 吗" },
+          "title": {
+            "vi": "Câu hỏi có 吗",
+            "en": "Yes/No questions with 吗"
+          },
           "pattern": [
             {
               "role": "subject",
               "text": "你",
-              "gloss": { "vi": "bạn", "en": "you" }
+              "gloss": {
+                "vi": "bạn",
+                "en": "you"
+              }
             },
             {
               "role": "adjective",
               "text": "好",
-              "gloss": { "vi": "khoẻ, tốt", "en": "well, good" }
+              "gloss": {
+                "vi": "khoẻ, tốt",
+                "en": "well, good"
+              }
             },
             {
               "role": "particle",
@@ -75,7 +98,11 @@
               "level": 1,
               "hanzi": "你好吗？",
               "pinyin": "Nǐ hǎo ma?",
-              "meaning": { "vi": "Bạn khoẻ không?", "en": "How are you?" }
+              "meaning": {
+                "vi": "Bạn khoẻ không?",
+                "en": "How are you?"
+              },
+              "audioUrl": null
             },
             {
               "level": 2,
@@ -84,7 +111,8 @@
               "meaning": {
                 "vi": "Bạn là học sinh phải không?",
                 "en": "Are you a student?"
-              }
+              },
+              "audioUrl": null
             }
           ]
         },
@@ -98,22 +126,34 @@
             {
               "role": "subject",
               "text": "你",
-              "gloss": { "vi": "bạn", "en": "you" }
+              "gloss": {
+                "vi": "bạn",
+                "en": "you"
+              }
             },
             {
               "role": "verb",
               "text": "叫",
-              "gloss": { "vi": "tên là, gọi là", "en": "to be called" }
+              "gloss": {
+                "vi": "tên là, gọi là",
+                "en": "to be called"
+              }
             },
             {
               "role": "adjective",
               "text": "什么",
-              "gloss": { "vi": "gì, nào", "en": "what" }
+              "gloss": {
+                "vi": "gì, nào",
+                "en": "what"
+              }
             },
             {
               "role": "object",
               "text": "名字",
-              "gloss": { "vi": "tên", "en": "name" }
+              "gloss": {
+                "vi": "tên",
+                "en": "name"
+              }
             }
           ],
           "explanation": {
@@ -135,7 +175,11 @@
               "level": 1,
               "hanzi": "你叫什么名字？",
               "pinyin": "Nǐ jiào shénme míngzi?",
-              "meaning": { "vi": "Bạn tên là gì?", "en": "What is your name?" }
+              "meaning": {
+                "vi": "Bạn tên là gì?",
+                "en": "What is your name?"
+              },
+              "audioUrl": null
             }
           ]
         }
@@ -145,15 +189,29 @@
       "id": "l01-dialogue",
       "type": "dialogue",
       "speakers": [
-        { "id": "a", "name": "Minh", "avatar": "🧑", "side": "left" },
-        { "id": "b", "name": "丽丽", "avatar": "👩", "side": "right" }
+        {
+          "id": "a",
+          "name": "Minh",
+          "avatar": "🧑",
+          "side": "left"
+        },
+        {
+          "id": "b",
+          "name": "丽丽",
+          "avatar": "👩",
+          "side": "right"
+        }
       ],
       "lines": [
         {
           "speakerId": "a",
           "hanzi": "你好！",
           "pinyin": "Nǐ hǎo!",
-          "meaning": { "vi": "Xin chào!", "en": "Hello!" }
+          "meaning": {
+            "vi": "Xin chào!",
+            "en": "Hello!"
+          },
+          "audioUrl": null
         },
         {
           "speakerId": "b",
@@ -162,7 +220,8 @@
           "meaning": {
             "vi": "Chào bạn! Bạn tên là gì?",
             "en": "Hello! What's your name?"
-          }
+          },
+          "audioUrl": null
         },
         {
           "speakerId": "a",
@@ -171,7 +230,8 @@
           "meaning": {
             "vi": "Tôi tên là Minh. Còn bạn?",
             "en": "My name is Minh. And you?"
-          }
+          },
+          "audioUrl": null
         },
         {
           "speakerId": "b",
@@ -180,13 +240,42 @@
           "meaning": {
             "vi": "Tôi tên là Lệ Lệ, rất vui được quen bạn.",
             "en": "I'm Lili, nice to meet you."
-          }
+          },
+          "audioUrl": null
         },
         {
           "speakerId": "a",
           "hanzi": "谢谢，再见！",
           "pinyin": "Xièxie, zàijiàn!",
-          "meaning": { "vi": "Cảm ơn, tạm biệt!", "en": "Thanks, bye!" }
+          "meaning": {
+            "vi": "Cảm ơn, tạm biệt!",
+            "en": "Thanks, bye!"
+          },
+          "audioUrl": null
+        }
+      ],
+      "passages": [
+        {
+          "id": "l01-dialogue-p1",
+          "hanzi": "在学校",
+          "title": {
+            "vi": "Ở trường",
+            "en": "At school"
+          },
+          "fromLine": 1,
+          "toLine": 2,
+          "audioUrl": null
+        },
+        {
+          "id": "l01-dialogue-p2",
+          "hanzi": "在教室",
+          "title": {
+            "vi": "Trong lớp học",
+            "en": "In the classroom"
+          },
+          "fromLine": 3,
+          "toLine": 5,
+          "audioUrl": null
         }
       ]
     },
@@ -207,10 +296,22 @@
           "points": 1,
           "stem": "\"你好\" có nghĩa là gì?",
           "options": [
-            { "id": "a", "text": "Tạm biệt" },
-            { "id": "b", "text": "Xin chào" },
-            { "id": "c", "text": "Cảm ơn" },
-            { "id": "d", "text": "Xin lỗi" }
+            {
+              "id": "a",
+              "text": "Tạm biệt"
+            },
+            {
+              "id": "b",
+              "text": "Xin chào"
+            },
+            {
+              "id": "c",
+              "text": "Cảm ơn"
+            },
+            {
+              "id": "d",
+              "text": "Xin lỗi"
+            }
           ],
           "answerId": "b",
           "explanation": {
@@ -249,11 +350,26 @@
           "type": "listen",
           "skill": "listening",
           "points": 1,
-          "audio": { "tts": { "text": "谢谢", "lang": "zh-CN" } },
+          "audio": {
+            "tts": {
+              "text": "谢谢",
+              "lang": "zh-CN"
+            },
+            "fileUrl": null
+          },
           "options": [
-            { "id": "a", "text": "Xin chào" },
-            { "id": "b", "text": "Cảm ơn" },
-            { "id": "c", "text": "Tạm biệt" }
+            {
+              "id": "a",
+              "text": "Xin chào"
+            },
+            {
+              "id": "b",
+              "text": "Cảm ơn"
+            },
+            {
+              "id": "c",
+              "text": "Tạm biệt"
+            }
           ],
           "answerId": "b",
           "explanation": {
@@ -267,10 +383,22 @@
           "skill": "reading",
           "points": 2,
           "pairs": [
-            { "left": "再见", "right": "tạm biệt" },
-            { "left": "名字", "right": "tên" },
-            { "left": "高兴", "right": "vui" },
-            { "left": "请问", "right": "xin hỏi" }
+            {
+              "left": "再见",
+              "right": "tạm biệt"
+            },
+            {
+              "left": "名字",
+              "right": "tên"
+            },
+            {
+              "left": "高兴",
+              "right": "vui"
+            },
+            {
+              "left": "请问",
+              "right": "xin hỏi"
+            }
           ],
           "explanation": {
             "vi": "Ôn lại 4 từ vựng vừa học bằng cách nối đúng nghĩa.",

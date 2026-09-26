@@ -35,7 +35,10 @@ export const BLOCK_LABEL: Record<LessonBlockType, I18nKey> = {
       <h1 class="text-2xl font-semibold text-fg">{{ i18n.loc(lesson().title) }}</h1>
     </div>
 
-    <div class="mt-4 flex gap-1 overflow-x-auto border-b border-line" role="tablist">
+    <div
+      class="mt-4 flex gap-1 overflow-x-auto overflow-y-visible border-b border-line"
+      role="tablist"
+    >
       @for (tab of tabs(); track tab.type) {
         <a
           [routerLink]="tab.route"

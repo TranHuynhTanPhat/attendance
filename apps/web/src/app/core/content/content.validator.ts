@@ -137,7 +137,22 @@ export function parseLesson(raw: unknown): Lesson {
       for (const line of block['lines'] as Rec[]) fillAudio(line, line['hanzi']);
     }
     if (block['type'] === 'writing') need(Array.isArray(block['chars']), 'writing thiếu chars');
-    if (block['type'] === 'exercises') need(Array.isArray(block['items']), 'exercises thiếu items');
+    if (block['type'] === 'exercises') {
+      need(Array.isArray(block['items']), 'exercises thiếu items');
+      // Câu nghe: bản ghi âm thật (`audio.fileUrl`) được ưu tiên, TTS là đường lùi.
+      for (const item of block['items'] as Rec[]) {
+        const audio = item['audio'];
+        if (
+          item['type'] === 'listen' &&
+          isRec(audio) &&
+          typeof audio['fileUrl'] === 'string' &&
+          audio['fileUrl'] &&
+          !audio['url']
+        ) {
+          audio['url'] = audio['fileUrl'];
+        }
+      }
+    }
   }
   return json as unknown as Lesson;
 }

@@ -86,8 +86,8 @@ export class LessonOverview {
     const media = this.lesson()?.media;
     const slides = media?.pptxUrl || null;
     const images = media?.images ?? [];
-    const tracks = media?.audioTracks ?? [];
-    return slides || images.length > 0 || tracks.length > 0 ? { slides, images, tracks } : null;
+    const audio = (media?.audio ?? []).filter((a) => !!a.url);
+    return slides || images.length > 0 || audio.length > 0 ? { slides, images, audio } : null;
   });
   protected readonly thumb = (url: string) => cloudinaryImage(url, 480);
   protected readonly full = (url: string) => cloudinaryImage(url, 1600);

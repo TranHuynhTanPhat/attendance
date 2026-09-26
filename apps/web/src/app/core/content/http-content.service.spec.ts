@@ -85,4 +85,28 @@ describe('HttpContentService', () => {
     expect(found.map((w) => w.id)).toEqual(['w-a', 'w-b']); // id không tồn tại bị bỏ qua
     expect(found[0].audio.url).toBe('https://res.cloudinary.com/x/a.mp3');
   });
+
+  it('cache có hạn: sau CACHE_TTL_MS mục lục được tải lại (bài admin vừa xoá/thêm hiện ra khi chuyển màn)', async () => {
+    vi.useFakeTimers();
+    try {
+      const first = firstValueFrom(service.levels());
+      http.expectOne(api('index')).flush({
+        levels: [
+          { band: 1, title: { vi: 'HSK 1' }, lessons: [{ id: 'hsk1-l02', title: { vi: 'Cũ' } }] },
+        ],
+      });
+      expect((await first)[0].lessons.map((l) => l.id)).toEqual(['hsk1-l02']);
+
+      vi.advanceTimersByTime(HttpContentService.CACHE_TTL_MS - 1);
+      await firstValueFrom(service.levels()); // còn trong hạn: không gọi lại
+      http.expectNone(api('index'));
+
+      vi.advanceTimersByTime(2);
+      const second = firstValueFrom(service.levels());
+      http.expectOne(api('index')).flush({ levels: [] });
+      expect(await second).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

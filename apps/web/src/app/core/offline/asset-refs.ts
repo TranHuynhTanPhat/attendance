@@ -133,7 +133,12 @@ export function apiLessonAssetRefs(lesson: Lesson, words: Word[]): AssetRef[] {
     if (url) refs.push({ url, optional: true });
   }
   for (const url of collectAudioUrls([lesson, words])) refs.push({ url });
-  // Bản ghi âm nguyên đoạn (bài khoá + khác): không nằm dưới khoá `audio` nên liệt kê riêng.
-  for (const track of lesson.media?.audioTracks ?? []) refs.push({ url: track.url });
+  // Bản ghi âm không nằm dưới khoá `audio` của phần tử: `media.audio[].url` và `passages[].audioUrl` — liệt kê riêng.
+  for (const item of lesson.media?.audio ?? []) if (item.url) refs.push({ url: item.url });
+  for (const block of lesson.blocks) {
+    if (block.type !== 'dialogue') continue;
+    for (const passage of block.passages ?? [])
+      if (passage.audioUrl) refs.push({ url: passage.audioUrl });
+  }
   return refs;
 }

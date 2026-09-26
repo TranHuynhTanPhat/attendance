@@ -86,6 +86,7 @@ export interface GrammarExample {
   hanzi: string;
   pinyin: string;
   meaning: Localized;
+  audioUrl?: string | null;
   audio: AudioRef;
 }
 
@@ -114,13 +115,30 @@ export interface DialogueLine {
   hanzi: string;
   pinyin: string;
   meaning: Localized;
+  /** URL bản ghi âm của MỘT lượt lời (thường null — giáo trình thu theo đoạn, xem `DialoguePassage`). */
+  audioUrl?: string | null;
   audio: AudioRef;
+}
+
+/** Đoạn hội thoại gốc thu âm nguyên đoạn: `lines[fromLine-1 … toLine-1]` (đếm từ 1, gồm cả lượt cuối). */
+export interface DialoguePassage {
+  id: string;
+  hanzi?: string;
+  title?: Localized;
+  fromLine: number;
+  toLine: number;
+  audioUrl?: string | null;
 }
 
 export type LessonBlock = { id: string } & (
   | { type: 'vocabulary'; wordIds: string[] }
   | { type: 'grammar'; points: GrammarPoint[] }
-  | { type: 'dialogue'; speakers: DialogueSpeaker[]; lines: DialogueLine[] }
+  | {
+      type: 'dialogue';
+      speakers: DialogueSpeaker[];
+      lines: DialogueLine[];
+      passages?: DialoguePassage[];
+    }
   | { type: 'writing'; chars: string[]; mode: WritingMode }
   | { type: 'exercises'; items: Exercise[] }
 );
@@ -133,19 +151,22 @@ export type WritingMode = 'trace' | 'copy' | 'identify' | 'free';
 
 export type LessonBlockType = LessonBlock['type'];
 
-/** Bản ghi âm nguyên đoạn của bài (không gắn với từng câu): `dialogue` = bài khoá, `other` = còn lại. */
-export interface AudioTrack {
-  group: 'dialogue' | 'other';
-  /** Thứ tự trong nhóm, từ 1. */
-  index: number;
-  url: string;
+/** Bản ghi âm gắn với bài nhưng không thuộc lượt thoại/câu ví dụ/câu nghe nào (ngữ âm, câu dùng trong lớp…). */
+export interface LessonAudio {
+  /** null cho tới khi bài được import kèm audio. */
+  url: string | null;
+  kind: 'pronunciation' | 'classroom' | 'other';
+  hanzi?: string;
+  /** Phiên âm của `hanzi` (tuỳ chọn, ngoài schema gốc) — hiện dưới chữ Hán nếu có. */
+  pinyin?: string;
+  title: Localized;
 }
 
 /** Tài liệu đính kèm bài (URL Cloudinary do import điền vào). */
 export interface LessonMedia {
   pptxUrl?: string | null;
   images?: { url: string; alt?: string }[];
-  audioTracks?: AudioTrack[];
+  audio?: LessonAudio[];
 }
 
 export interface Lesson {

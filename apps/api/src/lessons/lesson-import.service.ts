@@ -25,6 +25,7 @@ import {
   validateWordSchema,
   wordIdsOf,
 } from './lesson-validation';
+import { setTarget } from './audio-target';
 import {
   ImportResolution,
   isValidFolder,
@@ -44,7 +45,23 @@ interface Analysis {
   wordsToWrite: { word: WireWord; row: Word | null }[];
 }
 
-const json = (v: unknown) => JSON.stringify(v ?? null);
+/**
+ * JSON có thứ tự khoá ổn định: Postgres `jsonb` lưu lại khoá theo thứ tự riêng (ngắn trước, rồi theo bảng chữ cái)
+ * nên so `JSON.stringify` trực tiếp giữa dữ liệu vừa đọc từ DB và dữ liệu từ file luôn lệch → từ giống hệt bị
+ * báo "khác bản cũ" ở mỗi lần import lại.
+ */
+function canonical(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(canonical);
+  if (v && typeof v === 'object') {
+    return Object.fromEntries(
+      Object.entries(v as Record<string, unknown>)
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([k, val]) => [k, canonical(val)]),
+    );
+  }
+  return v ?? null;
+}
+const json = (v: unknown) => JSON.stringify(canonical(v));
 
 const sameWord = (row: Word, w: WireWord): boolean =>
   row.hanzi === w.hanzi &&
@@ -136,32 +153,29 @@ export class LessonImportService {
       }
     }
 
-    // media: file trong thư mục thắng giá trị tác giả điền sẵn; không có file mới thì giữ giá trị cũ.
+    // Điền URL vào lesson.json: audio theo `target` của audio-map (media.audio[N].url, passages[N].audioUrl…),
+    // pptx/ảnh theo file trong thư mục (thắng giá trị tác giả điền sẵn; không có file mới thì giữ giá trị cũ).
+    const finalLesson: WireLesson = structuredClone(lesson);
+    for (const a of resolution.audio) {
+      setTarget(finalLesson, a.target, uploaded[a.path].url);
+    }
     const authored = lesson.media;
     const previous = existing?.content.media;
-    const pptxUrl = resolution.pptxPath
-      ? uploaded[resolution.pptxPath].url
-      : (authored?.pptxUrl ?? previous?.pptxUrl ?? null);
-    const images = resolution.images.length
-      ? resolution.images.map((i) => ({ url: uploaded[i.path].url }))
-      : authored?.images?.length
-        ? authored.images
-        : (previous?.images ?? []);
-    const audioTracks = resolution.tracks.length
-      ? resolution.tracks.map((t) => ({
-          group: t.group,
-          index: t.index,
-          url: uploaded[t.path].url,
-        }))
-      : (authored?.audioTracks ?? previous?.audioTracks ?? []);
-    const finalLesson: WireLesson = {
-      ...lesson,
-      media: { pptxUrl, images, audioTracks },
+    finalLesson.media = {
+      ...(finalLesson.media ?? {}),
+      pptxUrl: resolution.pptxPath
+        ? uploaded[resolution.pptxPath].url
+        : (authored?.pptxUrl ?? previous?.pptxUrl ?? null),
+      images: resolution.images.length
+        ? resolution.images.map((i) => ({ url: uploaded[i.path].url }))
+        : authored?.images?.length
+          ? authored.images
+          : (previous?.images ?? []),
     };
     const schemaIssues = validateLessonSchema(finalLesson);
     if (schemaIssues.length) {
       throw new BadRequestException({
-        message: 'lesson.json sau khi điền media không hợp lệ',
+        message: 'lesson.json sau khi điền URL không hợp lệ',
         issues: schemaIssues,
       });
     }
@@ -222,11 +236,12 @@ export class LessonImportService {
       await manager.delete(LessonAsset, { lessonId: finalLesson.id });
       const rows = resolution.uploads.map((item): Partial<LessonAsset> => {
         const asset = uploaded[item.path];
-        const track = resolution.tracks.find((t) => t.path === item.path);
+        // Audio: `ref` = vị trí ghi trong lesson.json (một file có thể ghi vào nhiều vị trí — lấy vị trí đầu).
+        const assignment = resolution.audio.find((a) => a.path === item.path);
         return {
           lessonId: finalLesson.id,
           kind: kindToEntity[item.kind],
-          ref: track ? `${track.group}-${track.index}` : null,
+          ref: assignment?.target ?? null,
           url: asset.url,
           publicId: asset.publicId,
           resourceType: asset.resourceType,
@@ -360,7 +375,7 @@ export class LessonImportService {
       (f) => f && typeof f.path === 'string' && typeof f.size === 'number',
     );
     const resolution = resolveImport({
-      lessonId: lesson.id,
+      lesson,
       audioMap: bundle.audioMap,
       audioMapDir: bundle.audioMapDir,
       lessonDir: bundle.lessonDir,

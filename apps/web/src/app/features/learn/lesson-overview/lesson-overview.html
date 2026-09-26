@@ -120,8 +120,9 @@
             </span>
           </a>
         }
-        <app-track-list [tracks]="m.tracks" group="dialogue" [title]="i18n.t('lesson.audio.dialogueTitle')" />
-        <app-track-list [tracks]="m.tracks" group="other" [title]="i18n.t('lesson.audio.otherTitle')" />
+        <app-track-list [audio]="m.audio" kind="pronunciation" [title]="i18n.t('lesson.audio.pronunciation')" />
+        <app-track-list [audio]="m.audio" kind="classroom" [title]="i18n.t('lesson.audio.classroom')" />
+        <app-track-list [audio]="m.audio" kind="other" [title]="i18n.t('lesson.audio.other')" />
         @if (m.images.length > 0) {
           <div>
             <h3 class="mb-2 text-sm font-medium text-fg-muted">{{ i18n.t('lesson.media.images') }}</h3>

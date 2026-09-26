@@ -51,7 +51,8 @@ export interface SentenceOrderExercise extends ExerciseBase {
 /** Nghe-chọn: nút phát to ở giữa, chọn đáp án. */
 export interface ListeningChoiceExercise extends ExerciseBase {
   type: 'listen';
-  audio: AudioRef;
+  /** `fileUrl` (schema) được `parseLesson` chuyển thành `audio.url`; `tts` luôn là đường lùi. */
+  audio: AudioRef & { fileUrl?: string | null };
   options: ExerciseOption[];
   answerId: string;
 }

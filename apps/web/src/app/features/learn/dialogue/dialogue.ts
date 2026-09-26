@@ -1,5 +1,5 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { TrackList } from '../../../shared/ui/learning/track-list';
+import { AudioButton } from '../../../shared/ui/learning/audio-button';
 import { LucideMic, LucidePause, LucidePlay } from '@lucide/angular';
 import { AudioService } from '../../../core/audio/audio.service';
 import {
@@ -7,6 +7,8 @@ import {
   DialogueToggles,
   LearnerSettingsStore,
 } from '../../../core/settings/learner-settings.store';
+import { LineGroup, groupDialogueLines } from '../../../core/learning/dialogue-groups';
+import { DialoguePassage } from '../../../core/models/learning/content.model';
 import { Button } from '../../../shared/ui/button/button';
 import { HanziText } from '../../../shared/ui/learning/hanzi-text';
 import { TonePinyin } from '../../../shared/ui/learning/tone-pinyin';
@@ -30,7 +32,7 @@ type Stage = 'listen' | 'roleplay';
   selector: 'app-dialogue',
   imports: [
     LessonHeader,
-    TrackList,
+    AudioButton,
     BlockFooter,
     StateBlock,
     HanziText,
@@ -57,6 +59,11 @@ export class Dialogue extends LessonScreen<'dialogue'> {
   protected readonly speakers = computed(
     () => new Map((this.block()?.speakers ?? []).map((s) => [s.id, s])),
   );
+  /** Mỗi đoạn hội thoại gốc một khối, audio của đoạn nằm ngay đầu khối (xem `groupDialogueLines`). */
+  protected readonly groups = computed<LineGroup[]>(() => {
+    const block = this.block();
+    return block ? groupDialogueLines(block.lines, block.passages) : [];
+  });
   protected readonly canRolePlay = computed(() => (this.block()?.speakers.length ?? 0) >= 2);
 
   protected readonly speed = this.learner.dialogueSpeed;
@@ -92,6 +99,16 @@ export class Dialogue extends LessonScreen<'dialogue'> {
     this.stopAll();
     this.activeLine.set(index);
     void this.audio.play(this.lineKey(index), line.audio, { speed: this.speed() });
+  }
+
+  /** Bấm phát bản ghi của một đoạn: dừng "phát tất cả" các lượt lời (TTS) đang chạy để hai nguồn không chồng tiếng. */
+  protected onPassageAudioStart(): void {
+    this.stopAll();
+    this.activeLine.set(-1);
+  }
+
+  protected passageLabel(passage: DialoguePassage): string {
+    return passage.title ? this.i18n.loc(passage.title) : passage.id;
   }
 
   protected toggleAll(): void {

@@ -103,6 +103,33 @@ export const lessonSchema = {
             },
           },
         },
+        audio: {
+          type: 'array',
+          description:
+            'Các bản ghi âm thật đi kèm bài học nhưng KHÔNG gắn với một lượt thoại / câu ví dụ / câu nghe cụ thể — ví dụ mục ngữ âm (拼音), bài luyện nghe-nhắc lại, câu dùng trong lớp. Thêm mới dạng optional nên consumer cũ không bị ảnh hưởng.',
+          items: {
+            type: 'object',
+            required: ['url', 'kind', 'title'],
+            properties: {
+              url: {
+                type: ['string', 'null'],
+                description:
+                  'URL Cloudinary — null cho tới khi người dùng tự upload.',
+              },
+              kind: {
+                type: 'string',
+                enum: ['pronunciation', 'classroom', 'other'],
+              },
+              hanzi: {
+                type: 'string',
+                description: 'Tiêu đề mục trong sách gốc, tuỳ chọn.',
+              },
+              title: {
+                $ref: '#/definitions/localized',
+              },
+            },
+          },
+        },
       },
     },
   },
@@ -222,6 +249,11 @@ export const lessonSchema = {
                     meaning: {
                       $ref: '#/definitions/localized',
                     },
+                    audioUrl: {
+                      type: ['string', 'null'],
+                      description:
+                        'URL bản ghi âm thật cho câu ví dụ này, nếu có từ tài liệu người dùng cung cấp — null nếu chỉ có TTS.',
+                    },
                   },
                 },
               },
@@ -283,6 +315,50 @@ export const lessonSchema = {
               },
               meaning: {
                 $ref: '#/definitions/localized',
+              },
+              audioUrl: {
+                type: ['string', 'null'],
+                description:
+                  'URL bản ghi âm thật cho lượt thoại này, nếu có từ tài liệu người dùng cung cấp — null nếu chỉ có TTS.',
+              },
+            },
+          },
+        },
+        passages: {
+          type: 'array',
+          description:
+            'Các đoạn hội thoại gốc của tài liệu. Tài liệu in thường thu âm theo TỪNG ĐOẠN (mỗi bản ghi gồm nhiều lượt lời liên tiếp) chứ không theo từng lượt lời, nên audio cấp đoạn nằm ở đây còn lines[].audioUrl giữ null. Optional, không phá vỡ consumer cũ.',
+          items: {
+            type: 'object',
+            required: ['id', 'fromLine', 'toLine'],
+            properties: {
+              id: {
+                type: 'string',
+                pattern: '^l\\d+-dialogue-p\\d+$',
+              },
+              hanzi: {
+                type: 'string',
+                description: 'Tiêu đề cảnh trong sách gốc, tuỳ chọn.',
+              },
+              title: {
+                $ref: '#/definitions/localized',
+              },
+              fromLine: {
+                type: 'integer',
+                minimum: 1,
+                description:
+                  'Số thứ tự lượt lời ĐẦU của đoạn, đếm từ 1 trong mảng lines (lines[fromLine-1]).',
+              },
+              toLine: {
+                type: 'integer',
+                minimum: 1,
+                description:
+                  'Số thứ tự lượt lời CUỐI của đoạn, đếm từ 1 và tính cả lượt này (lines[toLine-1]).',
+              },
+              audioUrl: {
+                type: ['string', 'null'],
+                description:
+                  'URL bản ghi âm thật của cả đoạn — null cho tới khi người dùng tự upload.',
               },
             },
           },
@@ -542,6 +618,11 @@ export const lessonSchema = {
                   const: 'zh-CN',
                 },
               },
+            },
+            fileUrl: {
+              type: ['string', 'null'],
+              description:
+                'URL bản ghi âm thật cho câu nghe này, nếu có từ tài liệu người dùng cung cấp — website ưu tiên phát fileUrl khi có, fallback về tts.text khi null. tts vẫn luôn bắt buộc dù đã có fileUrl, để giữ đường lùi TTS/khả năng truy cập.',
             },
           },
         },

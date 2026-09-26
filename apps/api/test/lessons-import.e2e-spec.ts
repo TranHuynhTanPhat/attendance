@@ -23,6 +23,7 @@ describeDb('import bài HSK (e2e, Cloudinary giả)', () => {
   let ds: DataSource;
   let admin: string;
   let student: string;
+  let studentId: string;
   const destroyed: string[] = [];
 
   beforeAll(async () => {
@@ -69,6 +70,7 @@ describeDb('import bài HSK (e2e, Cloudinary giả)', () => {
     const s = await mk(`student-${Date.now()}@e2e.test`, UserRole.STUDENT);
     admin = jwt.sign({ sub: a.id, email: a.email, role: a.role });
     student = jwt.sign({ sub: s.id, email: s.email, role: s.role });
+    studentId = s.id;
   });
 
   afterAll(async () => {
@@ -80,17 +82,29 @@ describeDb('import bài HSK (e2e, Cloudinary giả)', () => {
   const files = [
     { path: `${dir}/lesson.json`, size: 100 },
     { path: `${dir}/slides.pptx`, size: 4000 },
-    { path: `${dir}/audio/01-1.mp3`, size: 900 },
-    { path: `${dir}/audio/01-4.mp3`, size: 900 },
+    { path: `${dir}/audio/hsk1-l01-dialogue-p1.mp3`, size: 900 },
+    { path: `${dir}/audio/hsk1-l01-pinyin-t4.mp3`, size: 900 },
     { path: `${dir}/audio/spare.mp3`, size: 900 },
   ];
-  const audioMap = {
-    [lesson.id]: {
-      cloudinaryFolder: `hsk-lessons/${lesson.id}/audio/`,
-      dialogueTracks: ['01-1.mp3'],
-      otherTracks: ['01-4.mp3'],
+  const audioMap = [
+    {
+      lesson: lesson.id,
+      file: 'hsk1-l01-dialogue-p1.mp3',
+      source: '01-1.mp3',
+      kind: 'dialogue',
+      lines: '1-2',
+      target: 'blocks[dialogue].passages[0].audioUrl',
+      cloudinary: 'hsk-lessons/hsk1-l01/audio/hsk1-l01-dialogue-p1.mp3',
     },
-  };
+    {
+      lesson: lesson.id,
+      file: 'hsk1-l01-pinyin-t4.mp3',
+      source: '01-4.mp3',
+      kind: 'pinyin',
+      target: 'media.audio[0].url',
+      cloudinary: 'hsk-lessons/hsk1-l01/audio/hsk1-l01-pinyin-t4.mp3',
+    },
+  ];
   const bundle = () => ({
     lesson,
     words: exampleWords(),
@@ -144,8 +158,8 @@ describeDb('import bài HSK (e2e, Cloudinary giả)', () => {
         .map((u: { folder: string; name: string }) => `${u.folder}/${u.name}`)
         .sort(),
     ).toEqual([
-      `hsk-lessons/${lesson.id}/audio/01-1`,
-      `hsk-lessons/${lesson.id}/audio/01-4`,
+      `hsk-lessons/${lesson.id}/audio/hsk1-l01-dialogue-p1`,
+      `hsk-lessons/${lesson.id}/audio/hsk1-l01-pinyin-t4`,
       `hsk-lessons/${lesson.id}/slides.pptx`,
     ]);
     expect(body.unusedFiles).toEqual([`${dir}/audio/spare.mp3`]);
@@ -157,7 +171,7 @@ describeDb('import bài HSK (e2e, Cloudinary giả)', () => {
     const bad = {
       ...bundle(),
       words: [],
-      files: files.filter((f) => !f.path.endsWith('01-1.mp3')),
+      files: files.filter((f) => !f.path.endsWith('dialogue-p1.mp3')),
     };
     const { body } = await post('import/plan').send(bad).expect(201);
     expect(body.ok).toBe(false);
@@ -192,8 +206,11 @@ describeDb('import bài HSK (e2e, Cloudinary giả)', () => {
       .send({ ...bundle(), uploaded })
       .expect(400);
     const wrongTarget = await uploadAll();
-    (wrongTarget[`${dir}/audio/01-1.mp3`] as { publicId: string }).publicId =
-      'hsk-lessons/other/01-1';
+    (
+      wrongTarget[`${dir}/audio/hsk1-l01-dialogue-p1.mp3`] as {
+        publicId: string;
+      }
+    ).publicId = 'hsk-lessons/other/x';
     await post('import/commit')
       .send({ ...bundle(), uploaded: wrongTarget })
       .expect(400);
@@ -210,14 +227,16 @@ describeDb('import bài HSK (e2e, Cloudinary giả)', () => {
     expect(body.lesson.media.pptxUrl).toMatch(
       /hsk-lessons\/hsk1-l01\/slides\.pptx$/,
     );
-    expect(body.lesson.media.audioTracks).toEqual([
-      {
-        group: 'dialogue',
-        index: 1,
-        url: expect.stringContaining('/audio/01-1'),
-      },
-      { group: 'other', index: 1, url: expect.stringContaining('/audio/01-4') },
-    ]);
+    // URL ghi đúng chỗ theo `target` của audio-map, phần còn lại của lesson.json giữ nguyên
+    const dialogue = body.lesson.blocks.find(
+      (b: { type: string }) => b.type === 'dialogue',
+    );
+    expect(dialogue.passages[0].audioUrl).toMatch(
+      /hsk-lessons\/hsk1-l01\/audio\/hsk1-l01-dialogue-p1$/,
+    );
+    expect(dialogue.passages[1].audioUrl).toBeNull();
+    expect(body.lesson.media.audio[0].url).toMatch(/hsk1-l01-pinyin-t4$/);
+    expect(body.lesson.media.audio[0].kind).toBe('pronunciation');
     const [row] = await ds.query(
       'SELECT content, status FROM lessons WHERE id = $1',
       [lesson.id],
@@ -244,19 +263,46 @@ describeDb('import bài HSK (e2e, Cloudinary giả)', () => {
       .get(`/api/v1/content/lessons/${lesson.id}?preview=true`)
       .set(auth(admin))
       .expect(200);
-    expect(body.media.audioTracks).toHaveLength(2);
+    expect(body.media.audio[0].url).toMatch(/hsk1-l01-pinyin-t4$/);
     expect(
       (await http().get('/api/v1/content/index').set(auth(student)).expect(200))
         .body.levels,
     ).toEqual([]);
   });
 
-  it('đăng bài → hiện ở mục lục; từ tra được (kèm bộ thủ nếu có)', async () => {
+  it('đăng bài → học sinh CHƯA thấy cho tới khi admin mở bài cho lớp của học sinh; từ tra được', async () => {
     await http()
       .patch(`/api/v1/content/admin/lessons/${lesson.id}/status`)
       .set(auth(admin))
       .send({ status: 'published' })
       .expect(200);
+    const hidden = await http()
+      .get('/api/v1/content/index')
+      .set(auth(student))
+      .expect(200);
+    expect(hidden.body.levels).toEqual([]);
+    await http()
+      .get(`/api/v1/content/lessons/${lesson.id}`)
+      .set(auth(student))
+      .expect(404);
+
+    // Tạo lớp, thêm học sinh, mở bài cho lớp (đúng luồng của admin)
+    const cls = await http()
+      .post('/api/v1/classes')
+      .set(auth(admin))
+      .send({ name: `Lớp e2e ${Date.now()}` })
+      .expect(201);
+    await http()
+      .post(`/api/v1/classes/${cls.body.id}/students`)
+      .set(auth(admin))
+      .send({ userIds: [studentId] })
+      .expect(201);
+    await http()
+      .post(`/api/v1/content/admin/lessons/${lesson.id}/open`)
+      .set(auth(admin))
+      .send({ classId: cls.body.id })
+      .expect(201);
+
     const { body } = await http()
       .get('/api/v1/content/index')
       .set(auth(student))
@@ -303,6 +349,11 @@ describeDb('import bài HSK (e2e, Cloudinary giả)', () => {
   });
 
   it('import lại: idempotent với gói cũ, không tạo từ/asset trùng', async () => {
+    // Từ vừa ghi (jsonb đổi thứ tự khoá) phải được nhận là GIỐNG HỆT, không báo "khác bản cũ"
+    const replan = await post('import/plan').send(bundle()).expect(201);
+    expect(replan.body.changedWords).toEqual([]);
+    expect(replan.body.newWords).toEqual([]);
+    expect(replan.body.existingWords.length).toBeGreaterThan(0);
     await post('import/commit')
       .send({ ...bundle(), uploaded: await uploadAll() })
       .expect(201)

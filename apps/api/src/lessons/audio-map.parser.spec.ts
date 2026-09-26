@@ -1,41 +1,52 @@
 import { AudioMapFormatError, parseAudioMap } from './audio-map.parser';
 
-describe('parseAudioMap (định dạng thật của audio-map.json)', () => {
-  it('đọc cloudinaryFolder, dialogueTracks, otherTracks theo từng bài', () => {
-    const r = parseAudioMap({
-      'hsk1-l01': {
-        cloudinaryFolder: 'hsk-lessons/hsk1-l01/audio/',
-        dialogueTracks: ['01-1.mp3', '01-2.mp3'],
-        otherTracks: ['01-4.mp3'],
-      },
-      'hsk1-l02': { dialogueTracks: ['02-1.mp3'] },
-    });
-    expect(r.lessons['hsk1-l01']).toEqual({
-      folder: 'hsk-lessons/hsk1-l01/audio/',
-      dialogue: ['01-1.mp3', '01-2.mp3'],
-      other: ['01-4.mp3'],
-    });
-    expect(r.lessons['hsk1-l02']).toEqual({
-      folder: null,
-      dialogue: ['02-1.mp3'],
-      other: [],
-    });
+const entry = (over: object = {}) => ({
+  lesson: 'hsk1-l01',
+  file: 'hsk1-l01-dialogue-p1.mp3',
+  source: '01-1.mp3',
+  kind: 'dialogue',
+  title: 'Đoạn hội thoại 1',
+  lines: '1-2',
+  target: 'blocks[dialogue].passages[0].audioUrl',
+  cloudinary: 'hsk-lessons/hsk1-l01/audio/hsk1-l01-dialogue-p1.mp3',
+  ...over,
+});
+
+describe('parseAudioMap (định dạng thật: mảng các mục)', () => {
+  it('đọc mọi trường của mục', () => {
+    const r = parseAudioMap([entry()]);
+    expect(r.entries).toEqual([entry()]);
     expect(r.skipped).toBe(0);
   });
 
-  it('bỏ qua khoá không phải id bài; đếm mục hỏng', () => {
-    const r = parseAudioMap({
-      schemaVersion: 1,
-      'hsk1-l01': { dialogueTracks: ['a.mp3'] },
-      'hsk1-l02': { dialogueTracks: 'a.mp3' },
-      'hsk1-l03': 5,
-    });
-    expect(Object.keys(r.lessons)).toEqual(['hsk1-l01']);
-    expect(r.skipped).toBe(2);
+  it('nhận cả { entries: [...] }; trường tham khảo là tuỳ chọn', () => {
+    const minimal = {
+      lesson: 'hsk1-l02',
+      file: 'a.mp3',
+      target: 'media.audio[0].url',
+      cloudinary: 'hsk-lessons/hsk1-l02/audio/a.mp3',
+    };
+    expect(parseAudioMap({ entries: [minimal] }).entries).toEqual([minimal]);
   });
 
-  it('báo lỗi khi không nhận ra gì', () => {
-    expect(() => parseAudioMap({ foo: 1 })).toThrow(AudioMapFormatError);
+  it('bỏ qua và đếm mục thiếu trường bắt buộc hoặc sai id bài', () => {
+    const r = parseAudioMap([
+      entry(),
+      entry({ target: '' }),
+      entry({ lesson: 'l01' }),
+      entry({ file: undefined }),
+      'x',
+      null,
+    ]);
+    expect(r.entries).toHaveLength(1);
+    expect(r.skipped).toBe(5);
+  });
+
+  it('báo lỗi khi không phải mảng hoặc không có mục hợp lệ nào', () => {
+    expect(() => parseAudioMap({ 'hsk1-l01': {} })).toThrow(
+      AudioMapFormatError,
+    );
     expect(() => parseAudioMap([])).toThrow(AudioMapFormatError);
+    expect(() => parseAudioMap([{ foo: 1 }])).toThrow(AudioMapFormatError);
   });
 });
