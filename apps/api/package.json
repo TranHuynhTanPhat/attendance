@@ -7,6 +7,12 @@
   "license": "UNLICENSED",
   "scripts": {
     "build": "nest build",
+    "prebuild": "bun run --cwd ../../packages/shared-types build",
+    "predev": "bun run --cwd ../../packages/shared-types build",
+    "prestart": "bun run --cwd ../../packages/shared-types build",
+    "prestart:dev": "bun run --cwd ../../packages/shared-types build",
+    "pretypecheck": "bun run --cwd ../../packages/shared-types build",
+    "pretest": "bun run --cwd ../../packages/shared-types build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "clean": "rm -rf dist",
     "dev": "nest start --watch",
