@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { LucideRotateCcw } from '@lucide/angular';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { derange } from '../../core/learning/derangement';
 import { Answer, GradeResult, MatchingExercise } from '../../core/models/learning/exercise.model';
 import { MixedText } from '../../shared/ui/learning/mixed-text';
 
@@ -18,16 +19,6 @@ const ITEM_CLASS: Record<ItemState, string> = {
   correct: 'border-ok bg-ok-soft',
   wrong: 'border-danger bg-danger-soft',
 };
-
-/** Fisher–Yates; cột phải luôn xáo lại mỗi lần vào câu (dữ liệu không lưu sẵn thứ tự xáo). */
-function shuffled<T>(items: T[]): T[] {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
 
 /**
  * Nối cặp: chạm một mục ở cột trái rồi chạm ý ở cột phải để nối; chạm mục đã nối để gỡ. Chỉ có câu trả lời khi
@@ -110,7 +101,8 @@ export class MatchingExerciseView implements OnInit {
 
   ngOnInit(): void {
     const pairs = this.exercise().pairs;
-    this.options.set(shuffled(pairs.map((p, id) => ({ id, text: p.right }))));
+    // Cột phải xáo mỗi lần vào câu và KHÔNG BAO GIỜ có mục nằm ngang hàng với cặp đúng của nó (derangement).
+    this.options.set(derange(pairs.map((p, id) => ({ id, text: p.right }))));
     this.matched.set(pairs.map(() => null));
     const saved = this.initial();
     if (saved?.k === 'pairs') {
