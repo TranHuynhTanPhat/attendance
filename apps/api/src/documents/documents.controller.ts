@@ -11,12 +11,18 @@ import {
   UseGuards,
   ClassSerializerInterceptor,
   UseInterceptors,
+  UploadedFile,
+  ParseFilePipe,
+  MaxFileSizeValidator,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiTags,
   ApiOperation,
   ApiResponse,
   ApiBearerAuth,
+  ApiConsumes,
+  ApiBody,
 } from '@nestjs/swagger';
 import { DocumentsService } from './documents.service';
 import { CreateDocumentDto } from './dto/create-document.dto';
@@ -26,6 +32,8 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { User, UserRole } from '../users/user.entity';
+import { DocumentType } from './document.entity';
+import { UploadDocumentDto } from './dto/upload-document.dto';
 import { DocumentsQueryDto } from './dto/documents-query.dto';
 
 @ApiTags('Documents')
@@ -57,6 +65,41 @@ export class DocumentsController {
   @ApiResponse({ status: 201, description: 'Thêm tài liệu thành công' })
   create(@Body() dto: CreateDocumentDto, @CurrentUser() user: User) {
     return this.documentsService.create(dto, user);
+  }
+
+  @Post('upload')
+  @Roles(UserRole.ADMIN)
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file', 'title'],
+      properties: {
+        file: { type: 'string', format: 'binary' },
+        title: { type: 'string' },
+        description: { type: 'string' },
+        type: { type: 'string', enum: Object.values(DocumentType) },
+        topic: { type: 'string' },
+      },
+    },
+  })
+  @ApiOperation({
+    summary:
+      '[Admin] Tải file lên Cloudinary (file trùng nội dung dùng lại asset cũ)',
+  })
+  @ApiResponse({ status: 201, description: 'Tải lên thành công' })
+  upload(
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [new MaxFileSizeValidator({ maxSize: 25 * 1024 * 1024 })],
+      }),
+    )
+    file: Express.Multer.File,
+    @Body() dto: UploadDocumentDto,
+    @CurrentUser() user: User,
+  ) {
+    return this.documentsService.upload(file, dto, user);
   }
 
   @Put(':id')

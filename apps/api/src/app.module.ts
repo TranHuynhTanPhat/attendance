@@ -13,6 +13,8 @@ import { ClassesModule } from './classes/classes.module';
 import { ExamsModule } from './exams/exams.module';
 import { LearningModule } from './learning/learning.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { buildPostgresOptions } from './config/postgres-options';
+import { DatabaseModule } from './database/database.module';
 
 @Module({
   imports: [
@@ -27,23 +29,17 @@ import { ScheduleModule } from '@nestjs/schedule';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        host: config.get<string>('DB_HOST', 'localhost'),
-        port: config.get<number>('DB_PORT'),
-        username: config.get<string>('DB_USERNAME', 'postgres'),
-        password: config.get<string>('DB_PASSWORD', 'postgres'),
-        database: config.get<string>('DB_DATABASE', 'attendance_db'),
+        ...buildPostgresOptions((key) => config.get<string>(key)),
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
         migrations: [__dirname + '/migrations/*{.ts,.js}'],
         migrationsRun: true,
         logging: config.get<string>('NODE_ENV') === 'development',
         autoLoadEntities: true,
-        ssl:
-          config.get('NODE_ENV') === 'production'
-            ? { rejectUnauthorized: false }
-            : false,
       }),
     }),
+
+    // SQL thô qua driver HTTP của Neon (cần DATABASE_URL)
+    DatabaseModule,
 
     ScheduleModule.forRoot(),
 

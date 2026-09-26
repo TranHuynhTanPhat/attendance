@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { DataSource } from 'typeorm';
+import { buildPostgresOptions } from './config/postgres-options';
 
 /**
  * DataSource dùng riêng cho TypeORM CLI (migration:generate/run/revert).
@@ -11,16 +12,7 @@ import { DataSource } from 'typeorm';
  * Vì vậy: luôn `bun run build` trước khi chạy bất kỳ lệnh `migration:*` nào.
  */
 export default new DataSource({
-  type: 'postgres',
-  host: process.env.DB_HOST ?? 'localhost',
-  port: process.env.DB_PORT ? Number(process.env.DB_PORT) : 5432,
-  username: process.env.DB_USERNAME ?? 'postgres',
-  password: process.env.DB_PASSWORD ?? 'postgres',
-  database: process.env.DB_DATABASE ?? 'attendance_db',
+  ...buildPostgresOptions((key) => process.env[key]),
   entities: [__dirname + '/../dist/**/*.entity.js'],
   migrations: [__dirname + '/../dist/migrations/*.js'],
-  ssl:
-    process.env.NODE_ENV === 'production'
-      ? { rejectUnauthorized: false }
-      : false,
 });

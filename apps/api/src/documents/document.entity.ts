@@ -6,8 +6,10 @@ import {
   UpdateDateColumn,
   ManyToOne,
   JoinColumn,
+  Index,
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
+import { Exclude } from 'class-transformer';
 import { User } from '../users/user.entity';
 
 export enum DocumentType {
@@ -46,6 +48,25 @@ export class Document {
   @ApiProperty({ example: 'JavaScript', nullable: true })
   @Column({ nullable: true })
   topic: string;
+
+  /** SHA-256 nội dung file (chỉ có với tài liệu tải lên) — dùng chống trùng. */
+  @Exclude()
+  @Index()
+  @Column({ name: 'file_hash', type: 'varchar', length: 64, nullable: true })
+  fileHash: string | null;
+
+  @Exclude()
+  @Column({ name: 'public_id', type: 'varchar', nullable: true })
+  publicId: string | null;
+
+  @Exclude()
+  @Column({
+    name: 'resource_type',
+    type: 'varchar',
+    length: 10,
+    nullable: true,
+  })
+  resourceType: 'image' | 'video' | 'raw' | null;
 
   @ApiProperty({ type: () => User })
   @ManyToOne(() => User, { eager: true, onDelete: 'SET NULL', nullable: true })
