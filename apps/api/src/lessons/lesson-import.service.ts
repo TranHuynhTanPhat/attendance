@@ -94,8 +94,8 @@ export class LessonImportService {
   }
 
   /**
-   * Pha 2: tải MỘT file lên Cloudinary vào đúng thư mục/tên mà bước `plan` đã chỉ định (theo `cloudinaryFolder` của
-   * audio-map). `overwrite: true` nên tải lại file đã sửa thì thay nội dung; gọi lại cùng file là an toàn.
+   * Pha 2: tải MỘT file lên Cloudinary vào đúng thư mục/tên mà bước `plan` đã chỉ định. `overwrite: true` nên tải
+   * lại file đã sửa thì thay nội dung; gọi lại cùng file là an toàn.
    */
   async uploadFile(
     file: Express.Multer.File,
@@ -142,7 +142,8 @@ export class LessonImportService {
       const asset = uploaded[item.path];
       if (!asset)
         throw new BadRequestException(`Chưa tải lên file "${item.path}"`);
-      // Đích do SERVER tính từ audio-map: asset phải nằm đúng đó và thuộc cloud của mình (client không tự chọn URL).
+      // Đích do SERVER tính từ tên file (xem `import-resolver.ts`): asset phải nằm đúng đó và thuộc cloud của mình
+      // (client không tự chọn URL).
       if (
         asset.publicId !== `${item.folder}/${item.name}` ||
         !this.cloudinary.isOwnAsset(asset.url, asset.publicId)
@@ -153,8 +154,9 @@ export class LessonImportService {
       }
     }
 
-    // Điền URL vào lesson.json: audio theo `target` của audio-map (media.audio[N].url, passages[N].audioUrl…),
-    // pptx/ảnh theo file trong thư mục (thắng giá trị tác giả điền sẵn; không có file mới thì giữ giá trị cũ).
+    // Điền URL vào lesson.json: audio theo tên file (media.audio[N].url, passages[N].audioUrl…, xem
+    // `audio-filename.ts`), pptx/ảnh theo file trong thư mục (thắng giá trị tác giả điền sẵn; không có file mới thì
+    // giữ giá trị cũ).
     const finalLesson: WireLesson = structuredClone(lesson);
     for (const a of resolution.audio) {
       setTarget(finalLesson, a.target, uploaded[a.path].url);
@@ -370,14 +372,12 @@ export class LessonImportService {
       });
     }
 
-    // File + audio-map
+    // File trong thư mục (audio ghép theo tên file, xem `audio-filename.ts`)
     const files = (Array.isArray(bundle.files) ? bundle.files : []).filter(
       (f) => f && typeof f.path === 'string' && typeof f.size === 'number',
     );
     const resolution = resolveImport({
       lesson,
-      audioMap: bundle.audioMap,
-      audioMapDir: bundle.audioMapDir,
       lessonDir: bundle.lessonDir,
       files,
     });

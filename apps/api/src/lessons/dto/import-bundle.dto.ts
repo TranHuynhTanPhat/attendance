@@ -24,15 +24,6 @@ export class ImportPlanDto {
   @ArrayMaxSize(2000)
   words?: unknown[];
 
-  @ApiPropertyOptional({ description: 'Nội dung nguyên văn audio-map.json' })
-  @IsOptional()
-  audioMap?: unknown;
-
-  @ApiPropertyOptional({ description: 'Thư mục chứa audio-map ("" = gốc)' })
-  @IsOptional()
-  @IsString()
-  audioMapDir?: string;
-
   @ApiProperty({ example: 'hsk1-l01' })
   @IsString()
   lessonDir: string;

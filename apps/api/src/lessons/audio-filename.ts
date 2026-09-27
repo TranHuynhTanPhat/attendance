@@ -1,0 +1,100 @@
+import type { Lesson } from '@attendx/shared-types';
+
+/**
+ * Quy ước đặt tên file âm thanh của bản soạn mới (2026-09-27, thay `audio-map.json` — xem `docs/hsk3-l01`):
+ * KHÔNG còn file cấu hình riêng, mọi vị trí ghi URL được suy ra thẳng từ TÊN FILE.
+ *
+ * Bài có một danh sách "khe" audio theo đúng một thứ tự cố định:
+ *   1. mỗi đoạn hội thoại (`dialogueBlock.passages[]`, theo thứ tự khai báo) — đặt tên `…-p<N>.mp3`, N đếm từ 1
+ *      trong PHẠM VI đoạn hội thoại (khớp đúng số đã có sẵn trong `id` của đoạn, `l01-dialogue-p<N>`).
+ *   2. rồi tới từng bản ghi cấp bài (`media.audio[]`, theo thứ tự khai báo) — đặt tên `…-t<N>.mp3`, N đếm TOÀN CỤC
+ *      và TIẾP NỐI ngay sau các đoạn hội thoại (đoạn hội thoại cuối là p<P> thì bản ghi đầu tiên ở đây là t<P+1>).
+ *
+ * Ví dụ (`docs/hsk3-l01`, 4 đoạn hội thoại + 1 bản ghi ngữ âm):
+ *   hsk3-l01-dialogue-p1.mp3 … p4.mp3   → passages[0..3].audioUrl
+ *   hsk3-l01-reading-t5.mp3             → media.audio[0].url  (t5 = khe thứ 5, ngay sau 4 đoạn hội thoại)
+ * Phần đặt tên giữa lessonId và `-p<N>`/`-t<N>` (`dialogue`, `reading`, `pinyin`…) chỉ để người đọc dễ hiểu, KHÔNG
+ * được dùng để suy luận — chỉ số N và chữ cái p/t mới quyết định khe nào.
+ */
+
+export interface AudioSlot {
+  /** Đường dẫn kiểu `audio-target.ts` (`blocks[dialogue].passages[0].audioUrl` hoặc `media.audio[0].url`). */
+  target: string;
+  kind: 'passage' | 'media';
+}
+
+/**
+ * Danh sách khe audio của bài, đúng thứ tự quy ước: mọi đoạn hội thoại trước (nếu bài có khối `dialogue` với
+ * `passages`), rồi tới `media.audio[]`. Bài không có đoạn hội thoại/`media.audio` thì phần tương ứng rỗng.
+ */
+export function audioSlots(lesson: Lesson): AudioSlot[] {
+  const dialogue = lesson.blocks.find(
+    (b): b is Extract<Lesson['blocks'][number], { type: 'dialogue' }> =>
+      b.type === 'dialogue',
+  );
+  const passages = dialogue?.passages ?? [];
+  const media = lesson.media?.audio ?? [];
+  return [
+    ...passages.map((_, i) => ({
+      target: `blocks[dialogue].passages[${i}].audioUrl`,
+      kind: 'passage' as const,
+    })),
+    ...media.map((_, i) => ({
+      target: `media.audio[${i}].url`,
+      kind: 'media' as const,
+    })),
+  ];
+}
+
+const FILE_RE = /-([pt])(\d+)\.(mp3|m4a|wav|ogg|aac)$/i;
+
+export type AudioFilenameMatch =
+  | { matched: true; target: string }
+  /** Có đuôi `-p<N>`/`-t<N>.mp3` nhưng N/chữ cái không khớp khe nào — luôn LỖI (không đoán bừa). */
+  | { matched: false; issue: string }
+  /** Không theo quy ước đặt tên (không có đuôi `-p<N>`/`-t<N>`) — không phải lỗi, chỉ là "không dùng được". */
+  | { matched: false; issue: null };
+
+/**
+ * Khớp một TÊN FILE (không kèm thư mục) với một khe audio của bài, theo quy ước ở trên. `fileName` nên đã được
+ * kiểm là file âm thanh trước khi gọi (hàm không tự lọc đuôi ngoài mp3/m4a/wav/ogg/aac trong `FILE_RE`).
+ */
+export function matchAudioFilename(
+  fileName: string,
+  slots: readonly AudioSlot[],
+): AudioFilenameMatch {
+  const m = FILE_RE.exec(fileName);
+  if (!m) return { matched: false, issue: null };
+  const letter = m[1].toLowerCase() as 'p' | 't';
+  const n = Number(m[2]);
+  const passageCount = slots.filter((s) => s.kind === 'passage').length;
+  const total = slots.length;
+  const slot = slots[n - 1];
+  if (!slot) {
+    return {
+      matched: false,
+      issue: `"${fileName}": đánh số ${n} vượt quá tổng số khe audio của bài (bài có ${passageCount} đoạn hội thoại — khe p1–p${passageCount || 0} — và ${total - passageCount} bản ghi khác — khe t${passageCount + 1}–t${total || 0}).`,
+    };
+  }
+  const expectedLetter = slot.kind === 'passage' ? 'p' : 't';
+  if (letter !== expectedLetter) {
+    const what =
+      slot.kind === 'passage'
+        ? `một đoạn hội thoại (phải đặt "p${n}")`
+        : `một bản ghi khác (phải đặt "t${n}")`;
+    return {
+      matched: false,
+      issue: `"${fileName}": khe thứ ${n} là ${what}, không phải "${letter}${n}".`,
+    };
+  }
+  return { matched: true, target: slot.target };
+}
+
+/** Đuôi tên file kỳ vọng cho khe thứ `index` (0-based) — dùng để dựng tên file trong test. */
+export function expectedFileSuffix(
+  slots: readonly AudioSlot[],
+  index: number,
+): string {
+  const slot = slots[index];
+  return `${slot.kind === 'passage' ? 'p' : 't'}${index + 1}`;
+}

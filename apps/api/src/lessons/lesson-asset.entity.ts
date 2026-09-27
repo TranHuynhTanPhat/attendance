@@ -17,7 +17,8 @@ export enum LessonAssetKind {
 }
 
 /**
- * File của bài trên Cloudinary. `ref` là khoá audio-map (`w-…`, `l01-dialogue#3`…) với audio; null với pptx/ảnh.
+ * File của bài trên Cloudinary. `ref` là vị trí ghi trong `lesson.json` (`blocks[dialogue].passages[0].audioUrl`,
+ * `media.audio[0].url`… — xem `audio-target.ts`) với audio; null với pptx/ảnh.
  * Audio được ghép vào bài lúc đọc; media thì đã nằm sẵn trong `lessons.content`.
  */
 @Entity('lesson_assets')

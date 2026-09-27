@@ -39,7 +39,7 @@ export interface WordExample {
   hanzi: string;
   pinyin: string;
   meaning: Localized;
-  /** API ghép từ audio-map khi có file mp3 riêng cho câu ví dụ. */
+  /** API ghép khi có file mp3 riêng cho câu ví dụ (theo tên file, xem apps/api/src/lessons/audio-filename.ts). */
   audio?: AudioRef;
 }
 
@@ -287,16 +287,15 @@ export interface ImportFileInfo {
 
 export type ImportAssetKind = 'pptx' | 'image' | 'audio';
 
-/** Mọi thứ server cần để nhập MỘT bài — server tự phân tích audio-map và ghép file (client chỉ liệt kê file). */
+/**
+ * Mọi thứ server cần để nhập MỘT bài — server tự ghép audio theo TÊN FILE (quy ước `-p<N>`/`-t<N>`, xem
+ * `apps/api/src/lessons/audio-filename.ts`); client chỉ liệt kê file, không tự chọn vị trí ghép.
+ */
 export interface ImportBundle {
   /** Nội dung `lesson.json`. */
   lesson: unknown;
   /** Từ vựng liên quan (gộp `all-words.json` + `words.json` của bài). */
   words?: unknown[];
-  /** Nội dung nguyên văn `audio-map.json` (một file cho cả bộ). */
-  audioMap?: unknown;
-  /** Thư mục chứa audio-map, `''` nếu ở gốc. Đường dẫn trong map tính từ đây. */
-  audioMapDir?: string;
   /** Thư mục của bài (chứa lesson.json, slides.pptx, audio/), vd `hsk1-l01`. */
   lessonDir: string;
   /** Toàn bộ file trong thư mục được kéo (không cần nội dung). */
@@ -315,7 +314,7 @@ export interface ImportIssue {
   path?: string;
 }
 
-/** File cần tải lên: vai trò và đích trên Cloudinary do SERVER quyết định (theo `cloudinaryFolder` của audio-map). */
+/** File cần tải lên: vai trò và đích trên Cloudinary do SERVER quyết định (luôn `hsk-lessons/<id>/...`). */
 export interface ImportUploadItem {
   path: string;
   kind: ImportAssetKind;
@@ -333,10 +332,10 @@ export interface ImportPlanReport {
   newWords: string[];
   existingWords: string[];
   changedWords: string[];
-  /** File thật sự cần tải (chỉ những file được audio-map/quy tắc media nhắc tới). */
+  /** File thật sự cần tải (chỉ những file khớp được quy ước đặt tên hoặc quy tắc pptx/ảnh). */
   uploads: ImportUploadItem[];
   unusedFiles: string[];
-  /** Số mục audio-map của bài / số mục đã ghép được file. */
+  /** Tổng số khe audio của bài (đoạn hội thoại + `media.audio[]`) / số khe đã ghép được file. */
   audioEntries: number;
   audioMatched: number;
   lessonExists: boolean;

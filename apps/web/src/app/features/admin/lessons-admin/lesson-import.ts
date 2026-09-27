@@ -30,8 +30,9 @@ const BANNER: Record<'ready' | 'blocked' | 'planning' | 'importing' | 'done' | '
 };
 
 /**
- * Nhập bài từ thư mục soạn: kéo cả thư mục (hoặc chọn thư mục) → tự nhận diện lesson.json/words.json/audio-map.json/
- * slides.pptx/mp3 → xem báo cáo từng bài → tải file lên Cloudinary theo audio-map → ghi CSDL, điền URL media vào lesson.
+ * Nhập bài từ thư mục soạn: kéo cả thư mục (hoặc chọn thư mục) → tự nhận diện lesson.json/words.json/slides.pptx/mp3
+ * (audio ghép theo TÊN FILE, không còn audio-map.json) → xem báo cáo từng bài → tải file lên Cloudinary → ghi CSDL,
+ * điền URL media vào lesson.
  */
 @Component({
   selector: 'app-lesson-import',

@@ -112,7 +112,7 @@ export class ImportSession {
     try {
       const report = await firstValueFrom(this.api.plan(this.bundleOf(item)));
       item.report.set(report);
-      // Lỗi ở bước quét (vd thiếu audio-map) chỉ là cảnh báo; lỗi thật do server báo mới chặn.
+      // Lỗi ở bước quét (vd thiếu audio) chỉ là cảnh báo; lỗi thật do server báo mới chặn.
       item.phase.set(report.ok ? 'ready' : 'blocked');
       if (!report.ok) item.selected.set(false);
       else if (!item.selected()) item.selected.set(true);

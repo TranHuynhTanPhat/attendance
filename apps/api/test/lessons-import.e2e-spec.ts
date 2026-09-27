@@ -77,39 +77,19 @@ describeDb('import bài HSK (e2e, Cloudinary giả)', () => {
     await app?.close();
   });
 
+  // Fixture có 2 đoạn hội thoại (p1, p2) + 1 media.audio → khe audio là p1, p2, t3 (xem `audio-filename.ts`).
   const lesson = exampleLesson();
   const dir = lesson.id;
   const files = [
     { path: `${dir}/lesson.json`, size: 100 },
     { path: `${dir}/slides.pptx`, size: 4000 },
     { path: `${dir}/audio/hsk1-l01-dialogue-p1.mp3`, size: 900 },
-    { path: `${dir}/audio/hsk1-l01-pinyin-t4.mp3`, size: 900 },
+    { path: `${dir}/audio/hsk1-l01-pinyin-t3.mp3`, size: 900 },
     { path: `${dir}/audio/spare.mp3`, size: 900 },
-  ];
-  const audioMap = [
-    {
-      lesson: lesson.id,
-      file: 'hsk1-l01-dialogue-p1.mp3',
-      source: '01-1.mp3',
-      kind: 'dialogue',
-      lines: '1-2',
-      target: 'blocks[dialogue].passages[0].audioUrl',
-      cloudinary: 'hsk-lessons/hsk1-l01/audio/hsk1-l01-dialogue-p1.mp3',
-    },
-    {
-      lesson: lesson.id,
-      file: 'hsk1-l01-pinyin-t4.mp3',
-      source: '01-4.mp3',
-      kind: 'pinyin',
-      target: 'media.audio[0].url',
-      cloudinary: 'hsk-lessons/hsk1-l01/audio/hsk1-l01-pinyin-t4.mp3',
-    },
   ];
   const bundle = () => ({
     lesson,
     words: exampleWords(),
-    audioMap,
-    audioMapDir: '',
     lessonDir: dir,
     files,
   });
@@ -159,27 +139,53 @@ describeDb('import bài HSK (e2e, Cloudinary giả)', () => {
         .sort(),
     ).toEqual([
       `hsk-lessons/${lesson.id}/audio/hsk1-l01-dialogue-p1`,
-      `hsk-lessons/${lesson.id}/audio/hsk1-l01-pinyin-t4`,
+      `hsk-lessons/${lesson.id}/audio/hsk1-l01-pinyin-t3`,
       `hsk-lessons/${lesson.id}/slides.pptx`,
     ]);
     expect(body.unusedFiles).toEqual([`${dir}/audio/spare.mp3`]);
     expect(body.newWords.length).toBe(exampleWords().length);
-    expect([body.audioEntries, body.audioMatched]).toEqual([2, 2]);
+    // 3 khe (2 đoạn hội thoại + 1 media.audio) nhưng chỉ 2 file — đoạn thứ 2 không có audio, đó là bình thường
+    // (không phải lỗi): thiếu file không còn là điều "khai báo rồi thiếu" như audio-map cũ, chỉ đơn giản là không khớp.
+    expect([body.audioEntries, body.audioMatched]).toEqual([3, 2]);
   });
 
-  it('plan: lỗi khi wordId không có / file thiếu', async () => {
-    const bad = {
-      ...bundle(),
-      words: [],
-      files: files.filter((f) => !f.path.endsWith('dialogue-p1.mp3')),
-    };
+  it('plan: lỗi khi wordId không có trong words.json/all-words.json', async () => {
+    const bad = { ...bundle(), words: [] };
     const { body } = await post('import/plan').send(bad).expect(201);
     expect(body.ok).toBe(false);
     const messages = body.issues
       .map((i: { message: string }) => i.message)
       .join('\n');
     expect(messages).toMatch(/không có trong words/);
-    expect(messages).toMatch(/Không thấy file/);
+  });
+
+  it('plan: đặt sai số/chữ cái trong tên file audio là LỖI (không đoán bừa)', async () => {
+    const wrongNumber = {
+      ...bundle(),
+      files: [
+        ...files,
+        { path: `${dir}/audio/hsk1-l01-extra-t9.mp3`, size: 900 },
+      ],
+    };
+    const r1 = await post('import/plan').send(wrongNumber).expect(201);
+    expect(r1.body.ok).toBe(false);
+    expect(
+      r1.body.issues.map((i: { message: string }) => i.message).join('\n'),
+    ).toMatch(/vượt quá tổng số khe/);
+
+    const wrongLetter = {
+      ...bundle(),
+      files: files.map((f) =>
+        f.path.endsWith('pinyin-t3.mp3')
+          ? { ...f, path: f.path.replace('t3', 'p3') }
+          : f,
+      ),
+    };
+    const r2 = await post('import/plan').send(wrongLetter).expect(201);
+    expect(r2.body.ok).toBe(false);
+    expect(
+      r2.body.issues.map((i: { message: string }) => i.message).join('\n'),
+    ).toMatch(/không phải "p3"/);
   });
 
   it('files: từ chối thư mục ngoài hsk-lessons/', async () => {
@@ -227,7 +233,7 @@ describeDb('import bài HSK (e2e, Cloudinary giả)', () => {
     expect(body.lesson.media.pptxUrl).toMatch(
       /hsk-lessons\/hsk1-l01\/slides\.pptx$/,
     );
-    // URL ghi đúng chỗ theo `target` của audio-map, phần còn lại của lesson.json giữ nguyên
+    // URL ghi đúng chỗ theo tên file (xem audio-filename.ts), phần còn lại của lesson.json giữ nguyên
     const dialogue = body.lesson.blocks.find(
       (b: { type: string }) => b.type === 'dialogue',
     );
@@ -235,7 +241,7 @@ describeDb('import bài HSK (e2e, Cloudinary giả)', () => {
       /hsk-lessons\/hsk1-l01\/audio\/hsk1-l01-dialogue-p1$/,
     );
     expect(dialogue.passages[1].audioUrl).toBeNull();
-    expect(body.lesson.media.audio[0].url).toMatch(/hsk1-l01-pinyin-t4$/);
+    expect(body.lesson.media.audio[0].url).toMatch(/hsk1-l01-pinyin-t3$/);
     expect(body.lesson.media.audio[0].kind).toBe('pronunciation');
     const [row] = await ds.query(
       'SELECT content, status FROM lessons WHERE id = $1',
@@ -263,7 +269,7 @@ describeDb('import bài HSK (e2e, Cloudinary giả)', () => {
       .get(`/api/v1/content/lessons/${lesson.id}?preview=true`)
       .set(auth(admin))
       .expect(200);
-    expect(body.media.audio[0].url).toMatch(/hsk1-l01-pinyin-t4$/);
+    expect(body.media.audio[0].url).toMatch(/hsk1-l01-pinyin-t3$/);
     expect(
       (await http().get('/api/v1/content/index').set(auth(student)).expect(200))
         .body.levels,

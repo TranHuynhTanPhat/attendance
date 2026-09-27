@@ -1,5 +1,6 @@
 /**
- * Đường dẫn ghi URL âm thanh trong `lesson.json` (trường `target` của audio-map), vd:
+ * Đường dẫn ghi URL âm thanh trong `lesson.json` (sinh bởi `audio-filename.ts` từ tên file, không còn qua
+ * `audio-map.json`), vd:
  *   `blocks[dialogue].passages[0].audioUrl`   — `[dialogue]` = khối có `type === 'dialogue'`, `[0]` = chỉ số mảng
  *   `media.audio[3].url`
  * Chỉ được ghi vào các thuộc tính chứa URL âm thanh (`audioUrl`, `url`, `fileUrl`) của phần tử ĐÃ CÓ trong bài.
