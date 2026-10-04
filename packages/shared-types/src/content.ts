@@ -164,7 +164,11 @@ export interface ListenExercise extends ExerciseBase {
   type: 'listen';
   skill: 'listening';
   /** `tts` luôn có (đường lùi); `fileUrl` là bản ghi âm thật, ưu tiên phát khi có. */
-  audio: AudioRef & { fileUrl?: string | null };
+  audio: AudioRef & {
+    fileUrl?: string | null;
+    /** Khoá ngắn (`workbook-q01`): file `<id>-<key>.mp3` tự ghép vào `fileUrl` của câu. */
+    key?: string;
+  };
   options: ChoiceOption[];
   answerId: string;
 }

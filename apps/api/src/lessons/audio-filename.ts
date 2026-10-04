@@ -17,6 +17,9 @@ import type { Lesson } from '@attendx/shared-types';
  * khi đó file `…-workbook-listening.mp3` (tên file kết thúc bằng `-<key>` hoặc đúng bằng `<key>`) tự ghép vào bản ghi
  * ấy, KHÔNG cần đánh số `-t<N>`. Đánh số `-p<N>`/`-t<N>` vẫn dùng được song song. Trùng nhiều khoá thì lấy khoá dài nhất.
  *
+ * Câu nghe cũng ghép theo khoá: `listen.audio.key` (vd `"workbook-q01"`) ↔ file `…-workbook-q01.mp3`, ghi vào
+ * `audio.fileUrl` của câu đó (web ưu tiên phát file thật, TTS là đường lùi). Khe này không tham gia đánh số p/t.
+ *
  * Phần đặt tên giữa lessonId và `-p<N>`/`-t<N>` (`dialogue`, `reading`, `pinyin`…) chỉ để người đọc dễ hiểu, KHÔNG
  * được dùng để suy luận — chỉ số N và chữ cái p/t mới quyết định khe nào.
  */
@@ -24,8 +27,9 @@ import type { Lesson } from '@attendx/shared-types';
 export interface AudioSlot {
   /** Đường dẫn kiểu `audio-target.ts` (`blocks[dialogue].passages[0].audioUrl` hoặc `media.audio[0].url`). */
   target: string;
-  kind: 'passage' | 'media';
-  /** `media.audio[].key` — chỉ có ở khe `media`, và chỉ khi tác giả khai. */
+  /** `exercise` = câu nghe (`audio.fileUrl`) khai `audio.key`; chỉ ghép theo khoá, KHÔNG nằm trong đánh số `-p`/`-t`. */
+  kind: 'passage' | 'media' | 'exercise';
+  /** `media.audio[].key` hoặc `listen.audio.key` — chỉ có khi tác giả khai. */
   key?: string;
 }
 
@@ -50,7 +54,27 @@ export function audioSlots(lesson: Lesson): AudioSlot[] {
       kind: 'media' as const,
       ...(m.key ? { key: m.key } : {}),
     })),
+    ...exerciseAudioSlots(lesson),
   ];
+}
+
+/** Câu nghe có `audio.key` (vd `workbook-q01`) — file `…-workbook-q01.mp3` ghi vào `items[i].audio.fileUrl`. */
+function exerciseAudioSlots(lesson: Lesson): AudioSlot[] {
+  const block = lesson.blocks.find(
+    (b): b is Extract<Lesson['blocks'][number], { type: 'exercises' }> =>
+      b.type === 'exercises',
+  );
+  return (block?.items ?? []).flatMap((item, i) =>
+    item.type === 'listen' && item.audio.key
+      ? [
+          {
+            target: `blocks[exercises].items[${i}].audio.fileUrl`,
+            kind: 'exercise' as const,
+            key: item.audio.key,
+          },
+        ]
+      : [],
+  );
 }
 
 const FILE_RE = /-([pt])(\d+)\.(mp3|m4a|wav|ogg|aac)$/i;
@@ -79,9 +103,10 @@ export function matchAudioFilename(
   }
   const letter = m[1].toLowerCase() as 'p' | 't';
   const n = Number(m[2]);
-  const passageCount = slots.filter((s) => s.kind === 'passage').length;
-  const total = slots.length;
-  const slot = slots[n - 1];
+  const numbered = slots.filter((s) => s.kind !== 'exercise');
+  const passageCount = numbered.filter((s) => s.kind === 'passage').length;
+  const total = numbered.length;
+  const slot = numbered[n - 1];
   if (!slot) {
     return {
       matched: false,

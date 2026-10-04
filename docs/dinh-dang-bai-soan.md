@@ -1,6 +1,6 @@
 # Định dạng bài soạn (`lesson.json`) — phần mở rộng 2026-10-04
 
-Bản này **bổ sung** schema của skill `soan-giao-trinh-hsk-website`; mọi trường mới đều **tuỳ chọn**, bài cũ (như `hsk3-l01`) vẫn nhập được nguyên xi. Mẫu thật đầy đủ: [`hsk2-l01/lesson.json`](hsk2-l01/lesson.json). Schema máy kiểm: `apps/api/src/lessons/schemas/hsk-lesson.schema.ts`; kiểu: `packages/shared-types/src/content.ts`.
+Bản này **bổ sung** schema của skill `soan-giao-trinh-hsk-website`; mọi trường mới đều **tuỳ chọn**, bài cũ (như `hsk3-l01`) vẫn nhập được nguyên xi. Mẫu thật: [`hsk3-l01/lesson.json`](hsk3-l01/lesson.json) (âm thanh theo khoá, câu nghe có `audio.key`). Các ví dụ ảnh/phần bên dưới lấy từ bản soạn `hsk2-l01` — thư mục này không còn trong `docs/`. Schema máy kiểm: `apps/api/src/lessons/schemas/hsk-lesson.schema.ts`; kiểu: `packages/shared-types/src/content.ts`.
 
 ## 1. Cấu trúc thư mục bài
 
@@ -36,6 +36,15 @@ docs/hsk2-l01/
 ```
 
 File `…-workbook-listening.mp3` (tên kết thúc bằng `-<key>` hoặc đúng bằng `<key>`) tự ghép vào bản ghi này — **không cần đánh số `-t<N>`**. Nhiều khoá cùng khớp thì lấy khoá dài nhất (`workbook-pronunciation` thắng `pronunciation` cho file `…-workbook-pronunciation.mp3`). Quy ước đánh số cũ (`-p<N>` cho đoạn hội thoại, `-t<N>` cho bản ghi khác) vẫn dùng được song song; file không theo cách nào thì chỉ bị cảnh báo "không dùng".
+
+### 3b. Câu nghe có file riêng — `listen.audio.key`
+
+```json
+{ "id": "l01-e10", "type": "listen",
+  "audio": { "key": "workbook-q01", "tts": { "text": "…", "lang": "zh-CN" }, "fileUrl": null } }
+```
+
+File `hsk3-l01-workbook-q01.mp3` tự ghép vào `audio.fileUrl` của câu này (web ưu tiên phát file thật, `tts` vẫn là đường lùi). Khoá phải duy nhất trong bài (không trùng khoá `media.audio` hay câu nghe khác) và không tham gia đánh số `-t<N>`. File âm thanh mà không khe nào nhận thì chỉ bị cảnh báo "không dùng"; khe khai mà chưa có file thì được phép (soạn dở).
 
 ## 4. Bài tập có ảnh — `image` ở câu và lựa chọn
 

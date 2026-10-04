@@ -190,3 +190,58 @@ describe('matchAudioFilename — khoá `key` của media.audio (2026-10-04)', ()
     expect(audioSlots(l).find((s) => s.kind === 'media')?.key).toBe('abc');
   });
 });
+
+describe('câu nghe ghép theo audio.key (2026-10-05)', () => {
+  const l = lesson(0, 1);
+  l.blocks.push({
+    id: 'l01-exercises',
+    type: 'exercises',
+    items: [
+      {
+        id: 'l01-e1',
+        type: 'mc',
+        skill: 'reading',
+        points: 1,
+        stem: 'x',
+        options: [
+          { id: 'a', text: 'a' },
+          { id: 'b', text: 'b' },
+        ],
+        answerId: 'a',
+        explanation: { vi: 'x', en: 'x' },
+      },
+      {
+        id: 'l01-e2',
+        type: 'listen',
+        skill: 'listening',
+        points: 1,
+        audio: { key: 'workbook-q01', tts: { text: '你好', lang: 'zh-CN' } },
+        options: [
+          { id: 'a', text: 'a' },
+          { id: 'b', text: 'b' },
+        ],
+        answerId: 'a',
+        explanation: { vi: 'x', en: 'x' },
+      },
+    ],
+  });
+
+  it('tạo khe exercise trỏ tới items[i].audio.fileUrl, sau các khe p/t', () => {
+    const slots = audioSlots(l);
+    expect(slots.at(-1)).toEqual({
+      target: 'blocks[exercises].items[1].audio.fileUrl',
+      kind: 'exercise',
+      key: 'workbook-q01',
+    });
+    expect(matchAudioFilename('hsk3-l01-workbook-q01.mp3', slots)).toEqual({
+      matched: true,
+      target: 'blocks[exercises].items[1].audio.fileUrl',
+    });
+  });
+
+  it('khe exercise không tham gia đánh số -t<N>', () => {
+    const slots = audioSlots(l);
+    // chỉ có 1 khe đánh số (media), nên -t2 vượt quá dù có thêm khe exercise
+    expect(matchAudioFilename('x-t2.mp3', slots).matched).toBe(false);
+  });
+});

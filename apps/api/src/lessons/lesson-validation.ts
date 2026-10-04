@@ -82,6 +82,19 @@ export function crossCheckLesson(lesson: Lesson): ImportIssue[] {
       issues.push(err(`media.audio có khoá âm thanh trùng: "${audio.key}".`));
     audioKeys.add(audio.key);
   }
+  const listenKeys = new Set<string>();
+  for (const block of lesson.blocks) {
+    if (block.type !== 'exercises') continue;
+    for (const item of block.items) {
+      const key = item.type === 'listen' ? item.audio.key : undefined;
+      if (!key) continue;
+      if (listenKeys.has(key) || audioKeys.has(key))
+        issues.push(
+          err(`Bài tập ${item.id}: audio.key "${key}" trùng khoá khác.`),
+        );
+      listenKeys.add(key);
+    }
+  }
   const needImage = (key: string | undefined, where: string) => {
     if (key !== undefined && !imgKeys.has(key))
       issues.push(

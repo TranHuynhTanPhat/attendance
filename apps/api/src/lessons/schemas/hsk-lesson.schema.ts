@@ -716,6 +716,12 @@ export const lessonSchema = {
                 },
               },
             },
+            key: {
+              type: 'string',
+              pattern: KEY_PATTERN,
+              description:
+                'Khoá ngắn (vd workbook-q01): file <id>-<key>.mp3 trong thư mục bài tự ghép vào fileUrl của câu nghe này.',
+            },
             fileUrl: {
               type: ['string', 'null'],
               description:

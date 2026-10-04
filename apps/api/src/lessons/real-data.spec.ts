@@ -54,7 +54,10 @@ describeReal('bộ soạn thật trong docs/', () => {
       const r = resolveImport({ lesson, lessonDir: dir, files });
       expect(r.issues.filter((i) => i.level === 'error')).toEqual([]);
       expect(r.unusedFiles).toEqual([]);
-      expect(r.audioMatched).toBe(r.audioEntries);
+      // Mọi file âm thanh trong thư mục đều ghép được (khe khai trong bài mà chưa có file thì được phép — soạn dở).
+      expect(r.audioMatched).toBe(
+        files.filter((f) => /\.(mp3|m4a|wav|ogg|aac)$/i.test(f.path)).length,
+      );
 
       const withUrls = structuredClone(lesson);
       for (const a of r.audio) {
