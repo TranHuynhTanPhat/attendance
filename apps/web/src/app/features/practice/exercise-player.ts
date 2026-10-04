@@ -11,11 +11,29 @@ import {
   viewChild,
   OnInit,
 } from '@angular/core';
-import { LucideCircleCheck, LucideCircleX } from '@lucide/angular';
+import {
+  LucideBookText,
+  LucideCircleCheck,
+  LucideCircleX,
+  LucideDynamicIcon,
+  LucideHeadphones,
+  LucideLightbulb,
+  LucideMic,
+  LucidePenLine,
+  type LucideIcon,
+} from '@lucide/angular';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { FocusChrome } from '../../core/layout/focus-chrome';
 import { gradeExercise } from '../../core/learning/grading';
-import { Answer, Exercise, GradeResult } from '../../core/models/learning/exercise.model';
+import { ExerciseSection } from '../../core/models/learning/content.model';
+import {
+  Answer,
+  Exercise,
+  ExerciseSkill,
+  GradeResult,
+} from '../../core/models/learning/exercise.model';
+import { cloudinaryImage } from '../../core/utils/cloudinary.util';
+import { MixedText } from '../../shared/ui/learning/mixed-text';
 import { Localized } from '../../core/models/learning/hsk.model';
 import { Button } from '../../shared/ui/button/button';
 import { ChoiceExercise } from './choice-exercise';
@@ -23,6 +41,14 @@ import { FillInExercise } from './fill-in-exercise';
 import { MatchingExerciseView } from './matching-exercise';
 import { OrderExercise } from './order-exercise';
 import { TrueFalseExerciseView } from './true-false-exercise';
+
+const SKILL_ICON: Record<ExerciseSkill, LucideIcon> = {
+  reading: LucideBookText,
+  listening: LucideHeadphones,
+  writing: LucidePenLine,
+  speaking: LucideMic,
+  grammar: LucideLightbulb,
+};
 
 /** practice: chấm và giải thích ngay sau mỗi câu · exam: không cho biết đúng/sai, chấm cả bài khi nộp. */
 export type ExerciseMode = 'practice' | 'exam';
@@ -54,6 +80,8 @@ export interface PlayerOutcome {
     OrderExercise,
     MatchingExerciseView,
     TrueFalseExerciseView,
+    MixedText,
+    LucideDynamicIcon,
     Button,
     LucideCircleCheck,
     LucideCircleX,
@@ -68,6 +96,8 @@ export class ExercisePlayer implements OnInit {
   readonly mode = input<ExerciseMode>('practice');
   /** Tên phần thi của TỪNG câu (thi thử), hiện nhỏ phía trên câu hỏi. */
   readonly sections = input<Localized[]>([]);
+  /** Các phần của khối bài tập (nếu bài soạn có `sections`): hiện thẻ phần phía trên câu hỏi. */
+  readonly groups = input<ExerciseSection[]>([]);
   /** Trạng thái để khôi phục (câu đang làm + câu trả lời đã có). */
   readonly initial = input<PlayerState | null>(null);
   readonly finished = output<PlayerOutcome>();
@@ -93,6 +123,24 @@ export class ExercisePlayer implements OnInit {
     const section = this.sections()[this.index()];
     return section ? this.i18n.loc(section) : '';
   });
+  /** Phần chứa câu hiện tại + vị trí câu trong phần ("Câu 2/5") và số thứ tự phần ("Phần 3/11"). */
+  protected readonly group = computed(() => {
+    const id = this.current()?.id;
+    const groups = this.groups();
+    const group = groups.find((g) => g.itemIds.includes(id ?? ''));
+    if (!group) return null;
+    const members = this.items().filter((i) => group.itemIds.includes(i.id));
+    return {
+      section: group,
+      number: groups.indexOf(group) + 1,
+      total: groups.length,
+      position: members.findIndex((i) => i.id === id) + 1,
+      size: members.length,
+    };
+  });
+  protected readonly skillIcon = SKILL_ICON;
+  protected readonly photo = (url: string) => cloudinaryImage(url, 900);
+  protected readonly zoom = (url: string) => cloudinaryImage(url, 1600);
   /** Danh sách 1 phần tử: `@for ... track id` tạo lại renderer cho mỗi câu (reset state của renderer). */
   protected readonly currentList = computed(() =>
     this.current() ? [this.current() as Exercise] : [],

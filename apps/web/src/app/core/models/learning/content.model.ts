@@ -1,5 +1,5 @@
 import { HskBand, Localized } from './hsk.model';
-import { Exercise } from './exercise.model';
+import { Exercise, ExerciseSkill } from './exercise.model';
 import { MockTestSummary } from './mock-test.model';
 
 /**
@@ -140,8 +140,24 @@ export type LessonBlock = { id: string } & (
       passages?: DialoguePassage[];
     }
   | { type: 'writing'; chars: string[]; mode: WritingMode }
-  | { type: 'exercises'; items: Exercise[] }
+  | { type: 'exercises'; items: Exercise[]; sections?: ExerciseSection[] }
 );
+
+/**
+ * Một phần (nhóm câu) của khối bài tập theo cấu trúc sách bài tập: tên phần, đề bài chung, bảng hình và bản ghi
+ * âm cả phần. `gallery`/`audio` do `parseLesson` dựng từ khoá `images`/`audioKey` (chỉ khi file đã có URL).
+ */
+export interface ExerciseSection {
+  id: string;
+  title: Localized;
+  instructions?: Localized;
+  skill?: ExerciseSkill;
+  itemIds: string[];
+  images?: string[];
+  audioKey?: string;
+  gallery?: { url: string; alt?: string }[];
+  audio?: AudioRef;
+}
 
 /**
  * trace: tô theo nét mờ · copy: chữ mẫu cạnh khung trống, chép lại · identify: cho pinyin + nghĩa, chọn đúng chữ Hán.
@@ -153,6 +169,8 @@ export type LessonBlockType = LessonBlock['type'];
 
 /** Bản ghi âm gắn với bài nhưng không thuộc lượt thoại/câu ví dụ/câu nghe nào (ngữ âm, câu dùng trong lớp…). */
 export interface LessonAudio {
+  /** Khoá ngắn (`workbook-listening`) để `ExerciseSection.audioKey` trỏ tới. */
+  key?: string;
   /** null cho tới khi bài được import kèm audio. */
   url: string | null;
   kind: 'pronunciation' | 'classroom' | 'other';
@@ -165,7 +183,7 @@ export interface LessonAudio {
 /** Tài liệu đính kèm bài (URL Cloudinary do import điền vào). */
 export interface LessonMedia {
   pptxUrl?: string | null;
-  images?: { url: string; alt?: string }[];
+  images?: { url: string; alt?: string; key?: string }[];
   audio?: LessonAudio[];
 }
 

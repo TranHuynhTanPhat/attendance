@@ -9,11 +9,13 @@ import type {
   ImportIssue,
   ImportPlanReport,
   Lesson as WireLesson,
+  LessonMedia,
   UploadedAsset,
   Word as WireWord,
 } from '@attendx/shared-types';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { User } from '../users/user.entity';
+import { imageKeyOf } from './lesson-media';
 import { LessonsService } from './lessons.service';
 import { LessonAsset, LessonAssetKind } from './lesson-asset.entity';
 import { Lesson, LessonStatus } from './lesson.entity';
@@ -168,11 +170,14 @@ export class LessonImportService {
       pptxUrl: resolution.pptxPath
         ? uploaded[resolution.pptxPath].url
         : (authored?.pptxUrl ?? previous?.pptxUrl ?? null),
-      images: resolution.images.length
-        ? resolution.images.map((i) => ({ url: uploaded[i.path].url }))
-        : authored?.images?.length
-          ? authored.images
-          : (previous?.images ?? []),
+      images: mergeImages(
+        authored?.images ?? [],
+        previous?.images ?? [],
+        resolution.images.map((i) => ({
+          key: i.key,
+          url: uploaded[i.path].url,
+        })),
+      ),
     };
     const schemaIssues = validateLessonSchema(finalLesson);
     if (schemaIssues.length) {
@@ -447,4 +452,39 @@ export class LessonImportService {
     };
     return { report, lesson, words, resolution, existing, wordsToWrite };
   }
+}
+
+type MediaImage = NonNullable<LessonMedia['images']>[number];
+
+/**
+ * Danh sách `media.images[]` sau import: giữ ảnh tác giả khai (`key`, `alt`), điền URL theo thứ tự ưu tiên
+ * file mới tải lên > URL tác giả điền sẵn > URL của bản đã lưu cùng khoá; file không khớp ảnh nào thì thêm mới
+ * (`{ url, key }`). Ảnh KHÔNG có `key` (bản soạn cũ) vẫn được giữ nguyên như trước.
+ */
+export function mergeImages(
+  authored: MediaImage[],
+  previous: MediaImage[],
+  uploads: { key: string; url: string }[],
+): MediaImage[] {
+  const uploadByKey = new Map(uploads.map((u) => [u.key, u.url]));
+  const previousByKey = new Map(
+    previous.flatMap((p) => {
+      const k = imageKeyOf(p);
+      return k && p.url ? [[k, p.url] as const] : [];
+    }),
+  );
+  const used = new Set<string>();
+  const merged = authored.map((img) => {
+    const key = imageKeyOf(img);
+    if (!key) return img;
+    used.add(key);
+    const url =
+      uploadByKey.get(key) ?? (img.url || previousByKey.get(key) || '');
+    return { ...img, key, url };
+  });
+  for (const u of uploads) {
+    if (!used.has(u.key)) merged.push({ key: u.key, url: u.url });
+  }
+  // Không khai ảnh nào và không có file mới: giữ nguyên bản đã lưu (hành vi cũ).
+  return merged.length === 0 ? previous : merged;
 }

@@ -10,10 +10,12 @@
     <h1 class="text-2xl font-semibold text-fg">Nhập bài từ thư mục</h1>
     <p class="max-w-3xl text-sm text-fg-muted">
       Kéo cả thư mục soạn (gồm <code>hsk1-lNN/lesson.json</code>, <code>words.json</code>,
-      <code>slides.pptx</code>, <code>audio/*.mp3</code>, tuỳ chọn thêm <code>all-words.json</code> ở
-      gốc) vào khung dưới. Hệ thống tự nhận diện từng file, ghép audio theo TÊN FILE (đuôi
-      <code>-p&lt;số&gt;</code> cho đoạn hội thoại, <code>-t&lt;số&gt;</code> cho bản ghi khác — không
-      cần file cấu hình riêng), tải lên Cloudinary rồi điền URL vào <code>lesson.json</code>. Bài nhập
+      <code>slides.pptx</code>, ảnh <code>&lt;id&gt;-&lt;khoá&gt;.jpg</code>, <code>audio/*.mp3</code>,
+      tuỳ chọn thêm <code>all-words.json</code> ở gốc) vào khung dưới. Hệ thống tự nhận diện từng file và
+      ghép theo TÊN FILE: audio đuôi <code>-p&lt;số&gt;</code> cho đoạn hội thoại, <code>-t&lt;số&gt;</code>
+      hoặc <code>-&lt;khoá&gt;</code> (khai <code>key</code> trong <code>media.audio</code>) cho bản ghi khác;
+      ảnh theo <code>key</code> trong <code>media.images</code> — không cần file cấu hình riêng. Sau đó tải
+      lên Cloudinary rồi điền URL vào <code>lesson.json</code>. Bài nhập
       xong ở trạng thái <strong>nháp</strong> cho tới khi bạn đăng; sau khi đăng, học sinh chỉ thấy bài
       khi bạn mở bài cho lớp của họ (Quản lý lớp học → tab Bài học).
     </p>

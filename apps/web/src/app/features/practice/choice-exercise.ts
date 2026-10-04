@@ -2,7 +2,6 @@ import { Component, OnInit, computed, inject, input, output, signal } from '@ang
 import { LucideCheck, LucideX } from '@lucide/angular';
 import { AudioService } from '../../core/audio/audio.service';
 import { I18nService } from '../../core/i18n/i18n.service';
-import { hasHan } from '../../core/learning/exercise-text';
 import {
   Answer,
   ExerciseOption,
@@ -12,7 +11,8 @@ import {
 } from '../../core/models/learning/exercise.model';
 import { LISTEN_SPEEDS, LearnerSettingsStore } from '../../core/settings/learner-settings.store';
 import { AudioButton } from '../../shared/ui/learning/audio-button';
-import { HanziText } from '../../shared/ui/learning/hanzi-text';
+import { cloudinaryImage } from '../../core/utils/cloudinary.util';
+import { MixedText } from '../../shared/ui/learning/mixed-text';
 import { Segmented, SegmentedOption } from '../../shared/ui/segmented/segmented';
 
 type OptionState = 'idle' | 'selected' | 'correct' | 'wrong' | 'dim';
@@ -25,6 +25,13 @@ const OPTION_CLASS: Record<OptionState, string> = {
   wrong: 'border-danger bg-danger-soft',
   dim: 'border-line bg-surface opacity-60',
 };
+const LETTER_CLASS: Record<OptionState, string> = {
+  idle: 'border-line bg-surface-muted text-fg-muted',
+  selected: 'border-brand bg-brand text-brand-fg',
+  correct: 'border-ok bg-surface text-ok',
+  wrong: 'border-danger bg-surface text-danger',
+  dim: 'border-line bg-surface-muted text-fg-muted',
+};
 
 /**
  * Trắc nghiệm và nghe-chọn (cùng thao tác chọn một đáp án). Nút lựa chọn to, xếp DỌC trên mobile.
@@ -33,7 +40,7 @@ const OPTION_CLASS: Record<OptionState, string> = {
  */
 @Component({
   selector: 'app-choice-exercise',
-  imports: [AudioButton, HanziText, Segmented, LucideCheck, LucideX],
+  imports: [AudioButton, MixedText, Segmented, LucideCheck, LucideX],
   template: `
     @let ex = exercise();
     @if (ex.type === 'listen') {
@@ -57,15 +64,20 @@ const OPTION_CLASS: Record<OptionState, string> = {
         </div>
       </div>
     } @else {
-      <p class="text-lg font-medium text-fg">{{ ex.stem }}</p>
+      <p class="text-lg font-medium leading-relaxed text-fg">
+        <app-mixed-text [text]="ex.stem" size="md" />
+      </p>
     }
 
     <div
-      class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2"
+      class="mt-4 grid grid-cols-1 gap-3"
+      [class.sm:grid-cols-2]="!hasImages()"
+      [class.grid-cols-2]="hasImages()"
+      [class.sm:grid-cols-3]="hasImages()"
       role="radiogroup"
       [attr.aria-label]="i18n.t('ex.choose')"
     >
-      @for (option of ex.options; track option.id) {
+      @for (option of ex.options; track option.id; let i = $index) {
         @let state = stateOf(option);
         <button
           type="button"
@@ -73,28 +85,64 @@ const OPTION_CLASS: Record<OptionState, string> = {
           [attr.aria-checked]="selected() === option.id"
           [disabled]="locked()"
           (click)="choose(option)"
-          class="flex min-h-14 items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-lg text-fg transition-colors disabled:cursor-default"
+          class="group relative flex rounded-xl border-2 text-left text-fg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-default"
           [class]="optionClass[state]"
+          [class.min-h-14]="!option.imageUrl"
+          [class.items-center]="!option.imageUrl"
+          [class.gap-3]="!option.imageUrl"
+          [class.px-3]="!option.imageUrl"
+          [class.py-2.5]="!option.imageUrl"
+          [class.flex-col]="!!option.imageUrl"
+          [class.overflow-hidden]="!!option.imageUrl"
         >
           @if (option.imageUrl) {
             <img
-              [src]="option.imageUrl"
+              [src]="thumb(option.imageUrl)"
               [alt]="option.text ?? ''"
-              class="h-20 w-20 shrink-0 rounded-lg object-cover"
+              loading="lazy"
+              class="aspect-4/3 w-full bg-surface-muted object-cover"
             />
           }
+          <span
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm font-semibold"
+            [class]="letterClass[state]"
+            [class.absolute]="!!option.imageUrl"
+            [class.left-2]="!!option.imageUrl"
+            [class.top-2]="!!option.imageUrl"
+            aria-hidden="true"
+          >
+            {{ letter(i) }}
+          </span>
           @if (option.text) {
-            @if (isHan(option.text)) {
-              <app-hanzi [text]="option.text" size="lg" class="flex-1" />
-            } @else {
-              <span class="flex-1">{{ option.text }}</span>
-            }
+            <span
+              class="min-w-0 flex-1 text-base sm:text-lg"
+              [class.px-3]="!!option.imageUrl"
+              [class.py-2]="!!option.imageUrl"
+            >
+              <app-mixed-text [text]="label(option.text, i)" [size]="optionSize(option.text, i)" />
+            </span>
           }
           @if (state === 'correct') {
-            <svg lucideCheck [size]="22" class="shrink-0 text-ok" aria-hidden="true"></svg>
+            <svg
+              lucideCheck
+              [size]="22"
+              class="shrink-0 text-ok"
+              [class.absolute]="!!option.imageUrl"
+              [class.right-2]="!!option.imageUrl"
+              [class.top-2]="!!option.imageUrl"
+              aria-hidden="true"
+            ></svg>
             <span class="sr-only">{{ i18n.t('practice.correct') }}</span>
           } @else if (state === 'wrong') {
-            <svg lucideX [size]="22" class="shrink-0 text-danger" aria-hidden="true"></svg>
+            <svg
+              lucideX
+              [size]="22"
+              class="shrink-0 text-danger"
+              [class.absolute]="!!option.imageUrl"
+              [class.right-2]="!!option.imageUrl"
+              [class.top-2]="!!option.imageUrl"
+              aria-hidden="true"
+            ></svg>
             <span class="sr-only">{{ i18n.t('practice.wrong') }}</span>
           }
         </button>
@@ -124,12 +172,28 @@ export class ChoiceExercise implements OnInit {
 
   protected readonly selected = signal<string | null>(null);
   protected readonly optionClass = OPTION_CLASS;
-  protected readonly isHan = hasHan;
+  protected readonly letterClass = LETTER_CLASS;
+  protected readonly thumb = (url: string) => cloudinaryImage(url, 480);
+  protected readonly hasImages = computed(() => this.exercise().options.some((o) => !!o.imageUrl));
   protected readonly correctId = computed(() => this.exercise().answerId);
 
   ngOnInit(): void {
     const saved = this.initial();
     if (saved?.k === 'choice') this.selected.set(saved.id);
+  }
+
+  protected letter(index: number): string {
+    return String.fromCharCode(65 + index);
+  }
+
+  /** Bản soạn thường ghi sẵn "A. …" trong chữ lựa chọn; chữ cái đã hiện ở huy hiệu nên bỏ phần thừa. */
+  protected label(text: string, index: number): string {
+    return text.replace(new RegExp(`^${this.letter(index)}[.．、]\\s*`, 'i'), '');
+  }
+
+  /** Chữ Hán to chỉ hợp với đáp án ngắn (từ, cụm); câu dài hoặc lẫn tiếng Việt dùng cỡ vừa để khỏi tràn dòng. */
+  protected optionSize(text: string, index: number): 'md' | 'lg' {
+    return [...this.label(text, index)].length <= 4 ? 'lg' : 'md';
   }
 
   protected stateOf(option: ExerciseOption): OptionState {

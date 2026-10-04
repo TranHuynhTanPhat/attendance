@@ -2,6 +2,7 @@ import Ajv, { type ErrorObject } from 'ajv';
 import type { ImportIssue, Lesson } from '@attendx/shared-types';
 import { lessonSchema } from './schemas/hsk-lesson.schema';
 import { wordSchema } from './schemas/hsk-word.schema';
+import { imageKeyOf, imageKeys } from './lesson-media';
 
 const ajv = new Ajv({ allErrors: true, strict: false });
 const validateLessonFn = ajv.compile(lessonSchema);
@@ -65,6 +66,29 @@ export function crossCheckLesson(lesson: Lesson): ImportIssue[] {
     );
   }
 
+  const imgKeys = imageKeys(lesson.media);
+  const seenImageKeys = new Set<string>();
+  for (const image of lesson.media?.images ?? []) {
+    const key = imageKeyOf(image);
+    if (!key) continue;
+    if (seenImageKeys.has(key))
+      issues.push(err(`media.images có khoá ảnh trùng: "${key}".`));
+    seenImageKeys.add(key);
+  }
+  const audioKeys = new Set<string>();
+  for (const audio of lesson.media?.audio ?? []) {
+    if (!audio.key) continue;
+    if (audioKeys.has(audio.key))
+      issues.push(err(`media.audio có khoá âm thanh trùng: "${audio.key}".`));
+    audioKeys.add(audio.key);
+  }
+  const needImage = (key: string | undefined, where: string) => {
+    if (key !== undefined && !imgKeys.has(key))
+      issues.push(
+        err(`${where}: ảnh "${key}" không có trong media.images (thiếu key).`),
+      );
+  };
+
   const ids = new Set<string>();
   const dup = (id: string, what: string) => {
     if (ids.has(id)) issues.push(err(`Id trùng trong bài: "${id}" (${what}).`));
@@ -116,6 +140,10 @@ export function crossCheckLesson(lesson: Lesson): ImportIssue[] {
     } else if (block.type === 'exercises') {
       for (const ex of block.items) {
         dup(ex.id, 'bài tập');
+        needImage(ex.image, `Bài tập ${ex.id}`);
+        if (ex.type === 'mc' || ex.type === 'listen')
+          for (const o of ex.options)
+            needImage(o.image, `Bài tập ${ex.id} lựa chọn ${o.id}`);
         if (ex.type === 'mc' || ex.type === 'listen') {
           const optionIds = ex.options.map((o) => o.id);
           if (new Set(optionIds).size !== optionIds.length)
@@ -149,7 +177,59 @@ export function crossCheckLesson(lesson: Lesson): ImportIssue[] {
             );
         }
       }
+      issues.push(...crossCheckSections(block, audioKeys, needImage));
     }
+  }
+  return issues;
+}
+
+type ExercisesBlock = Extract<Lesson['blocks'][number], { type: 'exercises' }>;
+
+/** Kiểm các `sections` của khối bài tập: id duy nhất, itemIds có thật và không thuộc hai phần, khoá ảnh/âm thanh có thật. */
+function crossCheckSections(
+  block: ExercisesBlock,
+  audioKeys: Set<string>,
+  needImage: (key: string | undefined, where: string) => void,
+): ImportIssue[] {
+  const issues: ImportIssue[] = [];
+  const sections = block.sections ?? [];
+  const itemIds = new Set(block.items.map((i) => i.id));
+  const owner = new Map<string, string>();
+  const sectionIds = new Set<string>();
+  for (const sec of sections) {
+    if (sectionIds.has(sec.id))
+      issues.push(err(`Phần bài tập "${sec.id}" khai báo hai lần.`));
+    sectionIds.add(sec.id);
+    for (const id of sec.itemIds) {
+      if (!itemIds.has(id))
+        issues.push(
+          err(`Phần "${sec.id}": bài tập "${id}" không có trong items.`),
+        );
+      const prev = owner.get(id);
+      if (prev === sec.id)
+        issues.push(err(`Phần "${sec.id}": bài tập "${id}" lặp.`));
+      else if (prev !== undefined)
+        issues.push(
+          err(`Bài tập "${id}" nằm trong hai phần ("${prev}" và "${sec.id}").`),
+        );
+      owner.set(id, sec.id);
+    }
+    for (const key of sec.images ?? []) needImage(key, `Phần "${sec.id}"`);
+    if (sec.audioKey !== undefined && !audioKeys.has(sec.audioKey))
+      issues.push(
+        err(
+          `Phần "${sec.id}": audioKey "${sec.audioKey}" không có trong media.audio (thiếu key).`,
+        ),
+      );
+  }
+  if (sections.length > 0) {
+    const loose = block.items.filter((i) => !owner.has(i.id)).map((i) => i.id);
+    if (loose.length > 0)
+      issues.push(
+        warn(
+          `${loose.length} bài tập chưa thuộc phần nào (${loose.slice(0, 5).join(', ')}${loose.length > 5 ? '…' : ''}) — sẽ hiện không có tiêu đề phần.`,
+        ),
+      );
   }
   return issues;
 }

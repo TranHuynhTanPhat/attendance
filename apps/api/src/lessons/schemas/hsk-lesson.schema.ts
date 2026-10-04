@@ -1,4 +1,11 @@
-/* Sinh từ hsk-lesson.schema.json của skill soan-giao-trinh-hsk-website — sửa schema ở nguồn rồi sinh lại. */
+/*
+ * Sinh từ hsk-lesson.schema.json của skill soan-giao-trinh-hsk-website — sửa schema ở nguồn rồi sinh lại.
+ * MỞ RỘNG 2026-10-04 (tuỳ chọn, bài cũ vẫn hợp lệ — xem docs/dinh-dang-bai-soan.md): `media.images[].key`,
+ * `media.audio[].key`, `exercisesBlock.sections`, `image` ở bài tập và lựa chọn. Bản của skill chưa có các trường này.
+ */
+/** Khoá ngắn tham chiếu ảnh/âm thanh: chữ thường, số, gạch ngang (`listen-p2-a`). */
+const KEY_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$';
+
 export const lessonSchema = {
   $schema: 'http://json-schema.org/draft-07/schema#',
   title: 'HSK Lesson',
@@ -100,6 +107,12 @@ export const lessonSchema = {
               alt: {
                 type: 'string',
               },
+              key: {
+                type: 'string',
+                pattern: KEY_PATTERN,
+                description:
+                  'Tên định danh ảnh (vd listen-p2-a): bài tập/phần tham chiếu ảnh theo khoá này; file <id>-<key>.jpg trong thư mục bài tự ghép vào.',
+              },
             },
           },
         },
@@ -111,6 +124,12 @@ export const lessonSchema = {
             type: 'object',
             required: ['url', 'kind', 'title'],
             properties: {
+              key: {
+                type: 'string',
+                pattern: KEY_PATTERN,
+                description:
+                  'Khoá ngắn (vd workbook-listening): file <id>-<key>.mp3 tự ghép vào bản ghi này; sections[].audioKey trỏ tới.',
+              },
               url: {
                 type: ['string', 'null'],
                 description:
@@ -399,6 +418,55 @@ export const lessonSchema = {
         type: {
           const: 'exercises',
         },
+        sections: {
+          type: 'array',
+          description:
+            'Chia bài tập thành các phần theo sách bài tập (tuỳ chọn). Mỗi phần có tên, đề bài chung, bảng hình/âm thanh dùng chung và danh sách id bài tập.',
+          items: {
+            type: 'object',
+            required: ['id', 'title', 'itemIds'],
+            properties: {
+              id: {
+                type: 'string',
+                pattern: '^l\\d+-s\\d+$',
+              },
+              title: {
+                $ref: '#/definitions/localized',
+              },
+              instructions: {
+                $ref: '#/definitions/localized',
+              },
+              skill: {
+                enum: [
+                  'reading',
+                  'listening',
+                  'writing',
+                  'speaking',
+                  'grammar',
+                ],
+              },
+              itemIds: {
+                type: 'array',
+                minItems: 1,
+                items: {
+                  type: 'string',
+                  pattern: '^l\\d+-e\\d+$',
+                },
+              },
+              images: {
+                type: 'array',
+                items: {
+                  type: 'string',
+                  pattern: KEY_PATTERN,
+                },
+              },
+              audioKey: {
+                type: 'string',
+                pattern: KEY_PATTERN,
+              },
+            },
+          },
+        },
         items: {
           type: 'array',
           minItems: 1,
@@ -450,6 +518,12 @@ export const lessonSchema = {
         skill: {
           enum: ['reading', 'listening', 'writing', 'speaking', 'grammar'],
         },
+        image: {
+          type: 'string',
+          pattern: KEY_PATTERN,
+          description:
+            'Khoá ảnh đề bài của riêng câu này (media.images[].key).',
+        },
         points: {
           type: 'number',
           minimum: 1,
@@ -471,6 +545,11 @@ export const lessonSchema = {
               },
               text: {
                 type: 'string',
+              },
+              image: {
+                type: 'string',
+                pattern: KEY_PATTERN,
+                description: 'Khoá ảnh trong media.images[].key.',
               },
             },
           },
@@ -505,6 +584,12 @@ export const lessonSchema = {
         },
         skill: {
           enum: ['reading', 'listening', 'writing', 'speaking', 'grammar'],
+        },
+        image: {
+          type: 'string',
+          pattern: KEY_PATTERN,
+          description:
+            'Khoá ảnh đề bài của riêng câu này (media.images[].key).',
         },
         points: {
           type: 'number',
@@ -553,6 +638,12 @@ export const lessonSchema = {
         skill: {
           enum: ['reading', 'listening', 'writing', 'speaking', 'grammar'],
         },
+        image: {
+          type: 'string',
+          pattern: KEY_PATTERN,
+          description:
+            'Khoá ảnh đề bài của riêng câu này (media.images[].key).',
+        },
         points: {
           type: 'number',
           minimum: 1,
@@ -599,6 +690,12 @@ export const lessonSchema = {
         skill: {
           const: 'listening',
         },
+        image: {
+          type: 'string',
+          pattern: KEY_PATTERN,
+          description:
+            'Khoá ảnh đề bài của riêng câu này (media.images[].key).',
+        },
         points: {
           type: 'number',
           minimum: 1,
@@ -641,6 +738,11 @@ export const lessonSchema = {
               text: {
                 type: 'string',
               },
+              image: {
+                type: 'string',
+                pattern: KEY_PATTERN,
+                description: 'Khoá ảnh trong media.images[].key.',
+              },
             },
           },
         },
@@ -666,6 +768,12 @@ export const lessonSchema = {
         },
         skill: {
           enum: ['reading', 'listening', 'writing', 'speaking', 'grammar'],
+        },
+        image: {
+          type: 'string',
+          pattern: KEY_PATTERN,
+          description:
+            'Khoá ảnh đề bài của riêng câu này (media.images[].key).',
         },
         points: {
           type: 'number',
@@ -715,6 +823,12 @@ export const lessonSchema = {
         },
         skill: {
           enum: ['reading', 'listening', 'writing', 'speaking', 'grammar'],
+        },
+        image: {
+          type: 'string',
+          pattern: KEY_PATTERN,
+          description:
+            'Khoá ảnh đề bài của riêng câu này (media.images[].key).',
         },
         points: {
           type: 'number',

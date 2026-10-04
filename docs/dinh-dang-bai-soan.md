@@ -1,0 +1,82 @@
+# Định dạng bài soạn (`lesson.json`) — phần mở rộng 2026-10-04
+
+Bản này **bổ sung** schema của skill `soan-giao-trinh-hsk-website`; mọi trường mới đều **tuỳ chọn**, bài cũ (như `hsk3-l01`) vẫn nhập được nguyên xi. Mẫu thật đầy đủ: [`hsk2-l01/lesson.json`](hsk2-l01/lesson.json). Schema máy kiểm: `apps/api/src/lessons/schemas/hsk-lesson.schema.ts`; kiểu: `packages/shared-types/src/content.ts`.
+
+## 1. Cấu trúc thư mục bài
+
+```
+docs/hsk2-l01/
+├── lesson.json
+├── words.json
+├── slides.pptx                          ← một file .pptx duy nhất, đặt trực tiếp trong thư mục bài
+├── hsk2-l01-listen-p1-q1.jpg            ← ảnh:  <id bài>-<khoá ảnh>.jpg   (đặt trực tiếp trong thư mục bài)
+├── hsk2-l01-listen-p2-a.jpg
+└── audio/
+    ├── hsk2-l01-dialogue-p1.mp3         ← đoạn hội thoại: …-p<N>.mp3
+    └── hsk2-l01-workbook-listening.mp3  ← bản ghi cấp bài:  …-<khoá âm thanh>.mp3
+```
+
+## 2. Ảnh theo khoá — `media.images[]`
+
+```json
+"media": { "images": [
+  { "key": "listen-p1-q1", "url": "", "alt": "Nghe phần 1, câu 1: các cậu bé đang đá bóng" }
+] }
+```
+
+- `key`: chữ thường, số, gạch ngang. File `<id bài>-<key>.<jpg|png|webp…>` trong thư mục bài **tự ghép** vào ảnh này khi nhập; `url` để `""` (server điền URL Cloudinary). `alt` được giữ nguyên.
+- Bản soạn cũ ghi khoá ngay trong `alt` dạng `"listen-p1-q1: mô tả"` cũng được nhận (khoá = phần trước dấu `:`); khi nhập, server ghi `key` tường minh.
+- File ảnh không khớp ảnh nào đã khai vẫn được tải lên và thêm vào `media.images` với `{ key, url }`.
+
+## 3. Âm thanh cấp bài theo khoá — `media.audio[]`
+
+```json
+{ "key": "workbook-listening", "url": null, "kind": "other",
+  "hanzi": "一、听力", "title": { "vi": "Sách bài tập — Phần nghe", "en": "Workbook — Listening" } }
+```
+
+File `…-workbook-listening.mp3` (tên kết thúc bằng `-<key>` hoặc đúng bằng `<key>`) tự ghép vào bản ghi này — **không cần đánh số `-t<N>`**. Nhiều khoá cùng khớp thì lấy khoá dài nhất (`workbook-pronunciation` thắng `pronunciation` cho file `…-workbook-pronunciation.mp3`). Quy ước đánh số cũ (`-p<N>` cho đoạn hội thoại, `-t<N>` cho bản ghi khác) vẫn dùng được song song; file không theo cách nào thì chỉ bị cảnh báo "không dùng".
+
+## 4. Bài tập có ảnh — `image` ở câu và lựa chọn
+
+```json
+{ "id": "l01-e10", "type": "listen", "image": "listen-p1-q1", "options": [ … ] }
+{ "id": "l01-e15", "type": "listen", "options": [ { "id": "a", "text": "A. con mèo", "image": "listen-p2-a" }, … ] }
+```
+
+- `image` ở **câu** (mọi dạng): ảnh đề bài hiện phía trên câu hỏi.
+- `image` ở **lựa chọn** (`mc`, `listen`): lựa chọn hiện thành ô ảnh có huy hiệu A–F. Chữ "A. " ghi sẵn ở đầu `text` được tự lược (huy hiệu đã hiện chữ cái).
+- Khoá phải có trong `media.images` — không thì **lỗi** khi nhập. Ảnh khai rồi nhưng chưa có file/URL: chỉ **cảnh báo**, câu vẫn làm được bằng chữ.
+
+## 5. Chia bài tập thành các phần — `exercises.sections[]`
+
+Theo cấu trúc sách bài tập (Nghe phần 1/2/3, Đọc phần 1…). `items` vẫn là **một danh sách phẳng** (id bài tập bền vững cho tiến độ); `sections` chỉ nhóm lại:
+
+```json
+{ "id": "l01-exercises", "type": "exercises",
+  "sections": [{
+    "id": "l01-s3",
+    "title": { "vi": "Nghe · Phần 2", "en": "Listening · Part 2" },
+    "skill": "listening",
+    "instructions": { "vi": "Nghe đoạn hội thoại ngắn rồi chọn hình phù hợp.", "en": "…" },
+    "itemIds": ["l01-e15", "l01-e16", "l01-e17", "l01-e18", "l01-e19"],
+    "audioKey": "workbook-listening"
+  }],
+  "items": [ … ] }
+```
+
+| Trường | Bắt buộc | Ý nghĩa |
+|---|---|---|
+| `id` | ✔ | `l<NN>-s<N>`, duy nhất trong bài |
+| `title` | ✔ | `{vi, en}` — tên phần |
+| `itemIds` | ✔ | id bài tập thuộc phần, theo thứ tự làm bài; mỗi bài tập thuộc **tối đa một** phần |
+| `instructions` | | đề bài chung của cả phần |
+| `skill` | | `reading`/`listening`/`writing`/`speaking`/`grammar` — hiện biểu tượng ở thẻ phần |
+| `images` | | khoá ảnh hiện làm "bảng hình" dùng chung phía trên các câu (vd `["hanzi-p2-all"]` — hình ghép đồ ăn uống ở phần nối chữ Hán) |
+| `audioKey` | | khoá `media.audio[].key` — hiện trình phát nghe cả phần |
+
+Kiểm tra khi nhập (`crossCheckLesson`): `itemIds` có thật và không lặp/không thuộc hai phần, `images`/`audioKey` trỏ tới khoá đã khai (lỗi); bài tập chưa thuộc phần nào chỉ bị cảnh báo.
+
+## 6. Hiển thị trên web
+
+Thẻ phần (tên + `Câu n/N của phần` + đề bài + bảng hình + trình phát) hiện phía trên câu hỏi; ảnh đề bài của câu ở dưới thẻ; lựa chọn có ảnh xếp lưới 2–3 cột. Màn kết quả có thêm "Kết quả theo phần". Bài không khai `sections` hiển thị như cũ.

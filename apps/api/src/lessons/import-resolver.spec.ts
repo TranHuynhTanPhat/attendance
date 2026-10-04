@@ -114,3 +114,44 @@ describe('resolveImport (đặt tên file theo khe, không còn audio-map.json)'
     );
   });
 });
+
+describe('ảnh theo khoá (2026-10-04)', () => {
+  const l = { ...exampleLesson(), id: 'hsk1-l01' };
+  const dir = 'output/hsk1-l01';
+
+  it('khoá ảnh suy từ tên file, bỏ tiền tố <id>- và đuôi', () => {
+    const r = resolveImport({
+      lesson: l,
+      lessonDir: dir,
+      files: [f(`${dir}/hsk1-l01-listen-p1-q1.jpg`), f(`${dir}/Cover.PNG`)],
+    });
+    expect(r.images).toEqual([
+      { path: `${dir}/hsk1-l01-listen-p1-q1.jpg`, key: 'listen-p1-q1' },
+      { path: `${dir}/Cover.PNG`, key: 'cover' },
+    ]);
+  });
+
+  it('hai file cùng khoá là lỗi', () => {
+    const r = resolveImport({
+      lesson: l,
+      lessonDir: dir,
+      files: [f(`${dir}/hsk1-l01-pic.jpg`), f(`${dir}/pic.png`)],
+    });
+    expect(errors(r).join()).toMatch(/cùng khoá "pic"/);
+  });
+
+  it('cảnh báo ảnh được bài tập tham chiếu mà chưa có file lẫn URL', () => {
+    const lesson = structuredClone(l);
+    lesson.media = { images: [{ key: 'pic-a', url: '' }] };
+    const ex = lesson.blocks.find((b) => b.type === 'exercises')!;
+    if (ex.type === 'exercises') ex.items[0].image = 'pic-a';
+    const r = resolveImport({ lesson, lessonDir: dir, files: [] });
+    expect(warnings(r).join()).toMatch(/pic-a/);
+    const withFile = resolveImport({
+      lesson,
+      lessonDir: dir,
+      files: [f(`${dir}/hsk1-l01-pic-a.jpg`)],
+    });
+    expect(warnings(withFile).join()).not.toMatch(/pic-a/);
+  });
+});

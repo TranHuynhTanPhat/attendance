@@ -13,6 +13,10 @@ import type { Lesson } from '@attendx/shared-types';
  * Ví dụ (`docs/hsk3-l01`, 4 đoạn hội thoại + 1 bản ghi ngữ âm):
  *   hsk3-l01-dialogue-p1.mp3 … p4.mp3   → passages[0..3].audioUrl
  *   hsk3-l01-reading-t5.mp3             → media.audio[0].url  (t5 = khe thứ 5, ngay sau 4 đoạn hội thoại)
+ * Cách thứ hai, rõ nghĩa hơn (2026-10-04): bản ghi `media.audio[]` có thể khai `key` (vd `"key": "workbook-listening"`) —
+ * khi đó file `…-workbook-listening.mp3` (tên file kết thúc bằng `-<key>` hoặc đúng bằng `<key>`) tự ghép vào bản ghi
+ * ấy, KHÔNG cần đánh số `-t<N>`. Đánh số `-p<N>`/`-t<N>` vẫn dùng được song song. Trùng nhiều khoá thì lấy khoá dài nhất.
+ *
  * Phần đặt tên giữa lessonId và `-p<N>`/`-t<N>` (`dialogue`, `reading`, `pinyin`…) chỉ để người đọc dễ hiểu, KHÔNG
  * được dùng để suy luận — chỉ số N và chữ cái p/t mới quyết định khe nào.
  */
@@ -21,6 +25,8 @@ export interface AudioSlot {
   /** Đường dẫn kiểu `audio-target.ts` (`blocks[dialogue].passages[0].audioUrl` hoặc `media.audio[0].url`). */
   target: string;
   kind: 'passage' | 'media';
+  /** `media.audio[].key` — chỉ có ở khe `media`, và chỉ khi tác giả khai. */
+  key?: string;
 }
 
 /**
@@ -39,9 +45,10 @@ export function audioSlots(lesson: Lesson): AudioSlot[] {
       target: `blocks[dialogue].passages[${i}].audioUrl`,
       kind: 'passage' as const,
     })),
-    ...media.map((_, i) => ({
+    ...media.map((m, i) => ({
       target: `media.audio[${i}].url`,
       kind: 'media' as const,
+      ...(m.key ? { key: m.key } : {}),
     })),
   ];
 }
@@ -64,7 +71,12 @@ export function matchAudioFilename(
   slots: readonly AudioSlot[],
 ): AudioFilenameMatch {
   const m = FILE_RE.exec(fileName);
-  if (!m) return { matched: false, issue: null };
+  if (!m) {
+    const byKey = matchByKey(fileName, slots);
+    return byKey
+      ? { matched: true, target: byKey.target }
+      : { matched: false, issue: null };
+  }
   const letter = m[1].toLowerCase() as 'p' | 't';
   const n = Number(m[2]);
   const passageCount = slots.filter((s) => s.kind === 'passage').length;
@@ -88,6 +100,21 @@ export function matchAudioFilename(
     };
   }
   return { matched: true, target: slot.target };
+}
+
+/** Khe `media` có `key` khớp tên file (`<…->key.ext` hoặc `key.ext`); nhiều khoá cùng khớp thì lấy khoá dài nhất. */
+function matchByKey(
+  fileName: string,
+  slots: readonly AudioSlot[],
+): AudioSlot | null {
+  const stem = fileName.replace(/\.[^.]+$/, '').toLowerCase();
+  let best: AudioSlot | null = null;
+  for (const slot of slots) {
+    const key = slot.key?.toLowerCase();
+    if (!key || !(stem === key || stem.endsWith(`-${key}`))) continue;
+    if (!best || key.length > (best.key?.length ?? 0)) best = slot;
+  }
+  return best;
 }
 
 /** Đuôi tên file kỳ vọng cho khe thứ `index` (0-based) — dùng để dựng tên file trong test. */

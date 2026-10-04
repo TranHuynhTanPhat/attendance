@@ -239,6 +239,10 @@ export const en: Record<I18nKey, string> = {
   'practice.retry': 'Try again',
   'practice.backToLesson': 'Back to lesson',
 
+  'practice.inSection': 'Question {n}/{total} in this part',
+  'ex.section.audio': 'Listen to the whole part',
+  'ex.image.open': 'Open full image',
+  'practice.result.bySection': 'Results by part',
   'ex.choose': 'Choose one answer',
   'ex.listen.prompt': 'Tap to listen, then choose the right answer',
   'ex.listen.subject': 'audio clip',

@@ -126,6 +126,8 @@ export type WritingMode = 'trace' | 'copy' | 'identify';
 export interface ChoiceOption {
   id: string;
   text: string;
+  /** Khoá ảnh trong `media.images[].key` — lựa chọn hiện kèm ảnh (nghe/đọc chọn hình A–F). */
+  image?: string;
 }
 
 interface ExerciseBase {
@@ -133,6 +135,8 @@ interface ExerciseBase {
   skill: ExerciseSkill;
   points: number;
   explanation: Localized;
+  /** Khoá ảnh trong `media.images[].key` — ảnh đề bài của riêng câu này (nghe-xem hình đúng/sai…). */
+  image?: string;
 }
 
 export interface McExercise extends ExerciseBase {
@@ -185,6 +189,25 @@ export type Exercise =
   | MatchingExercise
   | TrueFalseExercise;
 
+/**
+ * Một phần (nhóm câu) của khối bài tập, theo cấu trúc sách bài tập: tên phần, đề bài chung, ảnh/ngân hàng hình
+ * dùng chung và bản ghi âm cả phần. Tuỳ chọn — bài không khai `sections` vẫn là một danh sách phẳng như trước.
+ */
+export interface ExerciseSection {
+  /** `l01-s1`… (duy nhất trong bài). */
+  id: string;
+  title: Localized;
+  /** Đề bài chung của cả phần ("Chọn hình phù hợp với câu…"). */
+  instructions?: Localized;
+  skill?: ExerciseSkill;
+  /** Id các bài tập thuộc phần, theo thứ tự làm bài; mỗi bài tập thuộc tối đa một phần. */
+  itemIds: string[];
+  /** Khoá ảnh (`media.images[].key`) hiện làm "bảng hình" chung phía trên các câu của phần. */
+  images?: string[];
+  /** Khoá bản ghi âm (`media.audio[].key`) của cả phần — nghe nguyên đoạn. */
+  audioKey?: string;
+}
+
 export type LessonBlock = { id: string } & (
   | { type: 'vocabulary'; wordIds: string[] }
   | { type: 'grammar'; points: GrammarPoint[] }
@@ -195,13 +218,15 @@ export type LessonBlock = { id: string } & (
       passages?: DialoguePassage[];
     }
   | { type: 'writing'; chars: string[]; mode: WritingMode }
-  | { type: 'exercises'; items: Exercise[] }
+  | { type: 'exercises'; items: Exercise[]; sections?: ExerciseSection[] }
 );
 
 export type LessonBlockType = LessonBlock['type'];
 
 /** Bản ghi âm gắn với bài nhưng không thuộc lượt thoại/câu ví dụ/câu nghe nào (ngữ âm, câu dùng trong lớp…). */
 export interface LessonAudio {
+  /** Khoá ngắn (`workbook-listening`) — file `<id>-<key>.mp3` tự ghép vào bản ghi này; `sections[].audioKey` trỏ tới. */
+  key?: string;
   url: string | null;
   kind: 'pronunciation' | 'classroom' | 'other';
   hanzi?: string;
@@ -212,7 +237,8 @@ export interface LessonAudio {
 
 export interface LessonMedia {
   pptxUrl?: string | null;
-  images?: { url: string; alt?: string }[];
+  /** `key` = tên định danh ảnh (`listen-p2-a`) mà bài tập/phần tham chiếu; file `<id>-<key>.jpg` tự ghép vào đây. */
+  images?: { url: string; alt?: string; key?: string }[];
   audio?: LessonAudio[];
 }
 

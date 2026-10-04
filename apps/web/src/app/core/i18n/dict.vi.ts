@@ -243,6 +243,10 @@ export const vi = {
   'practice.retry': 'Làm lại',
   'practice.backToLesson': 'Về bài học',
 
+  'practice.inSection': 'Câu {n}/{total} của phần',
+  'ex.section.audio': 'Nghe cả phần',
+  'ex.image.open': 'Mở ảnh lớn',
+  'practice.result.bySection': 'Kết quả theo phần',
   'ex.choose': 'Chọn một đáp án',
   'ex.listen.prompt': 'Bấm để nghe rồi chọn đáp án đúng',
   'ex.listen.subject': 'đoạn âm thanh',

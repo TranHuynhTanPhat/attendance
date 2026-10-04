@@ -6,6 +6,7 @@ import type {
   Lesson,
 } from '@attendx/shared-types';
 import { audioSlots, matchAudioFilename } from './audio-filename';
+import { imageKeyFromFileName, imageKeyOf, imageKeys } from './lesson-media';
 
 const AUDIO_EXT = /\.(mp3|m4a|wav|ogg|aac)$/i;
 const IMAGE_EXT = /\.(png|jpe?g|webp|gif|svg)$/i;
@@ -52,7 +53,8 @@ export interface AudioAssignment {
 export interface ImportResolution {
   audio: AudioAssignment[];
   pptxPath: string | null;
-  images: { path: string }[];
+  /** Ảnh trực tiếp trong thư mục bài; `key` suy ra từ tên file (`<id>-<key>.jpg`) để ghép vào `media.images[]`. */
+  images: { path: string; key: string }[];
   uploads: ImportUploadItem[];
   unusedFiles: string[];
   /** Tổng số khe audio của bài (đoạn hội thoại + `media.audio[]`) / số khe đã ghép được file. */
@@ -142,7 +144,41 @@ export function resolveImport(input: ResolveInput): ImportResolution {
       message: `Thư mục bài có ${pptxFiles.length} file PowerPoint (${pptxFiles.map((d) => baseName(d.path)).join(', ')}) — chỉ để lại một file.`,
     });
   }
-  const images = direct(IMAGE_EXT).map((f) => ({ path: f.path }));
+  const images = direct(IMAGE_EXT).map((f) => ({
+    path: f.path,
+    key: imageKeyFromFileName(baseName(f.path), lessonId),
+  }));
+  const seenKeys = new Map<string, string>();
+  for (const img of images) {
+    const other = seenKeys.get(img.key);
+    if (other)
+      issues.push({
+        level: 'error',
+        path: img.path,
+        message: `Hai file ảnh cùng khoá "${img.key}" ("${baseName(other)}" và "${baseName(img.path)}") — đổi tên một file.`,
+      });
+    seenKeys.set(img.key, img.path);
+  }
+  // Ảnh được bài tập/phần tham chiếu nhưng không có file và cũng chưa có URL → báo (cảnh báo: bài vẫn nhập được).
+  const haveUrl = new Set(
+    (input.lesson.media?.images ?? [])
+      .filter((i) => i.url)
+      .flatMap((i) => {
+        const k = imageKeyOf(i);
+        return k ? [k] : [];
+      }),
+  );
+  const referenced = referencedImageKeys(input.lesson);
+  const declared = imageKeys(input.lesson.media);
+  const missingFiles = [...referenced].filter(
+    (k) => declared.has(k) && !seenKeys.has(k) && !haveUrl.has(k),
+  );
+  if (missingFiles.length > 0) {
+    issues.push({
+      level: 'warning',
+      message: `${missingFiles.length} ảnh được bài tập tham chiếu nhưng chưa có file ("${lessonId}-<khoá>.jpg") trong thư mục bài: ${missingFiles.slice(0, 8).join(', ')}${missingFiles.length > 8 ? '…' : ''}`,
+    });
+  }
 
   const lessonFolder = `hsk-lessons/${lessonId}`;
   const uploads: ImportUploadItem[] = audio.map((a) => ({
@@ -191,4 +227,20 @@ export function resolveImport(input: ResolveInput): ImportResolution {
     audioMatched: audio.length,
     issues,
   };
+}
+
+/** Mọi khoá ảnh mà bài tập (câu, lựa chọn) và phần bài tập tham chiếu. */
+export function referencedImageKeys(lesson: Lesson): Set<string> {
+  const out = new Set<string>();
+  for (const block of lesson.blocks) {
+    if (block.type !== 'exercises') continue;
+    for (const ex of block.items) {
+      if (ex.image) out.add(ex.image);
+      if (ex.type === 'mc' || ex.type === 'listen')
+        for (const o of ex.options) if (o.image) out.add(o.image);
+    }
+    for (const sec of block.sections ?? [])
+      for (const k of sec.images ?? []) out.add(k);
+  }
+  return out;
 }

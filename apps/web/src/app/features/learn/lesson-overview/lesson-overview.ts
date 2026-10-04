@@ -85,7 +85,8 @@ export class LessonOverview {
   protected readonly media = computed(() => {
     const media = this.lesson()?.media;
     const slides = media?.pptxUrl || null;
-    const images = media?.images ?? [];
+    // Ảnh khai trong bài soạn nhưng chưa có file (url rỗng) thì chưa hiện — tránh ô ảnh vỡ.
+    const images = (media?.images ?? []).filter((i) => !!i.url);
     const audio = (media?.audio ?? []).filter((a) => !!a.url);
     return slides || images.length > 0 || audio.length > 0 ? { slides, images, audio } : null;
   });

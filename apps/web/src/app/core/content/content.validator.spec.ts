@@ -188,4 +188,57 @@ describe('content.validator', () => {
     expect(listen1.type === 'listen' && listen1.audio.tts?.text).toBe('你好');
     expect(listen2.type === 'listen' && listen2.audio.url).toBeUndefined();
   });
+
+  it('parseLesson: giải khoá ảnh/âm thanh thành URL ở câu, lựa chọn và phần bài tập; bỏ qua khoá chưa có URL', () => {
+    const lesson = parseLesson({
+      schemaVersion: 1,
+      id: 'hsk2-l01',
+      title: { vi: 'x' },
+      media: {
+        images: [
+          { key: 'pic-a', url: 'https://cdn/a.jpg', alt: 'Hình A' },
+          { url: 'https://cdn/b.jpg', alt: 'pic-b: Hình B' },
+          { key: 'pic-c', url: '' },
+        ],
+        audio: [{ key: 'full', url: 'https://cdn/full.mp3', kind: 'other', title: { vi: 'x' } }],
+      },
+      blocks: [
+        {
+          id: 'l01-exercises',
+          type: 'exercises',
+          items: [
+            {
+              id: 'l01-e1',
+              type: 'mc',
+              image: 'pic-a',
+              options: [
+                { id: 'a', text: 'A', image: 'pic-b' },
+                { id: 'b', text: 'B', image: 'pic-c' },
+              ],
+            },
+          ],
+          sections: [
+            {
+              id: 'l01-s1',
+              title: { vi: 'P1' },
+              itemIds: ['l01-e1'],
+              images: ['pic-a', 'pic-c'],
+              audioKey: 'full',
+            },
+          ],
+        },
+      ],
+    });
+    const block = lesson.blocks[0];
+    if (block.type !== 'exercises') throw new Error('sai loại block');
+    const item = block.items[0];
+    expect(item.imageUrl).toBe('https://cdn/a.jpg');
+    expect(item.imageAlt).toBe('Hình A');
+    if (item.type !== 'mc') throw new Error('sai loại bài');
+    // Khoá suy từ alt "pic-b: Hình B"; khoá chưa có URL (pic-c) thì không có imageUrl.
+    expect(item.options[0]).toMatchObject({ imageUrl: 'https://cdn/b.jpg', imageAlt: 'Hình B' });
+    expect(item.options[1].imageUrl).toBeUndefined();
+    expect(block.sections?.[0].gallery).toEqual([{ url: 'https://cdn/a.jpg', alt: 'Hình A' }]);
+    expect(block.sections?.[0].audio).toEqual({ url: 'https://cdn/full.mp3' });
+  });
 });

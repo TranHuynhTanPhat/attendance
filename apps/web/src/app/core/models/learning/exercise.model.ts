@@ -13,12 +13,15 @@ interface ExerciseBase {
   skill: ExerciseSkill;
   explanation: Localized;
   points: number;
+  /** Ảnh đề bài của riêng câu này — `parseLesson` điền từ `image` (khoá trong `media.images`) khi ảnh đã có URL. */
+  imageUrl?: string;
+  imageAlt?: string;
 }
 
 export interface ExerciseOption {
   id: string;
   text?: string;
-  /** Đáp án dạng ảnh (dùng cho nghe-chọn với từ vựng cụ thể). */
+  /** Đáp án dạng ảnh (chọn hình A–F) — `parseLesson` điền từ `image` (khoá ảnh). */
   imageUrl?: string;
 }
 

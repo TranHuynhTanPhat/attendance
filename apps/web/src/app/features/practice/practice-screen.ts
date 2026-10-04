@@ -121,9 +121,20 @@ export class PracticeScreen {
       label: SKILL_LABEL[skill],
     }));
 
+    const correctIds = new Set(
+      outcome.exercises.filter((_, i) => outcome.results[i].correct).map((e) => e.id),
+    );
+    const sections = (this.block()?.sections ?? []).map((section) => ({
+      id: section.id,
+      title: section.title,
+      total: section.itemIds.length,
+      correct: section.itemIds.filter((id) => correctIds.has(id)).length,
+    }));
+
     return {
       correct,
       total,
+      sections,
       percent: total === 0 ? 0 : Math.round((correct / total) * 100),
       wrong,
       wrongGroups,

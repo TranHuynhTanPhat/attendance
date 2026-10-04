@@ -139,6 +139,7 @@ export function parseLesson(raw: unknown): Lesson {
     if (block['type'] === 'writing') need(Array.isArray(block['chars']), 'writing thiếu chars');
     if (block['type'] === 'exercises') {
       need(Array.isArray(block['items']), 'exercises thiếu items');
+      resolveExerciseMedia(block, json['media']);
       // Câu nghe: bản ghi âm thật (`audio.fileUrl`) được ưu tiên, TTS là đường lùi.
       for (const item of block['items'] as Rec[]) {
         const audio = item['audio'];
@@ -155,6 +156,58 @@ export function parseLesson(raw: unknown): Lesson {
     }
   }
   return json as unknown as Lesson;
+}
+
+/** Khoá ảnh: `key` tường minh, không có thì phần trước dấu `:` ở `alt` ("listen-p1-q1: mô tả"). */
+const ALT_KEY = /^([a-z0-9]+(?:-[a-z0-9]+)*):\s*(.*)$/s;
+
+/**
+ * Dựng URL cho ảnh/âm thanh mà bài tập và phần bài tập tham chiếu theo KHOÁ (`image`, `images`, `audioKey`):
+ * `imageUrl`/`imageAlt` ở câu và lựa chọn, `gallery`/`audio` ở phần. Khoá chưa có URL (file chưa tải lên) thì bỏ
+ * qua im lặng — bài vẫn làm được bằng chữ.
+ */
+function resolveExerciseMedia(block: Rec, media: unknown): void {
+  const images = new Map<string, { url: string; alt?: string }>();
+  const audio = new Map<string, string>();
+  if (isRec(media)) {
+    for (const img of (Array.isArray(media['images']) ? media['images'] : []) as Rec[]) {
+      if (!isRec(img) || typeof img['url'] !== 'string' || !img['url']) continue;
+      const alt = typeof img['alt'] === 'string' ? img['alt'] : '';
+      const fromAlt = ALT_KEY.exec(alt);
+      const key = typeof img['key'] === 'string' ? img['key'] : fromAlt?.[1];
+      if (!key) continue;
+      images.set(key, { url: img['url'], alt: (img['key'] ? alt : fromAlt?.[2]) || undefined });
+    }
+    for (const a of (Array.isArray(media['audio']) ? media['audio'] : []) as Rec[]) {
+      if (isRec(a) && typeof a['key'] === 'string' && typeof a['url'] === 'string' && a['url'])
+        audio.set(a['key'], a['url']);
+    }
+  }
+  const apply = (target: Rec, key: unknown): void => {
+    const image = typeof key === 'string' ? images.get(key) : undefined;
+    if (!image) return;
+    target['imageUrl'] = image.url;
+    if (image.alt) target['imageAlt'] = image.alt;
+  };
+  for (const item of block['items'] as Rec[]) {
+    apply(item, item['image']);
+    if (Array.isArray(item['options']))
+      for (const o of item['options'] as Rec[]) apply(o, o['image']);
+  }
+  if (!Array.isArray(block['sections'])) return;
+  for (const sec of block['sections'] as Rec[]) {
+    need(
+      isRec(sec) && typeof sec['id'] === 'string' && Array.isArray(sec['itemIds']),
+      'phần bài tập không hợp lệ',
+    );
+    const gallery = ((sec['images'] as unknown[] | undefined) ?? []).flatMap((k) => {
+      const image = typeof k === 'string' ? images.get(k) : undefined;
+      return image ? [image] : [];
+    });
+    if (gallery.length > 0) sec['gallery'] = gallery;
+    const url = typeof sec['audioKey'] === 'string' ? audio.get(sec['audioKey']) : undefined;
+    if (url) sec['audio'] = { url };
+  }
 }
 
 /** Dữ liệu nét chữ: hanzi-writer cần `strokes` và `medians` cùng độ dài. */

@@ -86,6 +86,32 @@
         </section>
       </div>
 
+      @if (s.sections.length > 1) {
+        <section class="rounded-xl border border-line bg-surface p-4">
+          <h2 class="mb-3 font-semibold text-fg">{{ i18n.t('practice.result.bySection') }}</h2>
+          <ul class="space-y-3">
+            @for (section of s.sections; track section.id) {
+              <li>
+                <div class="flex items-baseline justify-between gap-3 text-sm">
+                  <span class="min-w-0 truncate text-fg">{{ i18n.loc(section.title) }}</span>
+                  <span class="shrink-0 font-medium tabular-nums text-fg-muted">{{ section.correct }}/{{ section.total }}</span>
+                </div>
+                <div
+                  class="mt-1 h-2 overflow-hidden rounded-full bg-surface-muted"
+                  role="progressbar"
+                  [attr.aria-valuenow]="section.correct"
+                  aria-valuemin="0"
+                  [attr.aria-valuemax]="section.total"
+                  [attr.aria-label]="i18n.loc(section.title)"
+                >
+                  <div class="h-full rounded-full bg-brand" [style.width.%]="section.total ? (section.correct / section.total) * 100 : 0"></div>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
       @if (s.wrong.length > 0) {
         <section>
           <h2 class="mb-3 font-semibold text-fg">{{ i18n.t('practice.result.review') }}</h2>
@@ -120,7 +146,7 @@
     </div>
   } @else {
     @for (a of attempts(); track a) {
-      <app-exercise-player [items]="b.items" mode="practice" (finished)="onFinished($event)" />
+      <app-exercise-player [items]="b.items" [groups]="b.sections ?? []" mode="practice" (finished)="onFinished($event)" />
     }
   }
 }

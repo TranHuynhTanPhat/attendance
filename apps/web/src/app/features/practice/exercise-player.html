@@ -8,6 +8,48 @@
     } @else if (sectionLabel()) {
       <p class="text-xs font-semibold uppercase tracking-wide text-fg-subtle">{{ sectionLabel() }}</p>
     }
+    @if (group(); as g) {
+      <section class="space-y-3 rounded-2xl border border-line bg-surface-muted p-4" [attr.aria-label]="i18n.loc(g.section.title)">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="flex min-w-0 items-center gap-2 text-sm font-semibold text-fg">
+            @if (g.section.skill; as skill) {
+              <svg [lucideIcon]="skillIcon[skill]" [size]="18" class="shrink-0 text-brand-text" aria-hidden="true"></svg>
+            }
+            <span class="truncate">{{ i18n.loc(g.section.title) }}</span>
+          </p>
+          <span class="shrink-0 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium tabular-nums text-fg-muted">
+            {{ i18n.t('practice.inSection', { n: g.position, total: g.size }) }}
+          </span>
+        </div>
+        @if (g.section.instructions; as instructions) {
+          <p class="text-sm leading-relaxed text-fg-muted"><app-mixed-text [text]="i18n.loc(instructions)" size="sm" /></p>
+        }
+        @if (g.section.gallery; as gallery) {
+          <ul class="grid gap-2" [class.grid-cols-1]="gallery.length === 1" [class.grid-cols-2]="gallery.length > 1" [class.sm:grid-cols-3]="gallery.length > 1">
+            @for (image of gallery; track image.url) {
+              <li class="overflow-hidden rounded-xl border border-line bg-surface">
+                <a [href]="zoom(image.url)" target="_blank" rel="noopener noreferrer" class="block" [attr.aria-label]="i18n.t('ex.image.open')">
+                  <img [src]="photo(image.url)" [alt]="image.alt ?? ''" loading="lazy" class="mx-auto max-h-72 w-auto max-w-full object-contain" />
+                </a>
+              </li>
+            }
+          </ul>
+        }
+        @if (g.section.audio?.url; as audioUrl) {
+          <div>
+            <p class="mb-1 text-xs font-medium text-fg-subtle">{{ i18n.t('ex.section.audio') }}</p>
+            <audio controls preload="none" [src]="audioUrl" class="w-full" [attr.aria-label]="i18n.t('ex.section.audio')"></audio>
+          </div>
+        }
+      </section>
+    }
+    @if (ex.imageUrl; as imageUrl) {
+      <figure class="overflow-hidden rounded-2xl border border-line bg-surface-muted">
+        <a [href]="zoom(imageUrl)" target="_blank" rel="noopener noreferrer" class="block" [attr.aria-label]="i18n.t('ex.image.open')">
+          <img [src]="photo(imageUrl)" [alt]="ex.imageAlt ?? ''" class="mx-auto max-h-44 w-auto max-w-full object-contain sm:max-h-64" />
+        </a>
+      </figure>
+    }
     @for (item of currentList(); track item.id) {
       @if (item.type === 'mc' || item.type === 'listen') {
         <app-choice-exercise [exercise]="item" [initial]="savedAnswer()" [locked]="locked()" [result]="result()" (answerChange)="onAnswer($event)" />

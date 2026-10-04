@@ -132,3 +132,48 @@ describe('ChoiceExercise — tốc độ nghe', () => {
     expect(audio.play).not.toHaveBeenCalled();
   });
 });
+
+describe('ChoiceExercise — nhãn lựa chọn và ảnh', () => {
+  const withOptions = (options: MultipleChoiceExercise['options']): MultipleChoiceExercise => ({
+    ...mc,
+    options,
+  });
+
+  function render(exercise: MultipleChoiceExercise): HTMLElement {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthService, useValue: { currentUser: signal({ id: 'u1' }).asReadonly() } },
+        {
+          provide: AudioService,
+          useValue: { statusOf: () => 'idle', canPlay: () => true, play: vi.fn(), stop: vi.fn() },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(ChoiceExercise);
+    fixture.componentRef.setInput('exercise', exercise);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('bỏ tiền tố "A. " mà bản soạn ghi sẵn, chữ cái hiện ở huy hiệu', () => {
+    const el = render(
+      withOptions([
+        { id: 'a', text: 'A. con mèo' },
+        { id: 'b', text: 'B. tách trà' },
+      ]),
+    );
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('button[role="radio"]')];
+    expect(buttons[0].textContent?.replace(/\s+/g, ' ').trim()).toBe('A con mèo');
+    expect(buttons[1].textContent?.replace(/\s+/g, ' ').trim()).toBe('B tách trà');
+  });
+
+  it('lựa chọn có ảnh hiện ảnh kèm huy hiệu chữ cái', () => {
+    const el = render(
+      withOptions([
+        { id: 'a', text: 'con mèo', imageUrl: 'https://cdn/a.jpg' },
+        { id: 'b', text: 'tách trà', imageUrl: 'https://cdn/b.jpg' },
+      ]),
+    );
+    expect(el.querySelectorAll('button[role="radio"] img')).toHaveLength(2);
+  });
+});

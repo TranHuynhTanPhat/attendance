@@ -1,5 +1,6 @@
 import type { Lesson } from '@attendx/shared-types';
 import {
+  type AudioSlot,
   audioSlots,
   expectedFileSuffix,
   matchAudioFilename,
@@ -10,7 +11,7 @@ const lesson = (passageCount: number, mediaCount: number): Lesson => ({
   id: 'hsk3-l01',
   band: 3,
   order: 1,
-  title: { vi: 'x' },
+  title: { vi: 'x', en: 'x' },
   summary: { vi: 'x' },
   blocks: [
     {
@@ -137,5 +138,55 @@ describe('matchAudioFilename — quy ước docs/hsk3-l01 (4 đoạn hội tho�
     expect(matchAudioFilename('hsk2-l03-word-p1.mp3', noDialogue).matched).toBe(
       false,
     );
+  });
+});
+
+describe('matchAudioFilename — khoá `key` của media.audio (2026-10-04)', () => {
+  const slots: AudioSlot[] = [
+    { target: 'blocks[dialogue].passages[0].audioUrl', kind: 'passage' },
+    { target: 'media.audio[0].url', kind: 'media', key: 'pronunciation' },
+    {
+      target: 'media.audio[1].url',
+      kind: 'media',
+      key: 'workbook-pronunciation',
+    },
+    { target: 'media.audio[2].url', kind: 'media' },
+  ];
+
+  it('ghép theo khoá, không cần số -t<N>', () => {
+    expect(matchAudioFilename('hsk2-l01-pronunciation.mp3', slots)).toEqual({
+      matched: true,
+      target: 'media.audio[0].url',
+    });
+  });
+
+  it('nhiều khoá cùng khớp thì lấy khoá dài nhất', () => {
+    expect(
+      matchAudioFilename('hsk2-l01-workbook-pronunciation.mp3', slots),
+    ).toEqual({ matched: true, target: 'media.audio[1].url' });
+  });
+
+  it('không có khoá khớp thì vẫn là "không dùng" (không lỗi)', () => {
+    expect(matchAudioFilename('hsk2-l01-other.mp3', slots)).toEqual({
+      matched: false,
+      issue: null,
+    });
+  });
+
+  it('đánh số -p/-t vẫn ưu tiên và dùng được song song', () => {
+    expect(matchAudioFilename('hsk2-l01-x-t4.mp3', slots)).toEqual({
+      matched: true,
+      target: 'media.audio[2].url',
+    });
+  });
+
+  it('audioSlots mang theo key của media.audio', () => {
+    const l = lesson(0, 1);
+    l.media = {
+      audio: [
+        { key: 'abc', url: null, kind: 'other', title: { vi: 'x', en: 'x' } },
+      ],
+    };
+    expect(audioSlots(l).find((s) => s.kind === 'media')?.key).toBe('abc');
   });
 });
