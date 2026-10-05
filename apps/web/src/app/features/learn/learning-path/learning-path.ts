@@ -5,7 +5,14 @@ import { ContentService } from '../../../core/content/content.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { ProgressStore } from '../../../core/learning/progress.store';
 import { LevelSummary } from '../../../core/models/learning/content.model';
-import { HSK_BANDS, HskBand } from '../../../core/models/learning/hsk.model';
+import {
+  HskBand,
+  HskVersion,
+  MAX_BAND,
+  bandsOf,
+  findLevel,
+  versionOf,
+} from '../../../core/models/learning/hsk.model';
 import { DownloadManager } from '../../../core/offline/download-manager';
 import { OnlineService } from '../../../core/offline/online.service';
 import { LearnerSettingsStore } from '../../../core/settings/learner-settings.store';
@@ -42,16 +49,21 @@ export class LearningPath {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly levels = signal<LevelSummary[]>([]);
+  protected readonly version = signal<HskVersion>(this.learner.hskVersion());
   protected readonly band = signal<HskBand>(this.learner.band());
 
-  protected readonly bandOptions: SegmentedOption<HskBand>[] = HSK_BANDS.map((b) => ({
-    value: b,
-    label: String(b),
-  }));
-
-  protected readonly level = computed(
-    () => this.levels().find((l) => l.band === this.band()) ?? null,
+  /** Chỉ hiện bộ chọn phiên bản khi mục lục thật sự có nhiều hơn một phiên bản. */
+  protected readonly versionOptions = computed<SegmentedOption<HskVersion>[]>(() => {
+    const present = new Set(this.levels().map((l) => versionOf(l)));
+    return (['3.0', '2.0'] as const)
+      .filter((v) => present.has(v))
+      .map((v) => ({ value: v, label: `HSK ${v}` }));
+  });
+  protected readonly bandOptions = computed<SegmentedOption<HskBand>[]>(() =>
+    bandsOf(this.version()).map((b) => ({ value: b, label: String(b) })),
   );
+
+  protected readonly level = computed(() => findLevel(this.levels(), this.band(), this.version()));
   protected readonly lessons = computed(() => this.level()?.lessons ?? []);
   protected readonly lessonIds = computed(() => this.lessons().map((l) => l.id));
 
@@ -81,6 +93,12 @@ export class LearningPath {
         this.loading.set(false);
       },
     });
+  }
+
+  protected setVersion(version: HskVersion): void {
+    this.version.set(version);
+    this.band.update((b) => Math.min(b, MAX_BAND[version]) as HskBand);
+    this.learner.setVersion(version);
   }
 
   protected lessonPercent(id: string, blockCount: number): number {

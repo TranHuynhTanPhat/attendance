@@ -6,6 +6,13 @@
 
 export type HskBand = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
+/**
+ * Phiên bản chuẩn HSK mà bài/từ vựng thuộc về. `3.0` (9 band) là mặc định — bài/từ không khai `version` được hiểu
+ * là 3.0; `2.0` chỉ có band 1–6. Id bài: `hsk<band>-l<nn>` cho 3.0, `hsk<band>-v2-l<nn>` cho 2.0
+ * (`lessonIdOf`). Hằng số/hàm cần lúc chạy ở web nằm ở `core/models/learning/hsk.model.ts`, không ở đây.
+ */
+export type HskVersion = '3.0' | '2.0';
+
 /** Văn bản đa ngôn ngữ; ở dữ liệu soạn theo schema cả `vi` lẫn `en` đều có. */
 export interface Localized {
   vi: string;
@@ -48,8 +55,10 @@ export interface Word {
   id: string;
   hanzi: string;
   pinyin: string;
-  /** Band từ vựng được giới thiệu lần đầu. */
+  /** Band từ vựng được giới thiệu lần đầu (theo `version`). */
   band: HskBand;
+  /** Phiên bản chuẩn HSK; vắng ⇒ 3.0. Id từ là khoá toàn cục nên một id chỉ thuộc một phiên bản. */
+  version?: HskVersion;
   partOfSpeech?: PartOfSpeech;
   meaning: Localized;
   example?: WordExample;
@@ -248,8 +257,10 @@ export interface LessonMedia {
 
 export interface Lesson {
   schemaVersion: number;
-  /** `hsk<band>-l<nn>` */
+  /** `hsk<band>-l<nn>` (3.0) hoặc `hsk<band>-v2-l<nn>` (2.0) */
   id: string;
+  /** Phiên bản chuẩn HSK; vắng ⇒ 3.0 (API ghi tường minh khi nhập). */
+  version?: HskVersion;
   band: HskBand;
   order: number;
   title: Localized;
@@ -263,6 +274,7 @@ export type LessonStatus = 'draft' | 'published';
 /** Dòng tóm tắt bài trong mục lục (không kèm block). */
 export interface LessonSummary {
   id: string;
+  version: HskVersion;
   band: HskBand;
   order: number;
   title: Localized;
@@ -276,6 +288,7 @@ export interface LessonSummary {
 }
 
 export interface LevelSummary {
+  version: HskVersion;
   band: HskBand;
   title: Localized;
   lessons: LessonSummary[];
@@ -296,6 +309,7 @@ export interface LessonOpeningRow {
 /** Một dòng bài học trong màn "Bài học" của một lớp cụ thể — chỉ bài `published`, kèm đã mở cho lớp này chưa. */
 export interface ClassLessonRow {
   lessonId: string;
+  version: HskVersion;
   band: HskBand;
   order: number;
   title: Localized;

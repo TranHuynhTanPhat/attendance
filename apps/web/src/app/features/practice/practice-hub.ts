@@ -7,7 +7,14 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { buildExerciseOutline } from '../../core/learning/exercise-outline';
 import { ProgressStore } from '../../core/learning/progress.store';
 import { Lesson, LevelSummary } from '../../core/models/learning/content.model';
-import { HSK_BANDS, HskBand } from '../../core/models/learning/hsk.model';
+import {
+  HskBand,
+  HskVersion,
+  MAX_BAND,
+  bandsOf,
+  findLevel,
+  versionOf,
+} from '../../core/models/learning/hsk.model';
 import { ExerciseType } from '../../core/models/learning/exercise.model';
 import { LearnerSettingsStore } from '../../core/settings/learner-settings.store';
 import { Button } from '../../shared/ui/button/button';
@@ -48,6 +55,7 @@ export class PracticeHub {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly levels = signal<LevelSummary[]>([]);
+  protected readonly version = signal<HskVersion>(this.learner.hskVersion());
   protected readonly band = signal<HskBand>(this.learner.band());
   protected readonly selectedId = signal<string | null>(null);
 
@@ -56,14 +64,20 @@ export class PracticeHub {
   protected readonly lesson = signal<Lesson | null>(null);
 
   protected readonly skillIcon = SKILL_ICON;
-  protected readonly bandOptions: SegmentedOption<HskBand>[] = HSK_BANDS.map((b) => ({
-    value: b,
-    label: String(b),
-  }));
+  /** Chỉ hiện bộ chọn phiên bản khi mục lục thật sự có nhiều hơn một phiên bản. */
+  protected readonly versionOptions = computed<SegmentedOption<HskVersion>[]>(() => {
+    const present = new Set(this.levels().map((l) => versionOf(l)));
+    return (['3.0', '2.0'] as const)
+      .filter((v) => present.has(v))
+      .map((v) => ({ value: v, label: `HSK ${v}` }));
+  });
+  protected readonly bandOptions = computed<SegmentedOption<HskBand>[]>(() =>
+    bandsOf(this.version()).map((b) => ({ value: b, label: String(b) })),
+  );
 
   /** Chỉ những bài có khối bài tập mới chọn được. */
   protected readonly lessons = computed(() =>
-    (this.levels().find((l) => l.band === this.band())?.lessons ?? []).filter((l) =>
+    (findLevel(this.levels(), this.band(), this.version())?.lessons ?? []).filter((l) =>
       l.blockTypes.includes('exercises'),
     ),
   );
@@ -101,6 +115,13 @@ export class PracticeHub {
         this.loading.set(false);
       },
     });
+  }
+
+  protected setVersion(version: HskVersion): void {
+    this.version.set(version);
+    this.band.update((b) => Math.min(b, MAX_BAND[version]) as HskBand);
+    this.learner.setVersion(version);
+    this.selectFirst();
   }
 
   protected setBand(band: HskBand): void {

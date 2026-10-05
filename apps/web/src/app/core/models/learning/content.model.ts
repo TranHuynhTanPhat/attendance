@@ -1,4 +1,4 @@
-import { HskBand, Localized } from './hsk.model';
+import { HskBand, HskVersion, Localized } from './hsk.model';
 import { Exercise, ExerciseSkill } from './exercise.model';
 import { MockTestSummary } from './mock-test.model';
 
@@ -52,6 +52,8 @@ export interface Word {
   /** Có thể thiếu (schema cho phép bỏ). */
   partOfSpeech?: PartOfSpeech;
   band: HskBand;
+  /** Phiên bản chuẩn HSK mà `band` thuộc về; thiếu ⇒ 3.0 (xem `versionOf`). */
+  version?: HskVersion;
   meaning: Localized;
   /** Bộ thủ: schema mới không có, chỉ còn ở nội dung tĩnh cũ — thiếu thì giao diện ẩn mục này. */
   radicals?: Radical[];
@@ -190,6 +192,8 @@ export interface LessonMedia {
 export interface Lesson {
   schemaVersion: number;
   id: string;
+  /** Thiếu ⇒ 3.0. */
+  version?: HskVersion;
   band: HskBand;
   order: number;
   title: Localized;
@@ -201,6 +205,8 @@ export interface Lesson {
 /** Dòng tóm tắt bài trong index.json (không kèm nội dung block). */
 export interface LessonSummary {
   id: string;
+  /** `parseIndex`/`parseApiIndex` luôn điền; thiếu ⇒ 3.0. */
+  version?: HskVersion;
   band: HskBand;
   order: number;
   title: Localized;
@@ -215,6 +221,8 @@ export interface LessonSummary {
 }
 
 export interface LevelSummary {
+  /** `parseIndex`/`parseApiIndex` luôn điền; thiếu ⇒ 3.0. Một band có thể xuất hiện ở cả hai phiên bản. */
+  version?: HskVersion;
   band: HskBand;
   title: Localized;
   /** Đường dẫn file từ vựng của cấp, vd "hsk1/words.json". Rỗng với cấp lấy từ API. */

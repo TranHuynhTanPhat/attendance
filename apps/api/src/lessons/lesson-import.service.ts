@@ -35,6 +35,7 @@ import {
   resolveImport,
 } from './import-resolver';
 import { Word } from './word.entity';
+import { MAX_BAND, versionOf } from './hsk-version';
 
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
@@ -66,6 +67,7 @@ function canonical(v: unknown): unknown {
 const json = (v: unknown) => JSON.stringify(canonical(v));
 
 const sameWord = (row: Word, w: WireWord): boolean =>
+  row.version === versionOf(w) &&
   row.hanzi === w.hanzi &&
   row.pinyin === w.pinyin &&
   row.band === w.band &&
@@ -160,6 +162,7 @@ export class LessonImportService {
     // `audio-filename.ts`), pptx/ảnh theo file trong thư mục (thắng giá trị tác giả điền sẵn; không có file mới thì
     // giữ giá trị cũ).
     const finalLesson: WireLesson = structuredClone(lesson);
+    finalLesson.version = versionOf(lesson); // ghi tường minh (bài cũ không có trường này ⇒ 3.0)
     for (const a of resolution.audio) {
       setTarget(finalLesson, a.target, uploaded[a.path].url);
     }
@@ -199,6 +202,7 @@ export class LessonImportService {
         const target = row ?? manager.create(Word, { id: incoming.id });
         target.hanzi = incoming.hanzi;
         target.pinyin = incoming.pinyin;
+        target.version = versionOf(incoming);
         target.band = incoming.band;
         target.partOfSpeech = incoming.partOfSpeech ?? null;
         target.meaning = incoming.meaning;
@@ -221,6 +225,7 @@ export class LessonImportService {
 
       await manager.save(Lesson, {
         id: finalLesson.id,
+        version: versionOf(finalLesson),
         band: finalLesson.band,
         order: finalLesson.order,
         title: finalLesson.title,
@@ -320,6 +325,20 @@ export class LessonImportService {
       const wordIssues = validateWordSchema(w, `[${i}]`);
       if (wordIssues.length) return void issues.push(...wordIssues);
       const word = w as WireWord;
+      // Từ không khai `version` thừa hưởng phiên bản của bài đang nhập (words.json cũ không có trường này).
+      if (word.version && word.version !== versionOf(lesson)) {
+        issues.push({
+          level: 'error',
+          message: `Từ "${word.id}" khai version ${word.version} nhưng bài là HSK ${versionOf(lesson)} — mỗi bài chỉ nhập từ cùng phiên bản.`,
+        });
+      }
+      word.version = versionOf(lesson);
+      if (word.band > MAX_BAND[word.version]) {
+        issues.push({
+          level: 'error',
+          message: `Từ "${word.id}": HSK ${word.version} chỉ có band 1–${MAX_BAND[word.version]} (khai band=${word.band}).`,
+        });
+      }
       const prev = words.get(word.id);
       if (prev && json(prev) !== json(word)) {
         issues.push({
@@ -347,6 +366,18 @@ export class LessonImportService {
       where: { id: In([...new Set([...lessonWordIds, ...words.keys()])]) },
     });
     const dbById = new Map(dbWords.map((r) => [r.id, r]));
+
+    // Id từ là khoá toàn cục: một id chỉ thuộc MỘT phiên bản. Từ cùng id đã có ở phiên bản khác thì không ghi đè
+    // được (sẽ làm hỏng bài của phiên bản kia) — người soạn phải đặt id riêng cho bản này (vd `w-2-nihao`).
+    for (const id of new Set([...lessonWordIds, ...words.keys()])) {
+      const row = dbById.get(id);
+      if (row && row.version !== versionOf(lesson)) {
+        issues.push({
+          level: 'error',
+          message: `Từ "${id}" đã thuộc HSK ${row.version} trong CSDL; bài này là HSK ${versionOf(lesson)}. Id từ là duy nhất toàn hệ thống — hãy đặt id khác cho bản ${versionOf(lesson)}.`,
+        });
+      }
+    }
 
     for (const id of lessonWordIds) {
       if (!words.has(id) && !dbById.has(id)) {
@@ -400,12 +431,16 @@ export class LessonImportService {
     // So với bản đã có trong CSDL
     const existing = await this.lessons.findOne({ where: { id: lesson.id } });
     const clash = await this.lessons.findOne({
-      where: { band: lesson.band, order: lesson.order },
+      where: {
+        version: versionOf(lesson),
+        band: lesson.band,
+        order: lesson.order,
+      },
     });
     if (clash && clash.id !== lesson.id) {
       issues.push({
         level: 'error',
-        message: `Band ${lesson.band}, thứ tự ${lesson.order} đã thuộc bài "${clash.id}".`,
+        message: `HSK ${versionOf(lesson)} band ${lesson.band}, thứ tự ${lesson.order} đã thuộc bài "${clash.id}".`,
       });
     }
     let removedIds: string[] = [];

@@ -2,6 +2,7 @@
  * Sinh từ hsk-lesson.schema.json của skill soan-giao-trinh-hsk-website — sửa schema ở nguồn rồi sinh lại.
  * MỞ RỘNG 2026-10-04 (tuỳ chọn, bài cũ vẫn hợp lệ — xem docs/dinh-dang-bai-soan.md): `media.images[].key`,
  * `media.audio[].key`, `exercisesBlock.sections`, `image` ở bài tập và lựa chọn. Bản của skill chưa có các trường này.
+ * MỞ RỘNG 2026-10-05: `version` ("3.0" | "2.0", vắng ⇒ 3.0) + id dạng `hsk<band>-v2-l<nn>` cho HSK 2.0.
  */
 /** Khoá ngắn tham chiếu ảnh/âm thanh: chữ thường, số, gạch ngang (`listen-p2-a`). */
 const KEY_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$';
@@ -26,14 +27,20 @@ export const lessonSchema = {
     },
     id: {
       type: 'string',
-      pattern: '^hsk\\d+-l\\d+$',
-      description: "Unique lesson identifier (e.g., 'hsk1-l01')",
+      pattern: '^hsk\\d+(-v2)?-l\\d+$',
+      description:
+        "Unique lesson identifier (e.g., 'hsk1-l01' for HSK 3.0, 'hsk1-v2-l01' for HSK 2.0)",
+    },
+    version: {
+      type: 'string',
+      enum: ['3.0', '2.0'],
+      description: 'HSK standard version; absent means 3.0',
     },
     band: {
       type: 'integer',
       minimum: 1,
       maximum: 9,
-      description: 'HSK band (1-9)',
+      description: 'HSK band (1-9; HSK 2.0 only has 1-6)',
     },
     order: {
       type: 'integer',

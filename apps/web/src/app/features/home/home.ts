@@ -7,6 +7,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { evaluateBadges } from '../../core/learning/badges';
 import { LearningStats } from '../../core/learning/learning-stats';
 import { levelProgress, nextLesson } from '../../core/learning/level-progress';
+import { DEFAULT_HSK_VERSION, findLevel } from '../../core/models/learning/hsk.model';
 import { ProgressStore } from '../../core/learning/progress.store';
 import { SrsStore } from '../../core/learning/srs/srs.store';
 import { LevelSummary, Word } from '../../core/models/learning/content.model';
@@ -55,8 +56,13 @@ export class Home {
   private readonly leechWords = signal<ReadonlyMap<string, Word>>(new Map());
 
   protected readonly band = this.learner.band;
-  protected readonly level = computed(
-    () => this.levels().find((l) => l.band === this.band()) ?? null,
+  protected readonly version = this.learner.hskVersion;
+  protected readonly level = computed(() => findLevel(this.levels(), this.band(), this.version()));
+  /** "1" hoặc "1 (2.0)" — chỉ ghi phiên bản khi không phải 3.0 mặc định. */
+  protected readonly bandLabel = computed(() =>
+    this.version() === DEFAULT_HSK_VERSION
+      ? `${this.band()}`
+      : `${this.band()} (${this.version()})`,
   );
   protected readonly levelProgress = computed(() =>
     levelProgress(this.level(), (id) => this.progress.doneCount(id)),

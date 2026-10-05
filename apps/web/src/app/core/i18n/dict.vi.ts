@@ -137,6 +137,9 @@ export const vi = {
 
   'learn.subtitle': 'Học theo từng bài: từ vựng, ngữ pháp, hội thoại rồi luyện tập.',
   'learn.pickBand': 'Cấp HSK',
+  'learn.pickVersion': 'Phiên bản HSK',
+  'settings.hskVersion': 'Phiên bản HSK',
+  'settings.hskVersion.hint': 'Chuẩn HSK bạn đang học: 3.0 (9 cấp) hoặc 2.0 (6 cấp).',
   'learn.comingSoon': 'Cấp này sắp có bài học. Bạn hãy chọn HSK 1 để bắt đầu.',
   'learn.bandProgress': 'Tiến độ',
   'learn.wordCount': '{n} từ',

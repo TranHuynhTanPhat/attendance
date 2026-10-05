@@ -31,6 +31,19 @@
       />
     </div>
     <div>
+      <label for="lesson-version" class="mb-1 block text-xs text-fg-muted">Phiên bản</label>
+      <select
+        id="lesson-version"
+        (change)="onVersion($event)"
+        class="rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-fg focus:outline-none focus:ring-2 focus:ring-brand"
+      >
+        <option value="">Tất cả</option>
+        @for (v of versions; track v) {
+          <option [value]="v">HSK {{ v }}</option>
+        }
+      </select>
+    </div>
+    <div>
       <label for="lesson-band" class="mb-1 block text-xs text-fg-muted">Band</label>
       <select
         id="lesson-band"
@@ -92,7 +105,7 @@
                   >{{ lesson.title.vi }}</a
                 >
                 <p class="text-xs text-fg-muted">
-                  {{ lesson.id }} · HSK {{ lesson.band }} · bài {{ lesson.order }}
+                  {{ lesson.id }} · HSK {{ lesson.version }} · cấp {{ lesson.band }} · bài {{ lesson.order }}
                 </p>
               </td>
               <td class="px-4 py-3 tabular-nums text-fg-muted">{{ lesson.wordCount }}</td>

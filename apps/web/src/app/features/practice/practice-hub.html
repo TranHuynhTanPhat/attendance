@@ -4,14 +4,27 @@
       <h1 class="text-2xl font-semibold text-fg">{{ i18n.t('nav.practice') }}</h1>
       <p class="mt-1 text-fg-muted">{{ i18n.t('practiceHub.subtitle') }}</p>
     </div>
-    <div>
-      <p class="mb-1.5 text-xs font-medium text-fg-muted">{{ i18n.t('learn.pickBand') }}</p>
-      <app-segmented
-        [options]="bandOptions"
-        [value]="band()"
-        [ariaLabel]="i18n.t('learn.pickBand')"
-        (valueChange)="setBand($event)"
-      />
+    <div class="flex flex-wrap items-end gap-4">
+      @if (versionOptions().length > 1) {
+        <div>
+          <p class="mb-1.5 text-xs font-medium text-fg-muted">{{ i18n.t('learn.pickVersion') }}</p>
+          <app-segmented
+            [options]="versionOptions()"
+            [value]="version()"
+            [ariaLabel]="i18n.t('learn.pickVersion')"
+            (valueChange)="setVersion($event)"
+          />
+        </div>
+      }
+      <div>
+        <p class="mb-1.5 text-xs font-medium text-fg-muted">{{ i18n.t('learn.pickBand') }}</p>
+        <app-segmented
+          [options]="bandOptions()"
+          [value]="band()"
+          [ariaLabel]="i18n.t('learn.pickBand')"
+          (valueChange)="setBand($event)"
+        />
+      </div>
     </div>
   </div>
 

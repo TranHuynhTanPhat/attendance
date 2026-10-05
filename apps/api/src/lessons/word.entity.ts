@@ -1,4 +1,5 @@
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
@@ -6,10 +7,11 @@ import {
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import type { Localized, WordExample } from '@attendx/shared-types';
+import type { HskVersion, Localized, WordExample } from '@attendx/shared-types';
 
 /** Từ vựng HSK (theo `hsk-word.schema.json`). `id` là khoá nghiệp vụ `w-…` do người soạn đặt, ổn định giữa các bài. */
 @Entity('words')
+@Check('CHK_words_version', `"version" IN ('3.0', '2.0')`)
 export class Word {
   @PrimaryColumn({ type: 'varchar' })
   id: string;
@@ -19,6 +21,10 @@ export class Word {
 
   @Column({ type: 'varchar' })
   pinyin: string;
+
+  /** Phiên bản chuẩn HSK mà `band` thuộc về. Id từ là khoá toàn cục nên một id chỉ thuộc một phiên bản. */
+  @Column({ type: 'varchar', length: 8, default: '3.0' })
+  version: HskVersion;
 
   /** Band từ vựng được giới thiệu lần đầu. */
   @Index()

@@ -4,7 +4,9 @@ import { IsIn, IsString, Matches } from 'class-validator';
 export class UploadLessonFileDto {
   @ApiProperty({ example: 'hsk1-l01' })
   @IsString()
-  @Matches(/^hsk\d+-l\d+$/, { message: 'lessonId phải dạng hsk1-l01' })
+  @Matches(/^hsk\d+(-v2)?-l\d+$/, {
+    message: 'lessonId phải dạng hsk1-l01 (3.0) hoặc hsk1-v2-l01 (2.0)',
+  })
   lessonId: string;
 
   @ApiProperty({ enum: ['pptx', 'image', 'audio'] })

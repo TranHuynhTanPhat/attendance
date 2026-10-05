@@ -22,7 +22,7 @@
       <svg icon lucideBookOpen [size]="24"></svg>
     </app-stat-tile>
     <app-stat-tile
-      [label]="i18n.t('home.kpi.level', { band: band() })"
+      [label]="i18n.t('home.kpi.level', { band: bandLabel() })"
       [value]="levelProgress().percent + '%'"
       [hint]="i18n.t('home.kpi.levelHint', { done: levelProgress().lessonsDone, total: levelProgress().lessons })"
     >

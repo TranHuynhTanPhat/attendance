@@ -20,6 +20,7 @@ import { FocusChrome } from '../../core/layout/focus-chrome';
 import { exercisePrompt } from '../../core/learning/exercise-text';
 import { ProgressStore } from '../../core/learning/progress.store';
 import { Lesson } from '../../core/models/learning/content.model';
+import { versionOf } from '../../core/models/learning/hsk.model';
 import { Exercise, ExerciseSkill } from '../../core/models/learning/exercise.model';
 import { Button } from '../../shared/ui/button/button';
 import { StateBlock } from '../../shared/ui/state-block/state-block';
@@ -294,7 +295,11 @@ export class PracticeScreen {
   /** Bài kế tiếp theo `order`: cùng cấp trước, hết cấp thì bài đầu của cấp kế (theo `band` tăng dần). */
   private loadNextLessonId(lesson: Lesson): void {
     this.content.levels().subscribe((levels) => {
-      const sorted = [...levels].sort((a, b) => a.band - b.band);
+      // Chỉ trong CÙNG phiên bản HSK: hết HSK 2.0 band 6 không nhảy sang HSK 3.0 band 1.
+      const version = versionOf(lesson);
+      const sorted = levels
+        .filter((lv) => versionOf(lv) === version)
+        .sort((a, b) => a.band - b.band);
       const levelIndex = sorted.findIndex((lv) => lv.band === lesson.band);
       if (levelIndex < 0) return;
 

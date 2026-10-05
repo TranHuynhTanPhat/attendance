@@ -13,6 +13,12 @@ export const wordSchema = {
       description:
         "Khớp đúng pattern wordIds trong hsk-lesson.schema.json, ví dụ 'w-nihao'",
     },
+    version: {
+      type: 'string',
+      enum: ['3.0', '2.0'],
+      description:
+        'HSK standard version that `band` refers to; absent means 3.0 (or the version of the lesson being imported)',
+    },
     hanzi: {
       type: 'string',
     },

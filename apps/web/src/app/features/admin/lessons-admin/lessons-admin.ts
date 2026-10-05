@@ -9,6 +9,7 @@ import {
   LucideTrash2,
 } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';
+import { HSK_VERSIONS, HskVersion } from '../../../core/models/learning/hsk.model';
 import { AdminLessonSummary, LessonStatus } from '../../../core/models/lesson-import.model';
 import { LessonsAdminService } from '../../../core/services/lessons-admin.service';
 import { apiErrorMessage } from '../../../core/utils/http-error.util';
@@ -48,6 +49,8 @@ export class LessonsAdmin {
   protected readonly total = signal(0);
   protected readonly page = signal(1);
   protected readonly keyword = signal('');
+  protected readonly versions: readonly HskVersion[] = HSK_VERSIONS;
+  protected readonly version = signal<HskVersion | undefined>(undefined);
   protected readonly band = signal<number | undefined>(undefined);
   protected readonly status = signal<LessonStatus | undefined>(undefined);
   protected readonly busyId = signal<string | null>(null);
@@ -66,6 +69,7 @@ export class LessonsAdmin {
         page,
         limit: PAGE_SIZE,
         search: this.keyword().trim() || undefined,
+        version: this.version(),
         band: this.band(),
         status: this.status(),
       })
@@ -86,6 +90,12 @@ export class LessonsAdmin {
     this.keyword.set((event.target as HTMLInputElement).value);
     clearTimeout(this.searchTimer);
     this.searchTimer = setTimeout(() => this.load(1), SEARCH_DEBOUNCE_MS);
+  }
+
+  protected onVersion(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value as HskVersion | '';
+    this.version.set(value || undefined);
+    this.load(1);
   }
 
   protected onBand(event: Event): void {

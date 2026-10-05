@@ -1,6 +1,8 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import type { HskVersion } from '@attendx/shared-types';
+import { HSK_VERSIONS } from '../hsk-version';
 
 export class WordsQueryDto {
   @ApiPropertyOptional({
@@ -17,4 +19,12 @@ export class WordsQueryDto {
   @Min(1)
   @Max(9)
   band?: number;
+
+  @ApiPropertyOptional({
+    enum: HSK_VERSIONS,
+    description: 'Phiên bản chuẩn HSK; bỏ trống = mọi phiên bản',
+  })
+  @IsOptional()
+  @IsIn(HSK_VERSIONS)
+  version?: HskVersion;
 }

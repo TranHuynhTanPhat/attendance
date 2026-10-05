@@ -5,6 +5,7 @@ import {
   LevelSummary,
   WordsFile,
 } from '../models/learning/content.model';
+import { DEFAULT_HSK_VERSION, isHskVersion } from '../models/learning/hsk.model';
 import { MockTest } from '../models/learning/mock-test.model';
 
 /** Lỗi nội dung: file thiếu (Vercel trả HTML 200 cho URL không tồn tại), sai schema, sai version. */
@@ -32,6 +33,15 @@ function checkVersion(raw: unknown, what: string): Rec {
   return raw;
 }
 
+/** `version` vắng ⇒ 3.0 (nội dung/bài cũ); có mà không phải phiên bản đã biết ⇒ lỗi (không đoán). */
+function fillVersion(item: Rec, what: string): void {
+  if (item['version'] === undefined || item['version'] === null) {
+    item['version'] = DEFAULT_HSK_VERSION;
+    return;
+  }
+  need(isHskVersion(item['version']), `${what} có version lạ: ${String(item['version'])}`);
+}
+
 const tts = (text: string) => ({ tts: { text, lang: 'zh-CN' as const } });
 
 /**
@@ -51,11 +61,13 @@ export function parseIndex(raw: unknown): ContentIndex {
     need(isRec(level) && typeof level['band'] === 'number', 'level thiếu band');
     need(typeof level['wordsFile'] === 'string', `level ${String(level['band'])} thiếu wordsFile`);
     need(Array.isArray(level['lessons']), `level ${String(level['band'])} thiếu lessons`);
+    fillVersion(level, `level ${String(level['band'])}`);
     for (const lesson of level['lessons'] as Rec[]) {
       need(
         typeof lesson['id'] === 'string' && typeof lesson['file'] === 'string',
         'lesson thiếu id/file',
       );
+      fillVersion(lesson, `lesson ${String(lesson['id'])}`);
     }
   }
   json['mockTests'] ??= [];
@@ -250,12 +262,21 @@ export function parseApiIndex(raw: unknown): { levels: LevelSummary[] } {
       );
     }
   }
-  // API không có file tĩnh: điền chuỗi rỗng để dùng chung kiểu với nội dung tĩnh.
-  const levels = (raw['levels'] as Rec[]).map((level) => ({
-    ...level,
-    wordsFile: '',
-    lessons: (level['lessons'] as Rec[]).map((lesson) => ({ ...lesson, file: '' })),
-  }));
+  // API không có file tĩnh: điền chuỗi rỗng để dùng chung kiểu với nội dung tĩnh. Bản lưu offline từ trước khi có
+  // phiên bản không có `version` ⇒ 3.0.
+  const levels = (raw['levels'] as Rec[]).map((level) => {
+    const out: Rec = {
+      ...level,
+      wordsFile: '',
+      lessons: (level['lessons'] as Rec[]).map((lesson) => {
+        const l: Rec = { ...lesson, file: '' };
+        fillVersion(l, `bài ${String(l['id'])}`);
+        return l;
+      }),
+    };
+    fillVersion(out, `level ${String(level['band'])}`);
+    return out;
+  });
   return { levels } as unknown as { levels: LevelSummary[] };
 }
 

@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18nKey } from '../../core/i18n/dict.vi';
 import { I18nService } from '../../core/i18n/i18n.service';
-import { HSK_BANDS, HskBand, Lang } from '../../core/models/learning/hsk.model';
+import { HskBand, HskVersion, Lang, bandsOf } from '../../core/models/learning/hsk.model';
 import { DevicePrefsStore, HanziSize, ThemePref } from '../../core/settings/device-prefs.store';
 import {
   DAILY_NEW_OPTIONS,
@@ -85,10 +85,13 @@ export class Settings {
     value: s,
     label: `${s}×`,
   }));
-  protected readonly bandOptions: SegmentedOption<HskBand>[] = HSK_BANDS.map((b) => ({
-    value: b,
-    label: String(b),
-  }));
+  protected readonly versionOptions: SegmentedOption<HskVersion>[] = [
+    { value: '3.0', label: 'HSK 3.0' },
+    { value: '2.0', label: 'HSK 2.0' },
+  ];
+  protected readonly bandOptions = computed<SegmentedOption<HskBand>[]>(() =>
+    bandsOf(this.learner.hskVersion()).map((b) => ({ value: b, label: String(b) })),
+  );
 
   protected setSync(enabled: boolean): void {
     this.prefs.setSyncEnabled(enabled);
@@ -105,6 +108,10 @@ export class Settings {
 
   protected setListenSpeed(speed: number): void {
     this.learner.setListenSpeed(speed);
+  }
+
+  protected setVersion(version: HskVersion): void {
+    this.learner.setVersion(version);
   }
 
   protected setBand(band: HskBand): void {

@@ -4,6 +4,7 @@ import { lessonSchema } from './schemas/hsk-lesson.schema';
 import { wordSchema } from './schemas/hsk-word.schema';
 import { workbookListeningNo } from './audio-filename';
 import { imageKeyOf, imageKeys } from './lesson-media';
+import { MAX_BAND, lessonIdOf, parseLessonId, versionOf } from './hsk-version';
 
 const ajv = new Ajv({ allErrors: true, strict: false });
 const validateLessonFn = ajv.compile(lessonSchema);
@@ -55,14 +56,24 @@ const warn = (message: string): ImportIssue => ({ level: 'warning', message });
 /** Kiểm chéo những điều schema không diễn đạt được. Giả định `lesson` đã qua schema. */
 export function crossCheckLesson(lesson: Lesson): ImportIssue[] {
   const issues: ImportIssue[] = [];
-  const idMatch = /^hsk(\d+)-l(\d+)$/.exec(lesson.id);
+  const version = versionOf(lesson);
+  if (lesson.band > MAX_BAND[version]) {
+    issues.push(
+      err(
+        `HSK ${version} chỉ có band 1–${MAX_BAND[version]} (bài khai band=${lesson.band}).`,
+      ),
+    );
+  }
+  const parsed = parseLessonId(lesson.id);
   if (
-    idMatch &&
-    (Number(idMatch[1]) !== lesson.band || Number(idMatch[2]) !== lesson.order)
+    parsed &&
+    (parsed.version !== version ||
+      parsed.band !== lesson.band ||
+      parsed.order !== lesson.order)
   ) {
     issues.push(
       err(
-        `id "${lesson.id}" không khớp band=${lesson.band}, order=${lesson.order}.`,
+        `id "${lesson.id}" không khớp version=${version}, band=${lesson.band}, order=${lesson.order} (id đúng: "${lessonIdOf(version, lesson.band, lesson.order)}").`,
       ),
     );
   }

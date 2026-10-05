@@ -11,7 +11,13 @@ import {
   throwError,
 } from 'rxjs';
 import { Lesson, LessonSummary, LevelSummary, Word } from '../models/learning/content.model';
-import { HskBand } from '../models/learning/hsk.model';
+import {
+  DEFAULT_HSK_VERSION,
+  HskBand,
+  HskVersion,
+  findLevel,
+  versionOf,
+} from '../models/learning/hsk.model';
 import { MockTest, MockTestSummary } from '../models/learning/mock-test.model';
 import { AssetRef, apiLessonAssetRefs, contentApiUrl } from '../offline/asset-refs';
 import { isNetworkDown } from '../offline/network-errors';
@@ -85,8 +91,8 @@ export class HttpContentService extends ContentService {
     return this.index().pipe(map((index) => index.levels));
   }
 
-  lessons(band: HskBand): Observable<LessonSummary[]> {
-    return this.levels().pipe(map((levels) => levels.find((l) => l.band === band)?.lessons ?? []));
+  lessons(band: HskBand, version: HskVersion = DEFAULT_HSK_VERSION): Observable<LessonSummary[]> {
+    return this.levels().pipe(map((levels) => findLevel(levels, band, version)?.lessons ?? []));
   }
 
   /**
@@ -110,8 +116,10 @@ export class HttpContentService extends ContentService {
     );
   }
 
-  wordsOfBand(band: HskBand): Observable<Word[]> {
-    return this.allWords().pipe(map((byId) => [...byId.values()].filter((w) => w.band === band)));
+  wordsOfBand(band: HskBand, version: HskVersion = DEFAULT_HSK_VERSION): Observable<Word[]> {
+    return this.allWords().pipe(
+      map((byId) => [...byId.values()].filter((w) => w.band === band && versionOf(w) === version)),
+    );
   }
 
   strokeData(char: string): Observable<unknown> {

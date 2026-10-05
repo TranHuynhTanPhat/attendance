@@ -28,6 +28,21 @@ import { LessonAsset } from './lesson-asset.entity';
 import { LessonOpening } from './lesson-opening.entity';
 import { Lesson, LessonStatus } from './lesson.entity';
 import { Word } from './word.entity';
+import { HSK_VERSIONS } from './hsk-version';
+
+const ELEMENTARY = { vi: 'Sơ cấp', en: 'Elementary' };
+const INTERMEDIATE = { vi: 'Trung cấp', en: 'Intermediate' };
+const ADVANCED = { vi: 'Cao cấp', en: 'Advanced' };
+
+/** HSK 2.0 có 6 cấp: 1–2 sơ cấp, 3–4 trung cấp, 5–6 cao cấp. */
+const LEVEL_TITLES_V2: Record<number, { vi: string; en: string }> = {
+  1: ELEMENTARY,
+  2: ELEMENTARY,
+  3: INTERMEDIATE,
+  4: INTERMEDIATE,
+  5: ADVANCED,
+  6: ADVANCED,
+};
 
 const LEVEL_TITLES: Record<number, { vi: string; en: string }> = {
   1: { vi: 'Sơ cấp', en: 'Elementary' },
@@ -47,6 +62,7 @@ export function toWireWord(w: Word): WireWord {
     hanzi: w.hanzi,
     pinyin: w.pinyin,
     band: w.band as HskBand,
+    version: w.version,
     ...(w.partOfSpeech
       ? { partOfSpeech: w.partOfSpeech as WireWord['partOfSpeech'] }
       : {}),
@@ -60,6 +76,7 @@ export function toWireWord(w: Word): WireWord {
 export function toWireSummary(l: Lesson): WireLessonSummary {
   return {
     id: l.id,
+    version: l.version,
     band: l.band as HskBand,
     order: l.order,
     title: l.title,
@@ -89,14 +106,15 @@ export class LessonsService {
   ) {}
 
   /**
-   * Mục lục: chỉ bài đã đăng, gom theo band. Admin thấy MỌI bài đã đăng; học sinh chỉ thấy bài đã được
+   * Mục lục: chỉ bài đã đăng, gom theo (phiên bản, band). Admin thấy MỌI bài đã đăng; học sinh chỉ thấy bài đã được
    * MỞ cho (một trong) các lớp mình thuộc (`LessonOpening`) — không thuộc lớp nào thì mục lục rỗng.
    */
   async index(user: User): Promise<ContentIndex> {
     const qb = this.lessons
       .createQueryBuilder('l')
       .where('l.status = :status', { status: LessonStatus.PUBLISHED })
-      .orderBy('l.band', 'ASC')
+      .orderBy('l.version', 'DESC')
+      .addOrderBy('l.band', 'ASC')
       .addOrderBy('l.order', 'ASC');
 
     if (user.role !== UserRole.ADMIN) {
@@ -111,24 +129,36 @@ export class LessonsService {
     }
 
     const rows = await qb.getMany();
-    const levels = new Map<number, LevelSummary>();
+    const levels = new Map<string, LevelSummary>();
     for (const row of rows) {
-      let level = levels.get(row.band);
+      const key = `${row.version}:${row.band}`;
+      let level = levels.get(key);
       if (!level) {
-        const t = LEVEL_TITLES[row.band] ?? { vi: '', en: '' };
+        const t = (row.version === '2.0'
+          ? LEVEL_TITLES_V2[row.band]
+          : LEVEL_TITLES[row.band]) ?? { vi: '', en: '' };
+        const label = row.version === '2.0' ? ' (2.0)' : '';
         level = {
+          version: row.version,
           band: row.band as HskBand,
           title: {
-            vi: `HSK ${row.band} · ${t.vi}`,
-            en: `HSK ${row.band} · ${t.en}`,
+            vi: `HSK ${row.band}${label} · ${t.vi}`,
+            en: `HSK ${row.band}${label} · ${t.en}`,
           },
           lessons: [],
         };
-        levels.set(row.band, level);
+        levels.set(key, level);
       }
       level.lessons.push(toWireSummary(row));
     }
-    return { levels: [...levels.values()] };
+    // Thứ tự phiên bản theo `HSK_VERSIONS` (3.0 trước), trong mỗi phiên bản theo band tăng dần.
+    return {
+      levels: [...levels.values()].sort(
+        (a, b) =>
+          HSK_VERSIONS.indexOf(a.version) - HSK_VERSIONS.indexOf(b.version) ||
+          a.band - b.band,
+      ),
+    };
   }
 
   /**
@@ -215,7 +245,7 @@ export class LessonsService {
     const [lessons, openings] = await Promise.all([
       this.lessons.find({
         where: { status: LessonStatus.PUBLISHED },
-        order: { band: 'ASC', order: 'ASC' },
+        order: { version: 'DESC', band: 'ASC', order: 'ASC' },
       }),
       this.openings.find({ where: { class: { id: classId } } }),
     ]);
@@ -224,6 +254,7 @@ export class LessonsService {
     );
     return lessons.map((l) => ({
       lessonId: l.id,
+      version: l.version,
       band: l.band as HskBand,
       order: l.order,
       title: l.title,
@@ -253,7 +284,10 @@ export class LessonsService {
       return rows.map(toWireWord);
     }
     const rows = await this.words.find({
-      where: query.band ? { band: query.band } : {},
+      where: {
+        ...(query.band ? { band: query.band } : {}),
+        ...(query.version ? { version: query.version } : {}),
+      },
       order: { id: 'ASC' },
       take: 5000,
     });
@@ -263,13 +297,15 @@ export class LessonsService {
   async adminList(
     query: LessonsAdminQueryDto,
   ): Promise<PaginatedResult<WireLessonSummary>> {
-    const { page, limit, search, band, status } = query;
+    const { page, limit, search, version, band, status } = query;
     const qb = this.lessons
       .createQueryBuilder('l')
-      .orderBy('l.band', 'ASC')
+      .orderBy('l.version', 'DESC')
+      .addOrderBy('l.band', 'ASC')
       .addOrderBy('l.order', 'ASC')
       .skip((page - 1) * limit)
       .take(limit);
+    if (version) qb.andWhere('l.version = :version', { version });
     if (band) qb.andWhere('l.band = :band', { band });
     if (status) qb.andWhere('l.status = :status', { status });
     if (search) {

@@ -16,6 +16,7 @@ const student = { id: 'student-1', role: UserRole.STUDENT } as User;
 const lessonRow = (overrides: Partial<Lesson> = {}): Lesson =>
   ({
     id: 'hsk1-l01',
+    version: '3.0',
     band: 1,
     order: 1,
     title: { vi: 'Xin chào' },
@@ -172,6 +173,25 @@ describe('LessonsService', () => {
       expect(classes.findClassIdsForUser).not.toHaveBeenCalled();
       expect(result.levels).toHaveLength(1);
       expect(result.levels[0].lessons[0].id).toBe('hsk1-l01');
+    });
+
+    it('tách HSK 2.0 và 3.0 thành hai mức riêng dù cùng band; 3.0 đứng trước', async () => {
+      const qb = queryBuilder([
+        lessonRow({
+          id: 'hsk1-v2-l01',
+          version: '2.0',
+          title: { vi: 'Bản 2.0' },
+        }),
+        lessonRow(),
+      ]);
+      lessons.createQueryBuilder.mockReturnValueOnce(qb);
+      const result = await service.index(admin);
+      expect(result.levels.map((l) => [l.version, l.band])).toEqual([
+        ['3.0', 1],
+        ['2.0', 1],
+      ]);
+      expect(result.levels[1].title.vi).toBe('HSK 1 (2.0) · Sơ cấp');
+      expect(result.levels[1].lessons[0].version).toBe('2.0');
     });
 
     it('học sinh không thuộc lớp nào → mục lục rỗng, không thật sự truy vấn bảng bài', async () => {

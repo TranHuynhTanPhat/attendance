@@ -108,6 +108,41 @@ describe('content.validator', () => {
     expect(() => parseApiIndex({ levels: 'x' })).toThrow(ContentError);
   });
 
+  it('phiên bản HSK: mức/bài không khai version ⇒ 3.0 (mục lục API cũ, nội dung tĩnh); giữ 2.0; lạ ⇒ lỗi', () => {
+    const api = parseApiIndex({
+      levels: [
+        { band: 1, title: { vi: 'HSK 1' }, lessons: [{ id: 'hsk1-l01', title: { vi: 'a' } }] },
+        {
+          version: '2.0',
+          band: 1,
+          title: { vi: 'HSK 1 (2.0)' },
+          lessons: [{ id: 'hsk1-v2-l01', version: '2.0', title: { vi: 'b' } }],
+        },
+      ],
+    });
+    expect(api.levels.map((l) => l.version)).toEqual(['3.0', '2.0']);
+    expect(api.levels.map((l) => l.lessons[0].version)).toEqual(['3.0', '2.0']);
+    expect(() =>
+      parseApiIndex({
+        levels: [{ version: '4.0', band: 1, title: { vi: 'x' }, lessons: [] }],
+      }),
+    ).toThrow(/version lạ/);
+
+    const staticIndex = parseIndex({
+      schemaVersion: 1,
+      levels: [
+        {
+          band: 1,
+          title: { vi: 'x' },
+          wordsFile: 'hsk1/words.json',
+          lessons: [{ id: 'hsk1-l01', file: 'hsk1/l01.json', title: { vi: 'a' } }],
+        },
+      ],
+    });
+    expect(staticIndex.levels[0].version).toBe('3.0');
+    expect(staticIndex.levels[0].lessons[0].version).toBe('3.0');
+  });
+
   it('parseWords chuẩn hoá bộ thủ dạng chuỗi (schema mới) và giữ dạng {char, meaning} (nội dung cũ)', () => {
     const file = parseWords({
       schemaVersion: 1,

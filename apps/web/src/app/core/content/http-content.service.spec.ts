@@ -55,6 +55,44 @@ describe('HttpContentService', () => {
     expect(await firstValueFrom(service.lessons(1))).toHaveLength(1); // dùng cache, không gọi lại
   });
 
+  it('cùng band ở HSK 3.0 và 2.0 là hai mức riêng; lessons() mặc định 3.0', async () => {
+    const lessons2 = firstValueFrom(service.lessons(1, '2.0'));
+    http.expectOne(api('index')).flush({
+      levels: [
+        {
+          version: '3.0',
+          band: 1,
+          title: { vi: 'HSK 1' },
+          lessons: [{ id: 'hsk1-l01', title: { vi: 'Bản 3.0' } }],
+        },
+        {
+          version: '2.0',
+          band: 1,
+          title: { vi: 'HSK 1 (2.0)' },
+          lessons: [{ id: 'hsk1-v2-l01', version: '2.0', title: { vi: 'Bản 2.0' } }],
+        },
+      ],
+    });
+    expect((await lessons2).map((l) => l.id)).toEqual(['hsk1-v2-l01']);
+    expect((await firstValueFrom(service.lessons(1))).map((l) => l.id)).toEqual(['hsk1-l01']);
+  });
+
+  it('wordsOfBand lọc theo phiên bản (từ không khai version là 3.0)', async () => {
+    const result = firstValueFrom(service.wordsOfBand(1, '2.0'));
+    http.expectOne(api('index')).flush({
+      levels: [
+        { band: 1, title: { vi: 'HSK 1' }, lessons: [{ id: 'hsk1-l01', title: { vi: 'a' } }] },
+      ],
+    });
+    // chờ request từ vựng band 1 được phát ra sau khi index về
+    await Promise.resolve();
+    await Promise.resolve();
+    http
+      .expectOne(api('words?band=1'))
+      .flush([word('w-a', 1), { ...word('w-b', 1), version: '2.0' }]);
+    expect((await result).map((w) => w.id)).toEqual(['w-b']);
+  });
+
   it('bài nháp: 404 thì thử lại với ?preview=true (admin xem được)', async () => {
     const result = firstValueFrom(service.lesson('hsk1-l09'));
     http

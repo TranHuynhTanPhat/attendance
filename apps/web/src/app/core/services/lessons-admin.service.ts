@@ -13,6 +13,7 @@ import {
   LessonStatus,
   UploadedAsset,
 } from '../models/lesson-import.model';
+import { HskVersion } from '../models/learning/hsk.model';
 import { Paginated, PaginationParams } from '../models/paginated.model';
 import { OpenLessonRequest } from '../models/requests/open-lesson.request';
 import { toPaginationParams } from '../utils/pagination.util';
@@ -23,7 +24,7 @@ export class LessonsAdminService {
   private readonly api = inject(ApiService);
 
   list(
-    params?: PaginationParams & { band?: number; status?: LessonStatus },
+    params?: PaginationParams & { version?: HskVersion; band?: number; status?: LessonStatus },
   ): Observable<Paginated<AdminLessonSummary>> {
     return this.api.get<Paginated<AdminLessonSummary>>(
       'content/admin/lessons',

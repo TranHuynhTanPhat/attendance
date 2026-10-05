@@ -133,6 +133,10 @@ export const en: Record<I18nKey, string> = {
 
   'learn.subtitle': 'Learn lesson by lesson: vocabulary, grammar, dialogue, then practice.',
   'learn.pickBand': 'HSK level',
+  'learn.pickVersion': 'HSK version',
+  'settings.hskVersion': 'HSK version',
+  'settings.hskVersion.hint':
+    'The HSK standard you are studying: 3.0 (9 levels) or 2.0 (6 levels).',
   'learn.comingSoon': 'Lessons for this level are coming soon. Pick HSK 1 to get started.',
   'learn.bandProgress': 'Progress',
   'learn.wordCount': '{n} words',

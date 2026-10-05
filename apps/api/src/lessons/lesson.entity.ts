@@ -1,4 +1,5 @@
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
@@ -9,7 +10,11 @@ import {
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
-import type { Lesson as LessonJson, Localized } from '@attendx/shared-types';
+import type {
+  HskVersion,
+  Lesson as LessonJson,
+  Localized,
+} from '@attendx/shared-types';
 import { User } from '../users/user.entity';
 import { LessonAsset } from './lesson-asset.entity';
 
@@ -23,10 +28,15 @@ export enum LessonStatus {
  * truy vấn/lập mục lục. Học sinh chỉ thấy bài `published`.
  */
 @Entity('lessons')
-@Unique('UQ_lessons_band_order', ['band', 'order'])
+@Check('CHK_lessons_version', `"version" IN ('3.0', '2.0')`)
+@Unique('UQ_lessons_version_band_order', ['version', 'band', 'order'])
 export class Lesson {
   @PrimaryColumn({ type: 'varchar' })
   id: string;
+
+  /** Phiên bản chuẩn HSK (`3.0` | `2.0`); (version, band, order) là duy nhất. */
+  @Column({ type: 'varchar', length: 8, default: '3.0' })
+  version: HskVersion;
 
   @Column({ type: 'int' })
   band: number;

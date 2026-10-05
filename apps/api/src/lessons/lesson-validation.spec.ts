@@ -38,7 +38,60 @@ describe('lesson-validation', () => {
   };
 
   it('bắt id không khớp band/order', () => {
-    expect(mutate((l) => (l.order = 9)).join()).toMatch(/không khớp band/);
+    expect(mutate((l) => (l.order = 9)).join()).toMatch(/không khớp version/);
+  });
+
+  describe('phiên bản HSK', () => {
+    const v2 = (l: Lesson, band = l.band, order = l.order) => {
+      l.version = '2.0';
+      l.band = band;
+      l.order = order;
+      l.id = `hsk${band}-v2-l${String(order).padStart(2, '0')}`;
+    };
+
+    it('schema nhận id có -v2 và version 2.0, từ chối version lạ', () => {
+      const l = exampleLesson();
+      v2(l);
+      expect(validateLessonSchema(l)).toEqual([]);
+      const bad = { ...exampleLesson(), version: '4.0' };
+      expect(validateLessonSchema(bad).length).toBeGreaterThan(0);
+      expect(
+        validateWordSchema({ ...exampleWords()[0], version: '2.0' }),
+      ).toEqual([]);
+      expect(
+        validateWordSchema({ ...exampleWords()[0], version: 'x' }).length,
+      ).toBeGreaterThan(0);
+    });
+
+    it('id đúng dạng cho từng phiên bản thì sạch', () => {
+      expect(mutate((l) => v2(l))).toEqual([]);
+    });
+
+    it('bài 3.0 không khai version vẫn hiểu là 3.0 (bài cũ)', () => {
+      expect(mutate((l) => delete l.version)).toEqual([]);
+    });
+
+    it('bắt id không có -v2 nhưng khai version 2.0, và ngược lại', () => {
+      expect(mutate((l) => (l.version = '2.0')).join()).toMatch(
+        /không khớp version=2\.0/,
+      );
+      expect(
+        mutate((l) => {
+          v2(l);
+          l.version = '3.0';
+        }).join(),
+      ).toMatch(/không khớp version=3\.0/);
+    });
+
+    it('HSK 2.0 chỉ có band 1–6', () => {
+      expect(mutate((l) => v2(l, 7)).join()).toMatch(/chỉ có band 1–6/);
+      expect(
+        mutate((l) => {
+          l.band = 7;
+          l.id = 'hsk7-l01';
+        }),
+      ).toEqual([]);
+    });
   });
 
   it('bắt answerId ngoài options và order không phải hoán vị', () => {

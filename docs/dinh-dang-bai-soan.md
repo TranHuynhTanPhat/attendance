@@ -95,3 +95,18 @@ Kiểm tra khi nhập (`crossCheckLesson`): `itemIds` có thật và không lặ
 ## 6. Hiển thị trên web
 
 Thẻ phần (tên + `Câu n/N của phần` + đề bài + bảng hình + trình phát) hiện phía trên câu hỏi; ảnh đề bài của câu ở dưới thẻ; lựa chọn có ảnh xếp lưới 2–3 cột. Màn kết quả có thêm "Kết quả theo phần". Bài không khai `sections` hiển thị như cũ.
+
+## 7. Phiên bản HSK — `version` (2026-10-05)
+
+HSK có hai chuẩn: **3.0** (9 band, mặc định) và **2.0** (6 cấp). Mỗi bài/từ thuộc đúng một phiên bản; học sinh chọn phiên bản ở Lộ trình / Luyện tập / Cài đặt.
+
+```json
+{ "schemaVersion": 1, "id": "hsk3-v2-l01", "version": "2.0", "band": 3, "order": 1, … }
+```
+
+- `version` (tuỳ chọn): `"3.0"` hoặc `"2.0"`; **vắng ⇒ 3.0**, nên mọi bài đã soạn (`hsk3-l01`…) nhập nguyên xi và id không đổi (tiến độ/SRS khoá theo id nên không mất).
+- **Id bài**: 3.0 giữ dạng cũ `hsk<band>-l<nn>`; 2.0 là `hsk<band>-v2-l<nn>` (vd `hsk1-v2-l01`). `crossCheckLesson` bắt id không khớp `version`/`band`/`order` và báo id đúng. Tên thư mục bài, tiền tố file mp3/ảnh (`<id>-…`) và thư mục Cloudinary đều theo id này.
+- **Band**: HSK 2.0 chỉ có band 1–6 (bài/từ khai band 7–9 ở 2.0 ⇒ lỗi). `(version, band, order)` là duy nhất — HSK 2.0 và 3.0 cùng có "band 1, bài 1".
+- **Từ vựng**: `words.json` có thể khai `version` (vắng ⇒ thừa hưởng phiên bản của bài đang nhập; khai khác bài ⇒ lỗi). **Id từ (`w-…`) là duy nhất toàn hệ thống**, một id chỉ thuộc một phiên bản: nhập bài 2.0 mà `w-nihao` đã thuộc 3.0 trong CSDL ⇒ **lỗi** (không ghi đè ngầm vì `band` của hai chuẩn khác nhau) — đặt id riêng cho bản 2.0, vd `w-v2-nihao`. Dùng lại từ đã có cùng phiên bản thì bình thường.
+- API ghi `version` tường minh vào `lessons.content` lúc commit nên `lesson.json` trả về có trường này.
+

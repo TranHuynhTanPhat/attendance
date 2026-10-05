@@ -1,5 +1,11 @@
 import { Injectable, computed, inject } from '@angular/core';
-import { HskBand } from '../models/learning/hsk.model';
+import {
+  DEFAULT_HSK_VERSION,
+  HskBand,
+  HskVersion,
+  MAX_BAND,
+  versionOf,
+} from '../models/learning/hsk.model';
 import { UserScopedStore } from '../storage/user-scoped-store';
 import { CLOCK } from '../utils/clock';
 
@@ -12,6 +18,8 @@ export interface DialogueToggles {
 /** Cài đặt học tập theo TÀI KHOẢN (khác với DevicePrefs theo thiết bị). */
 export interface LearnerSettings {
   onboarded: boolean;
+  /** Phiên bản chuẩn HSK đang học (3.0/2.0); thiếu (dữ liệu/bản đồng bộ từ máy cũ) ⇒ 3.0 — đọc qua `hskVersion`. */
+  version?: HskVersion;
   band: HskBand;
   /** Số thẻ mới thêm vào ôn tập mỗi ngày. */
   dailyNew: number;
@@ -49,6 +57,7 @@ const asDialogueSpeed = (value: unknown): DialogueSpeed => speedOf(DIALOGUE_SPEE
 
 const defaults = (): LearnerSettings => ({
   onboarded: false,
+  version: DEFAULT_HSK_VERSION,
   band: 1,
   dailyNew: 10,
   dialogue: { hanzi: true, pinyin: true, meaning: false },
@@ -62,6 +71,8 @@ export class LearnerSettingsStore extends UserScopedStore<LearnerSettings> {
   private readonly clock = inject(CLOCK);
   readonly settings = this.state.asReadonly();
   readonly onboarded = computed(() => this.state().onboarded);
+  /** Luôn là một phiên bản hợp lệ (dữ liệu cũ/hỏng ⇒ 3.0). */
+  readonly hskVersion = computed<HskVersion>(() => versionOf(this.state()));
   readonly band = computed(() => this.state().band);
   readonly dailyNew = computed(() => this.state().dailyNew);
   readonly dialogue = computed(() => this.state().dialogue);
@@ -83,6 +94,16 @@ export class LearnerSettingsStore extends UserScopedStore<LearnerSettings> {
 
   update(patch: Partial<LearnerSettings>): void {
     this.state.update((s) => ({ ...s, ...patch, updatedAt: this.clock() }));
+  }
+
+  /** Đổi phiên bản HSK; band vượt mức tối đa của phiên bản mới (vd 8 → HSK 2.0) bị kéo về band cao nhất. */
+  setVersion(version: HskVersion): void {
+    this.state.update((s) => ({
+      ...s,
+      version,
+      band: Math.min(s.band, MAX_BAND[version]) as HskBand,
+      updatedAt: this.clock(),
+    }));
   }
 
   /** Bỏ qua giá trị không thuộc `LISTEN_SPEEDS` (không lưu số tuỳ ý vào cài đặt). */

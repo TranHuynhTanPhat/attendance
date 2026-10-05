@@ -119,3 +119,43 @@ describe('LearnerSettingsStore — tốc độ hội thoại', () => {
     expect(TestBed.inject(LearnerSettingsStore).dialogueSpeed()).toBe(1);
   });
 });
+
+describe('LearnerSettingsStore — phiên bản HSK', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthService, useValue: { currentUser: signal({ id: 'u1' }).asReadonly() } },
+      ],
+    });
+  });
+
+  it('mặc định 3.0; dữ liệu cũ chưa có trường này cũng là 3.0', () => {
+    stored({});
+    expect(TestBed.inject(LearnerSettingsStore).hskVersion()).toBe('3.0');
+  });
+
+  it('giá trị hỏng trong storage rơi về 3.0', () => {
+    stored({ version: '9.9' });
+    expect(TestBed.inject(LearnerSettingsStore).hskVersion()).toBe('3.0');
+  });
+
+  it('đổi sang 2.0 kéo band vượt 6 về 6, được LƯU; về lại 3.0 không đổi band', () => {
+    stored({ band: 8 });
+    const store = TestBed.inject(LearnerSettingsStore);
+    store.setVersion('2.0');
+    expect(store.hskVersion()).toBe('2.0');
+    expect(store.band()).toBe(6);
+    TestBed.tick();
+    expect(JSON.parse(localStorage.getItem(KEY) as string).d.version).toBe('2.0');
+    store.setVersion('3.0');
+    expect(store.band()).toBe(6);
+  });
+
+  it('đổi sang 2.0 giữ nguyên band hợp lệ (≤ 6)', () => {
+    stored({ band: 3 });
+    const store = TestBed.inject(LearnerSettingsStore);
+    store.setVersion('2.0');
+    expect(store.band()).toBe(3);
+  });
+});

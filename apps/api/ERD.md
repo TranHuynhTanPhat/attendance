@@ -205,8 +205,9 @@ erDiagram
 erDiagram
     LESSONS {
         varchar id PK "hsk1-l01"
+        varchar version "3.0 | 2.0, default 3.0 — thêm 1790700000000"
         int band
-        int order "UNIQUE cùng band"
+        int order "UNIQUE (version, band, order)"
         jsonb title
         jsonb summary
         jsonb content "nguyên lesson.json (đã điền media)"
@@ -232,6 +233,7 @@ erDiagram
         varchar id PK "w-..."
         varchar hanzi
         varchar pinyin
+        varchar version "3.0 | 2.0, default 3.0 — thêm 1790700000000"
         int band "index"
         varchar part_of_speech "nullable"
         jsonb meaning
@@ -297,7 +299,7 @@ Hệ quả cần nhớ:
 - **`learning_states.data`** chỉ là khối JSON mờ với server (`format: attendx-learning-backup`); logic gộp nằm ở frontend. `version` tăng 1 mỗi lần ghi thành công.
 - **Bảng đời đầu trên Neon thiếu DEFAULT** (`users`, `attendances`, `topics`, `points`, `schedules`, `documents`) đã được vá bởi migration `1785419260528`; xem `../../.claude/CLAUDE.md` § "Migration TypeORM". Bảng `migrations` của TypeORM không vẽ ở trên.
 
-## Migration (11 file, không bao giờ sửa file đã chạy)
+## Migration (12 file, không bao giờ sửa file đã chạy)
 
 | # | Tên | Nội dung |
 |---|---|---|
@@ -312,3 +314,4 @@ Hệ quả cần nhớ:
 | 9 | `1790410779435-CreateHskContentTables` | `words`, `lessons`, `lesson_assets` (nội dung HSK) |
 | 10 | `1790500000000-AddWordsRadicals` | `words.radicals` (bộ thủ, ngoài schema gốc; `ADD COLUMN IF NOT EXISTS`) |
 | 11 | `1790600000000-CreateLessonOpenings` | `lesson_openings` — tính năng "mở bài học cho lớp"; **kiểm bằng `synchronize` + `migration:run/revert/generate` (báo "No changes") trên Postgres tạm**, chưa từng chạy trên Neon |
+| 12 | `1790700000000-AddHskVersionToLessonsAndWords` | `lessons.version`/`words.version` (DEFAULT '3.0' + CHECK), `UNIQUE(band, order)` → `UNIQUE(version, band, order)`; **kiểm up/down/up trên Postgres tạm**, chưa từng chạy trên Neon |

@@ -228,7 +228,12 @@
                 <span class="flex min-w-0 items-center gap-3">
                   <app-hsk-badge [band]="row.band" />
                   <span class="min-w-0">
-                    <span class="block truncate font-medium text-fg">{{ row.title.vi }}</span>
+                    <span class="block truncate font-medium text-fg">
+                      {{ row.title.vi }}
+                      @if (row.version === '2.0') {
+                        <span class="ml-1 text-xs font-normal text-fg-subtle">(HSK 2.0)</span>
+                      }
+                    </span>
                     @if (row.opened && row.openedAt) {
                       <span class="block text-xs text-fg-subtle">
                         Đã mở lúc {{ row.openedAt | date: 'dd/MM/yyyy HH:mm' }}
