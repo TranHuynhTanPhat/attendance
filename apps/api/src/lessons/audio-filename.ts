@@ -17,6 +17,11 @@ import type { Lesson } from '@attendx/shared-types';
  * khi đó file `…-workbook-listening.mp3` (tên file kết thúc bằng `-<key>` hoặc đúng bằng `<key>`) tự ghép vào bản ghi
  * ấy, KHÔNG cần đánh số `-t<N>`. Đánh số `-p<N>`/`-t<N>` vẫn dùng được song song. Trùng nhiều khoá thì lấy khoá dài nhất.
  *
+ * Linh động hơn nữa (2026-10-05): bản ghi `media.audio` KHÔNG khai `key` vẫn nhận file theo tên gợi ý suy ra từ nội dung
+ * (`deriveAudioAlias`): `…-pronunciation.mp3` (ngữ âm giáo trình), `…-workbook-listening.mp3` (sách bài tập — phần nghe),
+ * `…-workbook-pronunciation.mp3` (sách bài tập — ngữ âm), `…-reading.mp3`, `…-classroom.mp3`…; khớp không phân biệt
+ * hoa/thường và `_`≡`-`.
+ *
  * Câu nghe của sách bài tập ghép theo SỐ CÂU, không cần khai gì trong lesson.json (2026-10-05): câu nghe có nhãn đầu lời
  * giải `[BT 听力 N]` (en: `[WB Listening N]`) nhận file `…-q<N>.mp3` (`hsk3-l02-workbook-q07.mp3` ↔ `[BT 听力 7]`; `q07`
  * = `q7`), ghi vào `items[i].audio.fileUrl` (web ưu tiên phát file thật, TTS là đường lùi). Hoặc khai `listen.audio.key`
@@ -36,6 +41,8 @@ export interface AudioSlot {
   key?: string;
   /** Khe `exercise`: số N của nhãn `[BT 听力 N]` / `[WB Listening N]` ở đầu lời giải — file `…-q<N>.mp3` ghép vào đây. */
   workbookNo?: number;
+  /** Tên gợi ý SUY RA từ nội dung bản ghi `media.audio` (không cần tác giả khai `key`): `pronunciation`, `workbook-listening`… */
+  alias?: string;
 }
 
 /**
@@ -58,9 +65,47 @@ export function audioSlots(lesson: Lesson): AudioSlot[] {
       target: `media.audio[${i}].url`,
       kind: 'media' as const,
       ...(m.key ? { key: m.key } : {}),
+      ...aliasOf(m, i, media),
     })),
     ...exerciseAudioSlots(lesson),
   ];
+}
+
+type MediaAudio = NonNullable<NonNullable<Lesson['media']>['audio']>[number];
+
+/**
+ * Tên gợi ý của một bản ghi `media.audio`, suy ra từ `kind` + `hanzi` + `title` để file đặt tên tự nhiên vẫn ghép
+ * được mà tác giả không phải khai `key`: `[workbook-]<chủ đề>` với chủ đề ∈ pronunciation / listening / reading /
+ * writing / classroom. "Sách bài tập"/"Workbook"/mục đánh số kiểu `一、` ⇒ có tiền tố `workbook-`.
+ * Hai bản ghi ra cùng một tên ⇒ bỏ cả hai (mơ hồ — dùng `key` hoặc số `-t<N>`).
+ */
+export function deriveAudioAlias(a: MediaAudio): string | null {
+  const text =
+    `${a.hanzi ?? ''} ${a.title.vi} ${a.title.en ?? ''}`.toLowerCase();
+  const workbook = /sách bài tập|workbook|练习册|[一二三四五六七八九十]、/.test(
+    text,
+  );
+  let topic: string | null = null;
+  if (a.kind === 'classroom') topic = 'classroom';
+  else if (a.kind === 'pronunciation' || /语音|pronunciation|ngữ âm/.test(text))
+    topic = 'pronunciation';
+  else if (/听力|listening|phần nghe/.test(text)) topic = 'listening';
+  else if (/阅读|reading|đọc hiểu/.test(text)) topic = 'reading';
+  else if (/汉字|writing|chữ hán/.test(text)) topic = 'writing';
+  return topic ? `${workbook ? 'workbook-' : ''}${topic}` : null;
+}
+
+function aliasOf(
+  m: MediaAudio,
+  index: number,
+  all: readonly MediaAudio[],
+): { alias?: string } {
+  const alias = deriveAudioAlias(m);
+  if (!alias) return {};
+  const clash = all.some(
+    (o, j) => j !== index && deriveAudioAlias(o) === alias,
+  );
+  return clash ? {} : { alias };
 }
 
 /** Số thứ tự câu nghe của sách bài tập, đọc từ nhãn đầu lời giải: `[BT 听力 7] …` hoặc `[WB Listening 7] …`. */
@@ -166,19 +211,45 @@ export function matchAudioFilename(
   return { matched: true, target: slot.target };
 }
 
-/** Khe `media` có `key` khớp tên file (`<…->key.ext` hoặc `key.ext`); nhiều khoá cùng khớp thì lấy khoá dài nhất. */
+/** Chuẩn hoá phần tên để so: chữ thường, `_`/khoảng trắng → `-`. */
+const norm = (v: string) => v.toLowerCase().replace(/[_\s]+/g, '-');
+
+/**
+ * Khe `media`/câu nghe khớp tên file theo `key` tường minh (`<…->key.ext` hoặc `key.ext`, khoá dài nhất thắng) hoặc
+ * theo tên gợi ý suy ra (`alias`): phần tên sau tiền tố bài (`hsk2-l03-`) phải ĐÚNG BẰNG alias — nên
+ * `…-workbook-pronunciation.mp3` không bị nhầm sang bản ghi `pronunciation` của giáo trình.
+ */
 function matchByKey(
   fileName: string,
   slots: readonly AudioSlot[],
 ): AudioSlot | null {
-  const stem = fileName.replace(/\.[^.]+$/, '').toLowerCase();
+  const stem = norm(fileName.replace(/\.[^.]+$/, ''));
+  const rest = stem.replace(/^[a-z0-9]+-l\d+-/, '');
   let best: AudioSlot | null = null;
+  let bestLen = 0;
   for (const slot of slots) {
-    const key = slot.key?.toLowerCase();
-    if (!key || !(stem === key || stem.endsWith(`-${key}`))) continue;
-    if (!best || key.length > (best.key?.length ?? 0)) best = slot;
+    const key = slot.key ? norm(slot.key) : null;
+    const byKey = key !== null && (stem === key || stem.endsWith(`-${key}`));
+    const byAlias = slot.alias !== undefined && rest === slot.alias;
+    const len = byKey ? key.length : byAlias ? slot.alias!.length : 0;
+    if ((byKey || byAlias) && len > bestLen) {
+      best = slot;
+      bestLen = len;
+    }
   }
   return best;
+}
+
+/** Tên file hợp lệ còn dùng được của bài (cho thông báo): `-p<N>`, `-t<N>`, `-q<N>`, khoá và tên gợi ý. */
+export function describeSlotNames(slots: readonly AudioSlot[]): string {
+  const numbered = slots.filter((s) => s.kind !== 'exercise');
+  const names = numbered.map((s, i) => {
+    const base = `${s.kind === 'passage' ? 'p' : 't'}${i + 1}`;
+    const extra = s.key ?? s.alias;
+    return extra ? `${base}/${extra}` : base;
+  });
+  const q = slots.filter((s) => s.workbookNo !== undefined).length;
+  return [...names, ...(q ? [`q<N> (${q} câu nghe)`] : [])].join(', ');
 }
 
 /** Đuôi tên file kỳ vọng cho khe thứ `index` (0-based) — dùng để dựng tên file trong test. */

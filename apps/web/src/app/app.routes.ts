@@ -96,6 +96,12 @@ export const routes: Routes = [
               import('./features/learn/dialogue/dialogue').then((c) => c.Dialogue),
           },
           {
+            path: 'practice',
+            title: 'Bài tập',
+            loadComponent: () =>
+              import('./features/practice/practice-hub').then((c) => c.PracticeHub),
+          },
+          {
             path: 'review',
             title: 'Ôn tập',
             loadComponent: () => import('./features/review/review-hub').then((c) => c.ReviewHub),

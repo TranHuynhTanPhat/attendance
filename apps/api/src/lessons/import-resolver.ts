@@ -5,7 +5,11 @@ import type {
   ImportUploadItem,
   Lesson,
 } from '@attendx/shared-types';
-import { audioSlots, matchAudioFilename } from './audio-filename';
+import {
+  audioSlots,
+  describeSlotNames,
+  matchAudioFilename,
+} from './audio-filename';
 import { imageKeyFromFileName, imageKeyOf, imageKeys } from './lesson-media';
 
 const AUDIO_EXT = /\.(mp3|m4a|wav|ogg|aac)$/i;
@@ -123,7 +127,7 @@ export function resolveImport(input: ResolveInput): ImportResolution {
   if (unusedFiles.length > 0) {
     issues.push({
       level: 'warning',
-      message: `${unusedFiles.length} file âm thanh trong thư mục bài không theo quy ước đặt tên ("-p<số>", "-t<số>", "-q<số câu nghe>" hoặc "-<khoá>") nên không ghép được vào bài (không tải lên): ${unusedFiles.map(baseName).join(', ')}`,
+      message: `${unusedFiles.length} file âm thanh trong thư mục bài không theo quy ước đặt tên ("-p<số>", "-t<số>", "-q<số câu nghe>" hoặc "-<khoá>") nên không ghép được vào bài (không tải lên): ${unusedFiles.map(baseName).join(', ')}. Tên dùng được cho bài này: ${describeSlotNames(slots) || '(bài chưa khai khe âm thanh nào)'}.`,
     });
   }
 

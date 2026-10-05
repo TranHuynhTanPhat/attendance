@@ -11,6 +11,7 @@ import {
   LucideHistory,
   LucideHouse,
   LucideLayers,
+  LucideListChecks,
   LucideRoute,
   LucideTimer,
   LucideUserPlus,
@@ -39,6 +40,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { path: '/home', label: 'nav.home', icon: LucideHouse },
       { path: '/learn', label: 'nav.learn', icon: LucideRoute },
+      { path: '/practice', label: 'nav.practice', icon: LucideListChecks },
       { path: '/review', label: 'nav.review', icon: LucideLayers },
       { path: '/mock-tests', label: 'nav.mock', icon: LucideTimer },
       { path: '/stats', label: 'nav.stats', icon: LucideChartLine },

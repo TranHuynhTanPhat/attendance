@@ -4,10 +4,8 @@ import {
   LucideBookText,
   LucideChevronRight,
   LucideDynamicIcon,
-  LucideHeadphones,
   LucideLightbulb,
   LucideMessageCircle,
-  LucideMic,
   LucidePenLine,
   LucideRotateCcw,
   type LucideIcon,
@@ -24,21 +22,7 @@ import { Button } from '../../shared/ui/button/button';
 import { StateBlock } from '../../shared/ui/state-block/state-block';
 import { contentErrorMessage } from '../learn/shared/lesson-screen';
 import { ExercisePlayer, PlayerOutcome } from './exercise-player';
-
-const SKILL_ICON: Record<ExerciseSkill, LucideIcon> = {
-  reading: LucideBookText,
-  listening: LucideHeadphones,
-  writing: LucidePenLine,
-  speaking: LucideMic,
-  grammar: LucideLightbulb,
-};
-const SKILL_LABEL: Record<ExerciseSkill, I18nKey> = {
-  reading: 'ex.skill.reading',
-  listening: 'ex.skill.listening',
-  writing: 'ex.skill.writing',
-  speaking: 'ex.skill.speaking',
-  grammar: 'ex.skill.grammar',
-};
+import { SKILL_ICON, SKILL_LABEL } from './skill-meta';
 
 interface WrongGroup {
   skill: ExerciseSkill;
@@ -66,7 +50,10 @@ export class PracticeScreen {
   private readonly progress = inject(ProgressStore);
   private readonly chrome = inject(FocusChrome);
   protected readonly i18n = inject(I18nService);
-  protected readonly lessonId = inject(ActivatedRoute).snapshot.paramMap.get('lessonId') ?? '';
+  private readonly route = inject(ActivatedRoute).snapshot;
+  protected readonly lessonId = this.route.paramMap.get('lessonId') ?? '';
+  /** `?section=<id>` (từ trang Bài tập): chỉ làm riêng một phần của bài. */
+  private readonly sectionId = this.route.queryParamMap.get('section');
 
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
@@ -81,6 +68,25 @@ export class PracticeScreen {
     const block = this.lesson()?.blocks.find((b) => b.type === 'exercises');
     return block?.type === 'exercises' ? block : null;
   });
+  /** Phần được chọn qua `?section=`; id lạ → undefined (làm cả bài). */
+  private readonly onlySection = computed(() =>
+    this.sectionId ? this.block()?.sections?.find((s) => s.id === this.sectionId) : undefined,
+  );
+  protected readonly playGroups = computed(() => {
+    const only = this.onlySection();
+    return only ? [only] : (this.block()?.sections ?? []);
+  });
+  protected readonly playItems = computed(() => {
+    const items = this.block()?.items ?? [];
+    const only = this.onlySection();
+    if (!only) return items;
+    const ids = new Set(only.itemIds);
+    return items.filter((e) => ids.has(e.id));
+  });
+  /** Chỉ làm một phần thì không tính là xong cả khối bài tập. */
+  private readonly partial = computed(
+    () => this.playItems().length < (this.block()?.items.length ?? 0),
+  );
   protected readonly attempts = computed(() => [this.attempt()]);
 
   /** Những gì bài này đã dạy, đếm thẳng từ các block — không cần tải thêm dữ liệu. */
@@ -124,7 +130,7 @@ export class PracticeScreen {
     const correctIds = new Set(
       outcome.exercises.filter((_, i) => outcome.results[i].correct).map((e) => e.id),
     );
-    const sections = (this.block()?.sections ?? []).map((section) => ({
+    const sections = this.playGroups().map((section) => ({
       id: section.id,
       title: section.title,
       total: section.itemIds.length,
@@ -177,7 +183,7 @@ export class PracticeScreen {
     this.progress.recordActivity('exercises', total);
     this.progress.recordActivity('correct', correct);
     const block = this.block();
-    if (block) this.progress.markBlockDone(this.lessonId, block.id);
+    if (block && !this.partial()) this.progress.markBlockDone(this.lessonId, block.id);
     this.chrome.progress.set(1);
     this.chrome.trailing.set('');
     this.outcome.set(outcome);

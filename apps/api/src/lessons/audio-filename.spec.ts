@@ -2,6 +2,8 @@ import type { Lesson, ListenExercise } from '@attendx/shared-types';
 import {
   type AudioSlot,
   audioSlots,
+  deriveAudioAlias,
+  describeSlotNames,
   expectedFileSuffix,
   matchAudioFilename,
 } from './audio-filename';
@@ -44,7 +46,11 @@ describe('audioSlots', () => {
       { target: 'blocks[dialogue].passages[1].audioUrl', kind: 'passage' },
       { target: 'blocks[dialogue].passages[2].audioUrl', kind: 'passage' },
       { target: 'blocks[dialogue].passages[3].audioUrl', kind: 'passage' },
-      { target: 'media.audio[0].url', kind: 'media' },
+      {
+        target: 'media.audio[0].url',
+        kind: 'media',
+        alias: 'pronunciation',
+      },
     ]);
   });
 
@@ -302,5 +308,92 @@ describe('câu nghe ghép theo số câu -q<N> (nhãn [BT 听力 N])', () => {
       matched: false,
       issue: null,
     });
+  });
+});
+
+describe('tên gợi ý suy ra từ nội dung media.audio (không cần key)', () => {
+  const entries = [
+    {
+      url: null,
+      kind: 'pronunciation' as const,
+      hanzi: '双音节词语的重音',
+      title: {
+        vi: 'Ngữ âm giáo trình: Trọng âm của từ có hai âm tiết',
+        en: 'Textbook pronunciation: Stress in disyllabic words',
+      },
+    },
+    {
+      url: null,
+      kind: 'other' as const,
+      hanzi: '一、听力',
+      title: {
+        vi: 'Sách bài tập — Phần nghe (一、听力, toàn bộ)',
+        en: 'Workbook — Listening section (complete)',
+      },
+    },
+    {
+      url: null,
+      kind: 'pronunciation' as const,
+      hanzi: '三、语音',
+      title: {
+        vi: 'Sách bài tập — Phần ngữ âm (nghe và đọc theo)',
+        en: 'Workbook — Pronunciation (listen and repeat)',
+      },
+    },
+  ];
+  const slots = (() => {
+    const l = lesson(0, 0);
+    l.id = 'hsk2-l03';
+    l.media = { audio: entries };
+    return audioSlots(l);
+  })();
+
+  it('suy ra pronunciation / workbook-listening / workbook-pronunciation', () => {
+    expect(entries.map(deriveAudioAlias)).toEqual([
+      'pronunciation',
+      'workbook-listening',
+      'workbook-pronunciation',
+    ]);
+  });
+
+  it('3 file đặt tên tự nhiên ghép đúng khe, không cần key hay -t<N>', () => {
+    const target = (f: string) => {
+      const r = matchAudioFilename(f, slots);
+      return r.matched ? r.target : null;
+    };
+    expect(target('hsk2-l03-pronunciation.mp3')).toBe('media.audio[0].url');
+    expect(target('hsk2-l03-workbook-listening.mp3')).toBe(
+      'media.audio[1].url',
+    );
+    expect(target('hsk2-l03-workbook-pronunciation.mp3')).toBe(
+      'media.audio[2].url',
+    );
+    expect(target('HSK2-L03_Workbook_Listening.MP3')).toBe(
+      'media.audio[1].url',
+    );
+  });
+
+  it('phần tên thừa không bị nhầm sang bản ghi ngắn hơn; không khớp thì không dùng', () => {
+    const noWorkbook = (() => {
+      const l = lesson(0, 0);
+      l.media = { audio: [entries[0]] };
+      return audioSlots(l);
+    })();
+    expect(
+      matchAudioFilename('hsk2-l03-workbook-pronunciation.mp3', noWorkbook)
+        .matched,
+    ).toBe(false);
+  });
+
+  it('hai bản ghi ra cùng một tên thì bỏ tên đó (mơ hồ)', () => {
+    const l = lesson(0, 0);
+    l.media = { audio: [entries[0], { ...entries[0] }] };
+    expect(audioSlots(l).every((s) => s.alias === undefined)).toBe(true);
+  });
+
+  it('describeSlotNames liệt kê tên dùng được cho thông báo', () => {
+    expect(describeSlotNames(slots)).toBe(
+      't1/pronunciation, t2/workbook-listening, t3/workbook-pronunciation',
+    );
   });
 });

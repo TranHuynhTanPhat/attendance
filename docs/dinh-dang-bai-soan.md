@@ -28,7 +28,11 @@ docs/hsk2-l01/
 - Bản soạn cũ ghi khoá ngay trong `alt` dạng `"listen-p1-q1: mô tả"` cũng được nhận (khoá = phần trước dấu `:`); khi nhập, server ghi `key` tường minh.
 - File ảnh không khớp ảnh nào đã khai vẫn được tải lên và thêm vào `media.images` với `{ key, url }`.
 
-## 3. Âm thanh cấp bài theo khoá — `media.audio[]`
+## 3. Âm thanh cấp bài — `media.audio[]` (tên gợi ý hoặc khoá)
+
+**Không cần khai `key`**: bản ghi được nhận tên gợi ý suy ra từ `kind` + `hanzi` + `title` (`deriveAudioAlias`) — `pronunciation` (ngữ âm giáo trình), `workbook-listening` ("Sách bài tập — Phần nghe", `一、听力`), `workbook-pronunciation` ("Sách bài tập — ngữ âm", `三、语音`), `reading`, `writing`, `classroom`; tiền tố `workbook-` khi tiêu đề có "Sách bài tập"/"Workbook" hoặc mục đánh số `一、`. Vậy `hsk2-l03-pronunciation.mp3`, `hsk2-l03-workbook-listening.mp3`, `hsk2-l03-workbook-pronunciation.mp3` tự ghép đúng bản ghi (không phân biệt hoa/thường, `_` ≡ `-`). Phần tên sau `<id bài>-` phải **đúng bằng** tên gợi ý (nên `…-workbook-pronunciation.mp3` không bị nhầm sang bản ghi `pronunciation`). Hai bản ghi ra cùng một tên thì tên đó bị bỏ (mơ hồ) — khai `key` hoặc dùng số `-t<N>`. File không theo cách nào ⇒ cảnh báo "không dùng", kèm danh sách tên dùng được cho bài đó.
+
+Muốn đặt tên riêng thì khai `key`:
 
 ```json
 { "key": "workbook-listening", "url": null, "kind": "other",

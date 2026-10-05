@@ -146,7 +146,7 @@
     </div>
   } @else {
     @for (a of attempts(); track a) {
-      <app-exercise-player [items]="b.items" [groups]="b.sections ?? []" mode="practice" (finished)="onFinished($event)" />
+      <app-exercise-player [items]="playItems()" [groups]="playGroups()" mode="practice" (finished)="onFinished($event)" />
     }
   }
 }
