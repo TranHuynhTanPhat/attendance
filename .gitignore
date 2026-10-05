@@ -26,3 +26,5 @@ coverage/
 
 # Cache của bun trong CI
 .bun-cache/
+.vercel
+.env*
