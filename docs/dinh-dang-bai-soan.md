@@ -32,6 +32,8 @@ docs/hsk2-l01/
 
 **Không cần khai `key`**: bản ghi được nhận tên gợi ý suy ra từ `kind` + `hanzi` + `title` (`deriveAudioAlias`) — `pronunciation` (ngữ âm giáo trình), `workbook-listening` ("Sách bài tập — Phần nghe", `一、听力`), `workbook-pronunciation` ("Sách bài tập — ngữ âm", `三、语音`), `reading`, `writing`, `classroom`; tiền tố `workbook-` khi tiêu đề có "Sách bài tập"/"Workbook" hoặc mục đánh số `一、`. Vậy `hsk2-l03-pronunciation.mp3`, `hsk2-l03-workbook-listening.mp3`, `hsk2-l03-workbook-pronunciation.mp3` tự ghép đúng bản ghi (không phân biệt hoa/thường, `_` ≡ `-`). Phần tên sau `<id bài>-` phải **đúng bằng** tên gợi ý (nên `…-workbook-pronunciation.mp3` không bị nhầm sang bản ghi `pronunciation`). Hai bản ghi ra cùng một tên thì tên đó bị bỏ (mơ hồ) — khai `key` hoặc dùng số `-t<N>`. File không theo cách nào ⇒ cảnh báo "không dùng", kèm danh sách tên dùng được cho bài đó.
 
+**Nhiều bản ghi cùng loại** (vd HSK4: 3 bản ghi "Sách bài tập — Phần nghe 1/2/3"): file `…-workbook-listening-t1.mp3` … `-t3.mp3` ghép lần lượt theo thứ tự khai báo trong `media.audio` (đặt nhầm `-p1…p3` cũng ghép đúng nhóm, không đè lên `passage-p1…p3`). Khớp theo cặp (loại, số) chứ không chỉ lấy số cuối, nên `dialogue-p<k>`/`passage-p<k>` (đoạn hội thoại/đoạn văn, `passages[k-1]`) và `reading-t5` (số khe toàn cục, HSK3) không bị lẫn. Số vượt nhóm ⇒ lỗi; tên trần `…-workbook-listening.mp3` khi có nhiều bản ghi cùng loại ⇒ không ghép (mơ hồ).
+
 Muốn đặt tên riêng thì khai `key`:
 
 ```json

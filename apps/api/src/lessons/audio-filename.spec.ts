@@ -41,7 +41,7 @@ const lesson = (passageCount: number, mediaCount: number): Lesson => ({
 describe('audioSlots', () => {
   it('đoạn hội thoại trước, media.audio tiếp sau, đúng thứ tự khai báo', () => {
     const slots = audioSlots(lesson(4, 1));
-    expect(slots).toEqual([
+    expect(slots).toMatchObject([
       { target: 'blocks[dialogue].passages[0].audioUrl', kind: 'passage' },
       { target: 'blocks[dialogue].passages[1].audioUrl', kind: 'passage' },
       { target: 'blocks[dialogue].passages[2].audioUrl', kind: 'passage' },
@@ -57,7 +57,7 @@ describe('audioSlots', () => {
   it('bài không có hội thoại/media.audio thì phần tương ứng rỗng', () => {
     expect(audioSlots(lesson(0, 0))).toEqual([]);
     expect(audioSlots(lesson(2, 0))).toHaveLength(2);
-    expect(audioSlots(lesson(0, 2))).toEqual([
+    expect(audioSlots(lesson(0, 2))).toMatchObject([
       { target: 'media.audio[0].url', kind: 'media' },
       { target: 'media.audio[1].url', kind: 'media' },
     ]);
@@ -385,15 +385,70 @@ describe('tên gợi ý suy ra từ nội dung media.audio (không cần key)', 
     ).toBe(false);
   });
 
-  it('hai bản ghi ra cùng một tên thì bỏ tên đó (mơ hồ)', () => {
+  it('hai bản ghi cùng tên gợi ý: tên trần không ghép (mơ hồ), -t<k> ghép theo thứ tự', () => {
     const l = lesson(0, 0);
     l.media = { audio: [entries[0], { ...entries[0] }] };
-    expect(audioSlots(l).every((s) => s.alias === undefined)).toBe(true);
+    const two = audioSlots(l);
+    expect(matchAudioFilename('x-l01-pronunciation.mp3', two).matched).toBe(
+      false,
+    );
+    expect(matchAudioFilename('x-l01-pronunciation-t2.mp3', two)).toEqual({
+      matched: true,
+      target: 'media.audio[1].url',
+    });
   });
 
   it('describeSlotNames liệt kê tên dùng được cho thông báo', () => {
     expect(describeSlotNames(slots)).toBe(
       't1/pronunciation, t2/workbook-listening, t3/workbook-pronunciation',
     );
+  });
+});
+
+describe('nhóm bản ghi cùng tên: workbook-listening-t1..t3 (HSK4) không đụng đoạn hội thoại', () => {
+  const part = (n: number) => ({
+    url: null,
+    kind: 'other' as const,
+    hanzi: '一、听力',
+    title: {
+      vi: `Sách bài tập — Phần nghe ${n}`,
+      en: `Workbook — Listening part ${n}`,
+    },
+  });
+  const slots = (() => {
+    const l = lesson(5, 0); // 5 đoạn (3 hội thoại + 2 đoạn văn) như HSK4
+    l.media = { audio: [part(1), part(2), part(3)] };
+    return audioSlots(l);
+  })();
+  const target = (f: string) => {
+    const r = matchAudioFilename(f, slots);
+    return r.matched ? r.target : r;
+  };
+
+  it('t1..t3 ghép vào 3 bản ghi theo thứ tự, không bị coi là khe toàn cục 1–3 (đoạn hội thoại)', () => {
+    expect(target('hsk4-l01-workbook-listening-t1.mp3')).toBe(
+      'media.audio[0].url',
+    );
+    expect(target('hsk4-l01-workbook-listening-t3.mp3')).toBe(
+      'media.audio[2].url',
+    );
+    // tên cũ đặt nhầm hậu tố p cũng ghép đúng nhóm, không đè lên passage-p1..p3
+    expect(target('hsk4-l01-workbook-listening-p2.mp3')).toBe(
+      'media.audio[1].url',
+    );
+  });
+
+  it('passage-p<k> / dialogue-p<k> vẫn là đoạn hội thoại', () => {
+    expect(target('hsk4-l01-passage-p4.mp3')).toBe(
+      'blocks[dialogue].passages[3].audioUrl',
+    );
+  });
+
+  it('số vượt nhóm là LỖI; tên trần (mơ hồ) không ghép', () => {
+    const r = matchAudioFilename('hsk4-l01-workbook-listening-t4.mp3', slots);
+    expect(!r.matched && r.issue).toMatch(/có 3 bản ghi "workbook-listening"/);
+    expect(
+      matchAudioFilename('hsk4-l01-workbook-listening.mp3', slots).matched,
+    ).toBe(false);
   });
 });

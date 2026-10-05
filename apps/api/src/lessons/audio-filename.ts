@@ -22,6 +22,9 @@ import type { Lesson } from '@attendx/shared-types';
  * `…-workbook-pronunciation.mp3` (sách bài tập — ngữ âm), `…-reading.mp3`, `…-classroom.mp3`…; khớp không phân biệt
  * hoa/thường và `_`≡`-`.
  *
+ * Nhiều bản ghi cùng tên gợi ý (vd 3 phần nghe) ghép bằng `<tên>-t<k>`: `…-workbook-listening-t1…t3.mp3`; khớp theo cặp
+ * (loại, số) nên không đụng `dialogue-p<k>`/`passage-p<k>`.
+ *
  * Câu nghe của sách bài tập ghép theo SỐ CÂU, không cần khai gì trong lesson.json (2026-10-05): câu nghe có nhãn đầu lời
  * giải `[BT 听力 N]` (en: `[WB Listening N]`) nhận file `…-q<N>.mp3` (`hsk3-l02-workbook-q07.mp3` ↔ `[BT 听力 7]`; `q07`
  * = `q7`), ghi vào `items[i].audio.fileUrl` (web ưu tiên phát file thật, TTS là đường lùi). Hoặc khai `listen.audio.key`
@@ -43,6 +46,9 @@ export interface AudioSlot {
   workbookNo?: number;
   /** Tên gợi ý SUY RA từ nội dung bản ghi `media.audio` (không cần tác giả khai `key`): `pronunciation`, `workbook-listening`… */
   alias?: string;
+  /** Thứ tự (từ 1) và tổng số bản ghi `media.audio` cùng tên gợi ý — để ghép `<alias>-t<k>` (vd `workbook-listening-t2`). */
+  aliasIndex?: number;
+  aliasCount?: number;
 }
 
 /**
@@ -99,13 +105,15 @@ function aliasOf(
   m: MediaAudio,
   index: number,
   all: readonly MediaAudio[],
-): { alias?: string } {
+): { alias?: string; aliasIndex?: number; aliasCount?: number } {
   const alias = deriveAudioAlias(m);
   if (!alias) return {};
-  const clash = all.some(
-    (o, j) => j !== index && deriveAudioAlias(o) === alias,
-  );
-  return clash ? {} : { alias };
+  const same = all.filter((o) => deriveAudioAlias(o) === alias);
+  return {
+    alias,
+    aliasIndex: same.indexOf(m) >= 0 ? same.indexOf(m) + 1 : index + 1,
+    aliasCount: same.length,
+  };
 }
 
 /** Số thứ tự câu nghe của sách bài tập, đọc từ nhãn đầu lời giải: `[BT 听力 7] …` hoặc `[WB Listening 7] …`. */
@@ -167,6 +175,8 @@ export function matchAudioFilename(
   fileName: string,
   slots: readonly AudioSlot[],
 ): AudioFilenameMatch {
+  const group = matchAliasGroup(fileName, slots);
+  if (group) return group;
   const m = FILE_RE.exec(fileName);
   if (!m) {
     const byKey = matchByKey(fileName, slots);
@@ -211,6 +221,30 @@ export function matchAudioFilename(
   return { matched: true, target: slot.target };
 }
 
+/**
+ * `<tên gợi ý>-t<k>` (hoặc `-p<k>`): bản thứ k trong nhóm bản ghi `media.audio` cùng tên gợi ý — vd bài có 3 bản ghi
+ * "Sách bài tập — Phần nghe 1/2/3" thì `…-workbook-listening-t1…t3.mp3` ghép lần lượt vào 3 bản ghi đó. Khớp theo cặp
+ * (loại, số) chứ không chỉ lấy số cuối, nên không đụng `dialogue-p<k>`/`passage-p<k>` hay `reading-t5` (đánh số toàn cục).
+ */
+function matchAliasGroup(
+  fileName: string,
+  slots: readonly AudioSlot[],
+): AudioFilenameMatch | null {
+  const stem = norm(fileName.replace(/\.[^.]+$/, ''));
+  const m = /^(?:[a-z0-9]+-l\d+-)?(.+)-[pt](\d+)$/.exec(stem);
+  if (!m) return null;
+  const group = slots.filter((s) => s.alias === m[1]);
+  if (group.length === 0) return null;
+  const n = Number(m[2]);
+  const slot = group.find((s) => s.aliasIndex === n);
+  return slot
+    ? { matched: true, target: slot.target }
+    : {
+        matched: false,
+        issue: `"${fileName}": bài có ${group.length} bản ghi "${m[1]}" nên chỉ nhận số 1–${group.length}, không có số ${n}.`,
+      };
+}
+
 /** Chuẩn hoá phần tên để so: chữ thường, `_`/khoảng trắng → `-`. */
 const norm = (v: string) => v.toLowerCase().replace(/[_\s]+/g, '-');
 
@@ -230,7 +264,8 @@ function matchByKey(
   for (const slot of slots) {
     const key = slot.key ? norm(slot.key) : null;
     const byKey = key !== null && (stem === key || stem.endsWith(`-${key}`));
-    const byAlias = slot.alias !== undefined && rest === slot.alias;
+    const byAlias =
+      slot.alias !== undefined && slot.aliasCount === 1 && rest === slot.alias;
     const len = byKey ? key.length : byAlias ? slot.alias!.length : 0;
     if ((byKey || byAlias) && len > bestLen) {
       best = slot;
@@ -245,7 +280,11 @@ export function describeSlotNames(slots: readonly AudioSlot[]): string {
   const numbered = slots.filter((s) => s.kind !== 'exercise');
   const names = numbered.map((s, i) => {
     const base = `${s.kind === 'passage' ? 'p' : 't'}${i + 1}`;
-    const extra = s.key ?? s.alias;
+    const extra =
+      s.key ??
+      (s.aliasCount && s.aliasCount > 1
+        ? `${s.alias}-t${s.aliasIndex}`
+        : s.alias);
     return extra ? `${base}/${extra}` : base;
   });
   const q = slots.filter((s) => s.workbookNo !== undefined).length;
