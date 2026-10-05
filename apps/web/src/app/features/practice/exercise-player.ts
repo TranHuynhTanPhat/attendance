@@ -213,6 +213,24 @@ export class ExercisePlayer implements OnInit {
     );
   }
 
+  /** Trạng thái từng câu cho thanh điều hướng (chỉ luyện tập): đúng / sai / chưa làm. */
+  protected readonly navItems = computed(() =>
+    this.items().map((_, i) => {
+      const r = this.results()[i];
+      return {
+        number: i + 1,
+        status: r ? (r.correct ? 'correct' : 'wrong') : 'todo',
+        current: i === this.index(),
+      } as const;
+    }),
+  );
+
+  protected goTo(i: number): void {
+    if (i === this.index() || i < 0 || i >= this.items().length) return;
+    this.index.set(i);
+    this.draft.set(this.answers()[i] ?? null);
+  }
+
   protected next(): void {
     if (this.isLast()) {
       this.finish();

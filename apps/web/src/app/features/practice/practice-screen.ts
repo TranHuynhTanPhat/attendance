@@ -2,11 +2,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   LucideBookText,
+  LucideCheck,
   LucideChevronRight,
   LucideDynamicIcon,
   LucideLightbulb,
   LucideMessageCircle,
   LucidePenLine,
+  LucideListChecks,
+  LucidePlay,
   LucideRotateCcw,
   type LucideIcon,
 } from '@lucide/angular';
@@ -17,7 +20,7 @@ import { FocusChrome } from '../../core/layout/focus-chrome';
 import { exercisePrompt } from '../../core/learning/exercise-text';
 import { ProgressStore } from '../../core/learning/progress.store';
 import { Lesson } from '../../core/models/learning/content.model';
-import { ExerciseSkill } from '../../core/models/learning/exercise.model';
+import { Exercise, ExerciseSkill } from '../../core/models/learning/exercise.model';
 import { Button } from '../../shared/ui/button/button';
 import { StateBlock } from '../../shared/ui/state-block/state-block';
 import { contentErrorMessage } from '../learn/shared/lesson-screen';
@@ -42,6 +45,9 @@ interface WrongGroup {
     LucideDynamicIcon,
     LucideRotateCcw,
     LucideChevronRight,
+    LucideCheck,
+    LucidePlay,
+    LucideListChecks,
   ],
   templateUrl: './practice-screen.html',
 })
@@ -72,21 +78,50 @@ export class PracticeScreen {
   private readonly onlySection = computed(() =>
     this.sectionId ? this.block()?.sections?.find((s) => s.id === this.sectionId) : undefined,
   );
+  /** true: đang ở màn chọn câu hỏi; false: đang làm / đã xong. `?section=` hợp lệ hoặc bài chỉ có ≤ 1 câu thì bỏ qua màn này. */
+  protected readonly picking = signal(false);
+  /** Id các câu được chọn để làm (mặc định: tất cả). */
+  protected readonly selected = signal<ReadonlySet<string>>(new Set());
+
+  protected readonly allItems = computed(() => this.block()?.items ?? []);
+  /** Các nhóm hiện ở màn chọn: từng phần của bài + (nếu có) nhóm "câu khác" chưa thuộc phần nào. */
+  protected readonly pickGroups = computed(() => {
+    const items = this.allItems();
+    const byId = new Map(items.map((e, i) => [e.id, { exercise: e, number: i + 1 }]));
+    const sections = this.block()?.sections ?? [];
+    const used = new Set<string>();
+    const groups = sections.map((section) => {
+      const questions = section.itemIds.flatMap((id) => byId.get(id) ?? []);
+      for (const q of questions) used.add(q.exercise.id);
+      return { id: section.id, title: section.title, skill: section.skill, questions };
+    });
+    const rest = items.flatMap((e) => (used.has(e.id) ? [] : (byId.get(e.id) ?? [])));
+    if (rest.length > 0 || groups.length === 0)
+      groups.push({ id: '_rest', title: { vi: '', en: '' }, skill: undefined, questions: rest });
+    return groups.filter((g) => g.questions.length > 0);
+  });
+
+  protected readonly playItems = computed<Exercise[]>(() => {
+    const items = this.allItems();
+    const only = this.onlySection();
+    if (only) {
+      const ids = new Set(only.itemIds);
+      return items.filter((e) => ids.has(e.id));
+    }
+    const picked = this.selected();
+    return items.filter((e) => picked.has(e.id));
+  });
   protected readonly playGroups = computed(() => {
     const only = this.onlySection();
-    return only ? [only] : (this.block()?.sections ?? []);
-  });
-  protected readonly playItems = computed(() => {
-    const items = this.block()?.items ?? [];
-    const only = this.onlySection();
-    if (!only) return items;
-    const ids = new Set(only.itemIds);
-    return items.filter((e) => ids.has(e.id));
+    if (only) return [only];
+    const ids = new Set(this.playItems().map((e) => e.id));
+    return (this.block()?.sections ?? []).filter((s) => s.itemIds.some((id) => ids.has(id)));
   });
   /** Chỉ làm một phần thì không tính là xong cả khối bài tập. */
   private readonly partial = computed(
     () => this.playItems().length < (this.block()?.items.length ?? 0),
   );
+  protected readonly skillIcon = SKILL_ICON;
   protected readonly attempts = computed(() => [this.attempt()]);
 
   /** Những gì bài này đã dạy, đếm thẳng từ các block — không cần tải thêm dữ liệu. */
@@ -130,10 +165,11 @@ export class PracticeScreen {
     const correctIds = new Set(
       outcome.exercises.filter((_, i) => outcome.results[i].correct).map((e) => e.id),
     );
+    const played = new Set(outcome.exercises.map((e) => e.id));
     const sections = this.playGroups().map((section) => ({
       id: section.id,
       title: section.title,
-      total: section.itemIds.length,
+      total: section.itemIds.filter((id) => played.has(id)).length,
       correct: section.itemIds.filter((id) => correctIds.has(id)).length,
     }));
 
@@ -165,6 +201,14 @@ export class PracticeScreen {
     this.content.lesson(this.lessonId).subscribe({
       next: (lesson) => {
         this.lesson.set(lesson);
+        const block = lesson.blocks.find((b) => b.type === 'exercises');
+        const items = block?.type === 'exercises' ? block.items : [];
+        this.selected.set(new Set(items.map((e) => e.id)));
+        const hasOnly =
+          !!this.sectionId &&
+          block?.type === 'exercises' &&
+          !!block.sections?.some((s) => s.id === this.sectionId);
+        this.picking.set(!hasOnly && items.length > 1);
         this.chrome.configure({
           title: `${this.i18n.loc(lesson.title)} · ${this.i18n.t('block.exercises')}`,
         });
@@ -189,6 +233,57 @@ export class PracticeScreen {
     this.outcome.set(outcome);
     const lesson = this.lesson();
     if (lesson) this.loadNextLessonId(lesson);
+  }
+
+  protected groupIds(group: { questions: { exercise: Exercise }[] }): string[] {
+    return group.questions.map((q) => q.exercise.id);
+  }
+
+  protected isSelected(id: string): boolean {
+    return this.selected().has(id);
+  }
+
+  protected toggle(id: string): void {
+    this.selected.update((set) => {
+      const next = new Set(set);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
+
+  protected groupState(ids: string[]): 'all' | 'some' | 'none' {
+    const picked = this.selected();
+    const n = ids.filter((id) => picked.has(id)).length;
+    return n === 0 ? 'none' : n === ids.length ? 'all' : 'some';
+  }
+
+  protected toggleGroup(ids: string[]): void {
+    const all = this.groupState(ids) === 'all';
+    this.selected.update((set) => {
+      const next = new Set(set);
+      for (const id of ids) {
+        if (all) next.delete(id);
+        else next.add(id);
+      }
+      return next;
+    });
+  }
+
+  protected selectAll(on: boolean): void {
+    this.selected.set(new Set(on ? this.allItems().map((e) => e.id) : []));
+  }
+
+  protected start(): void {
+    if (this.playItems().length === 0) return;
+    this.attempt.update((n) => n + 1);
+    this.picking.set(false);
+  }
+
+  protected repick(): void {
+    this.outcome.set(null);
+    this.chrome.progress.set(0);
+    this.chrome.trailing.set('');
+    this.picking.set(true);
   }
 
   protected retry(): void {
