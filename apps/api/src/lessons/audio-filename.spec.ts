@@ -1,4 +1,4 @@
-import type { Lesson } from '@attendx/shared-types';
+import type { Lesson, ListenExercise } from '@attendx/shared-types';
 import {
   type AudioSlot,
   audioSlots,
@@ -243,5 +243,64 @@ describe('câu nghe ghép theo audio.key (2026-10-05)', () => {
     const slots = audioSlots(l);
     // chỉ có 1 khe đánh số (media), nên -t2 vượt quá dù có thêm khe exercise
     expect(matchAudioFilename('x-t2.mp3', slots).matched).toBe(false);
+  });
+});
+
+describe('câu nghe ghép theo số câu -q<N> (nhãn [BT 听力 N])', () => {
+  const listen = (id: string, n: number | null): ListenExercise => ({
+    id,
+    type: 'listen',
+    skill: 'listening',
+    points: 1,
+    audio: { tts: { text: '你好', lang: 'zh-CN' } },
+    options: [
+      { id: 'a', text: 'a' },
+      { id: 'b', text: 'b' },
+    ],
+    answerId: 'a',
+    explanation: {
+      vi: n === null ? 'Câu nghe thường.' : `[BT 听力 ${n}] Lời thoại…`,
+      en: n === null ? 'Plain.' : `[WB Listening ${n}] Dialogue…`,
+    },
+  });
+  const withItems = (ns: (number | null)[]) => {
+    const l = lesson(0, 0);
+    l.blocks.push({
+      id: 'l02-exercises',
+      type: 'exercises',
+      items: ns.map((n, i) => listen(`l02-e${i + 1}`, n)),
+    });
+    return audioSlots(l);
+  };
+
+  it('q07 và q7 đều ghép vào câu [BT 听力 7], không cần audio.key', () => {
+    const slots = withItems([null, 6, 7]);
+    const expected = {
+      matched: true,
+      target: 'blocks[exercises].items[2].audio.fileUrl',
+    };
+    expect(matchAudioFilename('hsk3-l02-workbook-q07.mp3', slots)).toEqual(
+      expected,
+    );
+    expect(matchAudioFilename('hsk3-l02-workbook-q7.mp3', slots)).toEqual(
+      expected,
+    );
+  });
+
+  it('câu nghe thường không nhãn không có khe', () => {
+    expect(withItems([null, null])).toEqual([]);
+  });
+
+  it('số vượt quá các câu nghe có nhãn là LỖI; bài không có nhãn nào thì chỉ "không dùng"', () => {
+    const r = matchAudioFilename(
+      'hsk3-l02-workbook-q09.mp3',
+      withItems([1, 2]),
+    );
+    expect(r.matched).toBe(false);
+    expect(!r.matched && r.issue).toMatch(/không có câu nghe \[BT 听力 9\]/);
+    expect(matchAudioFilename('x-q09.mp3', withItems([null]))).toEqual({
+      matched: false,
+      issue: null,
+    });
   });
 });

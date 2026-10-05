@@ -17,8 +17,11 @@ import type { Lesson } from '@attendx/shared-types';
  * khi đó file `…-workbook-listening.mp3` (tên file kết thúc bằng `-<key>` hoặc đúng bằng `<key>`) tự ghép vào bản ghi
  * ấy, KHÔNG cần đánh số `-t<N>`. Đánh số `-p<N>`/`-t<N>` vẫn dùng được song song. Trùng nhiều khoá thì lấy khoá dài nhất.
  *
- * Câu nghe cũng ghép theo khoá: `listen.audio.key` (vd `"workbook-q01"`) ↔ file `…-workbook-q01.mp3`, ghi vào
- * `audio.fileUrl` của câu đó (web ưu tiên phát file thật, TTS là đường lùi). Khe này không tham gia đánh số p/t.
+ * Câu nghe của sách bài tập ghép theo SỐ CÂU, không cần khai gì trong lesson.json (2026-10-05): câu nghe có nhãn đầu lời
+ * giải `[BT 听力 N]` (en: `[WB Listening N]`) nhận file `…-q<N>.mp3` (`hsk3-l02-workbook-q07.mp3` ↔ `[BT 听力 7]`; `q07`
+ * = `q7`), ghi vào `items[i].audio.fileUrl` (web ưu tiên phát file thật, TTS là đường lùi). Hoặc khai `listen.audio.key`
+ * (vd `"workbook-q01"`) để ghép `…-workbook-q01.mp3`. Khe này không tham gia đánh số p/t. File `-q<N>` mà bài có câu
+ * nghe nhãn nhưng không có số N ⇒ LỖI; bài không có câu nghe nhãn nào ⇒ chỉ cảnh báo "không dùng".
  *
  * Phần đặt tên giữa lessonId và `-p<N>`/`-t<N>` (`dialogue`, `reading`, `pinyin`…) chỉ để người đọc dễ hiểu, KHÔNG
  * được dùng để suy luận — chỉ số N và chữ cái p/t mới quyết định khe nào.
@@ -31,6 +34,8 @@ export interface AudioSlot {
   kind: 'passage' | 'media' | 'exercise';
   /** `media.audio[].key` hoặc `listen.audio.key` — chỉ có khi tác giả khai. */
   key?: string;
+  /** Khe `exercise`: số N của nhãn `[BT 听力 N]` / `[WB Listening N]` ở đầu lời giải — file `…-q<N>.mp3` ghép vào đây. */
+  workbookNo?: number;
 }
 
 /**
@@ -58,24 +63,47 @@ export function audioSlots(lesson: Lesson): AudioSlot[] {
   ];
 }
 
-/** Câu nghe có `audio.key` (vd `workbook-q01`) — file `…-workbook-q01.mp3` ghi vào `items[i].audio.fileUrl`. */
+/** Số thứ tự câu nghe của sách bài tập, đọc từ nhãn đầu lời giải: `[BT 听力 7] …` hoặc `[WB Listening 7] …`. */
+const WORKBOOK_TAG = /^\[(?:BT 听力|WB Listening) (\d+)\]/;
+
+/** Số câu nghe sách bài tập của một lời giải (vi trước, en dự phòng); null nếu không có nhãn. */
+export function workbookListeningNo(explanation: {
+  vi: string;
+  en?: string;
+}): number | null {
+  const m =
+    WORKBOOK_TAG.exec(explanation.vi) ??
+    WORKBOOK_TAG.exec(explanation.en ?? '');
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * Khe của các câu nghe (ghi vào `items[i].audio.fileUrl`): câu có `audio.key` (ghép `…-<key>.mp3`) và/hoặc nhãn
+ * `[BT 听力 N]` (ghép `…-q<N>.mp3` — không cần khai gì thêm trong lesson.json).
+ */
 function exerciseAudioSlots(lesson: Lesson): AudioSlot[] {
   const block = lesson.blocks.find(
     (b): b is Extract<Lesson['blocks'][number], { type: 'exercises' }> =>
       b.type === 'exercises',
   );
-  return (block?.items ?? []).flatMap((item, i) =>
-    item.type === 'listen' && item.audio.key
-      ? [
-          {
-            target: `blocks[exercises].items[${i}].audio.fileUrl`,
-            kind: 'exercise' as const,
-            key: item.audio.key,
-          },
-        ]
-      : [],
-  );
+  return (block?.items ?? []).flatMap((item, i) => {
+    if (item.type !== 'listen') return [];
+    const tag = workbookListeningNo(item.explanation);
+    const key = item.audio.key;
+    if (!key && tag === null) return [];
+    return [
+      {
+        target: `blocks[exercises].items[${i}].audio.fileUrl`,
+        kind: 'exercise' as const,
+        ...(key ? { key } : {}),
+        ...(tag !== null ? { workbookNo: tag } : {}),
+      },
+    ];
+  });
 }
+
+/** Đuôi `-q<N>` (N có thể có số 0 đứng đầu: `q01`). */
+const Q_RE = /(?:^|-)q0*(\d+)\.[a-z0-9]+$/i;
 
 const FILE_RE = /-([pt])(\d+)\.(mp3|m4a|wav|ogg|aac)$/i;
 
@@ -97,9 +125,20 @@ export function matchAudioFilename(
   const m = FILE_RE.exec(fileName);
   if (!m) {
     const byKey = matchByKey(fileName, slots);
-    return byKey
-      ? { matched: true, target: byKey.target }
-      : { matched: false, issue: null };
+    if (byKey) return { matched: true, target: byKey.target };
+    const q = Q_RE.exec(fileName);
+    const exerciseSlots = slots.filter((s) => s.workbookNo !== undefined);
+    if (q && exerciseSlots.length > 0) {
+      const n = Number(q[1]);
+      const slot = exerciseSlots.find((s) => s.workbookNo === n);
+      return slot
+        ? { matched: true, target: slot.target }
+        : {
+            matched: false,
+            issue: `"${fileName}": bài không có câu nghe [BT 听力 ${n}] để ghép (có ${exerciseSlots.length} câu nghe sách bài tập, số ${Math.min(...exerciseSlots.map((s) => s.workbookNo!))}–${Math.max(...exerciseSlots.map((s) => s.workbookNo!))}).`,
+          };
+    }
+    return { matched: false, issue: null };
   }
   const letter = m[1].toLowerCase() as 'p' | 't';
   const n = Number(m[2]);

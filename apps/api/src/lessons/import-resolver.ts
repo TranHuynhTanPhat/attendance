@@ -123,7 +123,7 @@ export function resolveImport(input: ResolveInput): ImportResolution {
   if (unusedFiles.length > 0) {
     issues.push({
       level: 'warning',
-      message: `${unusedFiles.length} file âm thanh trong thư mục bài không theo quy ước đặt tên "-p<số>"/"-t<số>" (không tải lên): ${unusedFiles.map(baseName).join(', ')}`,
+      message: `${unusedFiles.length} file âm thanh trong thư mục bài không theo quy ước đặt tên ("-p<số>", "-t<số>", "-q<số câu nghe>" hoặc "-<khoá>") nên không ghép được vào bài (không tải lên): ${unusedFiles.map(baseName).join(', ')}`,
     });
   }
 

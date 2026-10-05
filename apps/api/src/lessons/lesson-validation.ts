@@ -2,6 +2,7 @@ import Ajv, { type ErrorObject } from 'ajv';
 import type { ImportIssue, Lesson } from '@attendx/shared-types';
 import { lessonSchema } from './schemas/hsk-lesson.schema';
 import { wordSchema } from './schemas/hsk-word.schema';
+import { workbookListeningNo } from './audio-filename';
 import { imageKeyOf, imageKeys } from './lesson-media';
 
 const ajv = new Ajv({ allErrors: true, strict: false });
@@ -93,6 +94,23 @@ export function crossCheckLesson(lesson: Lesson): ImportIssue[] {
           err(`Bài tập ${item.id}: audio.key "${key}" trùng khoá khác.`),
         );
       listenKeys.add(key);
+    }
+  }
+  for (const block of lesson.blocks) {
+    if (block.type !== 'exercises') continue;
+    const seenNo = new Map<string, string>();
+    for (const item of block.items) {
+      if (item.type !== 'listen') continue;
+      const no = workbookListeningNo(item.explanation)?.toString();
+      if (!no) continue;
+      const prev = seenNo.get(no);
+      if (prev)
+        issues.push(
+          err(
+            `Hai câu nghe cùng nhãn [BT 听力 ${no}] (${prev} và ${item.id}) — không ghép được file -q${no}.`,
+          ),
+        );
+      seenNo.set(no, item.id);
     }
   }
   const needImage = (key: string | undefined, where: string) => {

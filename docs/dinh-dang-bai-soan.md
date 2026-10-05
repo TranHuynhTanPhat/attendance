@@ -37,14 +37,14 @@ docs/hsk2-l01/
 
 File `…-workbook-listening.mp3` (tên kết thúc bằng `-<key>` hoặc đúng bằng `<key>`) tự ghép vào bản ghi này — **không cần đánh số `-t<N>`**. Nhiều khoá cùng khớp thì lấy khoá dài nhất (`workbook-pronunciation` thắng `pronunciation` cho file `…-workbook-pronunciation.mp3`). Quy ước đánh số cũ (`-p<N>` cho đoạn hội thoại, `-t<N>` cho bản ghi khác) vẫn dùng được song song; file không theo cách nào thì chỉ bị cảnh báo "không dùng".
 
-### 3b. Câu nghe có file riêng — `listen.audio.key`
+### 3b. Câu nghe của sách bài tập — file `-q<số câu>`
 
-```json
-{ "id": "l01-e10", "type": "listen",
-  "audio": { "key": "workbook-q01", "tts": { "text": "…", "lang": "zh-CN" }, "fileUrl": null } }
-```
+Không cần khai gì thêm trong `lesson.json`: câu nghe có nhãn đầu lời giải `[BT 听力 N]` (en: `[WB Listening N]`) tự nhận file `…-q<N>.mp3` — vd `hsk3-l02-workbook-q07.mp3` ↔ câu `[BT 听力 7]` (`q07` và `q7` như nhau). Server ghi URL vào `items[i].audio.fileUrl`; web ưu tiên phát file thật, `tts` vẫn là đường lùi. Mẫu: `hsk3-l01` (20 file `q01…q20` ↔ `l01-e10…e29`).
 
-File `hsk3-l01-workbook-q01.mp3` tự ghép vào `audio.fileUrl` của câu này (web ưu tiên phát file thật, `tts` vẫn là đường lùi). Khoá phải duy nhất trong bài (không trùng khoá `media.audio` hay câu nghe khác) và không tham gia đánh số `-t<N>`. File âm thanh mà không khe nào nhận thì chỉ bị cảnh báo "không dùng"; khe khai mà chưa có file thì được phép (soạn dở).
+- File `-q<N>` mà bài có câu nghe nhãn nhưng không có số N ⇒ **lỗi** (không đoán bừa); bài không có câu nghe nhãn nào ⇒ chỉ cảnh báo "không dùng". Hai câu nghe cùng nhãn ⇒ lỗi.
+- Muốn tên file tự do hơn thì khai `listen.audio.key` (vd `"workbook-q01"`) và đặt `…-workbook-q01.mp3`; khoá phải duy nhất trong bài.
+- Khe này không tham gia đánh số `-t<N>`. Khe khai mà chưa có file thì được phép (soạn dở).
+- Mới chỉ có nhãn `听力` (nghe). Nhãn ngữ âm `[BT 语音 N]` chưa có quy ước file riêng.
 
 ## 4. Bài tập có ảnh — `image` ở câu và lựa chọn
 
